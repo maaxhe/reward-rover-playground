@@ -90,7 +90,7 @@ export const Leaderboard = ({ rows, meId, onSelect, selectedId, onKick }: Leader
             onClick={() => onSelect && row.submitted && onSelect(row)}
           >
             <span className="w-8 text-center text-lg font-bold tabular-nums">
-              {row.rank ? <RankBadge rank={row.rank} /> : "–"}
+              {row.rank ? <RankBadge rank={row.rank} /> : "-"}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">

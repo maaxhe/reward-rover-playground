@@ -44,12 +44,12 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
 
   const rows: Row[] = [
     { key: "trainingMinutes", label: "Trainingszeit", hint: "Wie lange dürfen alle üben?", min: 1, max: 30, step: 1, unit: "Min" },
-    { key: "episodeBudget", label: "Episoden-Budget", hint: "Weniger Episoden: ε, α und γ zählen mehr.", min: 10, max: 500, step: 10 },
+    { key: "episodeBudget", label: "Versuche pro Rover", hint: "Weniger Versuche: Die drei Regler zählen mehr.", min: 10, max: 500, step: 10 },
     { key: "size", label: "Feldgröße", hint: "Größere Welten sind schwerer zu lernen.", min: 5, max: 12, step: 1 },
     { key: "obstacles", label: "Mauern", hint: "Mehr Mauern: verwinkelter.", min: 0, max: Math.floor(shown.size * shown.size * 0.3), step: 1 },
     { key: "rewards", label: "Belohnungen", hint: "Verlockende Umwege.", min: 0, max: 12, step: 1 },
     { key: "punishments", label: "Strafen", hint: "Fallen auf dem Weg.", min: 0, max: 12, step: 1 },
-    { key: "minDistance", label: "Abstand Start–Ziel", hint: "Mindestlänge des Wegs (Felder).", min: 2, max: 2 * shown.size - 4, step: 1 },
+    { key: "minDistance", label: "Abstand vom Start zum Ziel", hint: "Mindestlänge des Wegs (Felder).", min: 2, max: 2 * shown.size - 4, step: 1 },
   ];
 
   const apply = (patch: Partial<RoomSettings> & { reroll?: boolean; seed?: number }) => {
@@ -114,13 +114,13 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
           <option value="">Zufällige Welt (unten einstellbar)</option>
           {LEVEL_NUMBERS.map((n) => (
             <option key={n} value={n}>
-              Level {n} – {levelLabel(n)}{levelHasPortals(n) ? " (ohne Portale)" : ""}
+              Level {n}: {levelLabel(n)}{levelHasPortals(n) ? " (ohne Portale)" : ""}
             </option>
           ))}
         </select>
         {fixedWorld && (
           <p className="text-xs text-muted-foreground">
-            Feste Welt aus dem Level-Modus: Größe, Mauern, Belohnungen und Strafen sind vorgegeben. Zeit und Budget kannst du weiter ändern.
+            Feste Welt aus dem Level-Modus: Größe, Mauern, Belohnungen und Strafen sind vorgegeben. Zeit und Versuche kannst du weiter ändern.
           </p>
         )}
       </div>

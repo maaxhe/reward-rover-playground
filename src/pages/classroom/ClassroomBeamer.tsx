@@ -80,7 +80,7 @@ const ClassroomBeamer = () => {
             <p className="text-xl text-muted-foreground lg:text-2xl">Scannen oder Code eingeben auf {joinUrl.replace(/^https?:\/\//, "").split("?")[0]}</p>
             <p className="text-8xl font-extrabold tracking-[0.3em] gradient-text lg:text-9xl">{room.code}</p>
             <p className="text-2xl font-semibold">
-              {room.playerCount} {room.playerCount === 1 ? "Person" : "Personen"} · {room.settings.trainingMinutes} Min · {room.settings.episodeBudget} Episoden
+              {room.playerCount} {room.playerCount === 1 ? "Person" : "Personen"} · {room.settings.trainingMinutes} Min · {room.settings.episodeBudget} Versuche
             </p>
             <ul className="flex flex-wrap gap-2">
               {room.leaderboard.map((r) => (
@@ -95,7 +95,7 @@ const ClassroomBeamer = () => {
             <ol className="space-y-2">
               {rows.map((row) => (
                 <li key={row.id} className="flex items-center gap-4 rounded-2xl border-2 border-border bg-card px-5 py-3">
-                  <span className="w-14 text-center text-4xl font-bold tabular-nums">{row.rank ? <RankBadge rank={row.rank} /> : "–"}</span>
+                  <span className="w-14 text-center text-4xl font-bold tabular-nums">{row.rank ? <RankBadge rank={row.rank} /> : "-"}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-3xl font-bold">{row.name}</span>
                     {row.params && <span className="block truncate text-base text-muted-foreground">{formatParams(row.params)}</span>}

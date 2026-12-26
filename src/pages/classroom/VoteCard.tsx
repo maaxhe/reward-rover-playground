@@ -65,7 +65,7 @@ export const PlayerVoteCard = ({ code, session, vote, onVoted }: { code: string;
     <Card className="space-y-4 rounded-lg border-primary/40 bg-card p-4">
       <div>
         <h2 className="text-lg font-bold">Stimmt ab!</h2>
-        <p className="text-sm text-muted-foreground">Wie lange sollen wir trainieren und wie viele Episoden darf jede:r nutzen? Du kannst deine Stimme ändern, bis die Lehrkraft entscheidet.</p>
+        <p className="text-sm text-muted-foreground">Wie lange sollen wir trainieren und wie viele Versuche bekommt jeder Rover? Du kannst deine Stimme ändern, bis die Lehrkraft entscheidet.</p>
       </div>
       <OptionRow
         title="Trainingszeit"
@@ -76,8 +76,8 @@ export const PlayerVoteCard = ({ code, session, vote, onVoted }: { code: string;
         onPick={(value) => pick({ minutes: value })}
       />
       <OptionRow
-        title="Episoden-Budget"
-        unit="Episoden"
+        title="Versuche"
+        unit="Versuche"
         options={vote.budgetOptions}
         tally={vote.tally.budget}
         selected={vote.mine?.budget}
@@ -140,11 +140,11 @@ export const HostVoteCard = ({
         <>
           <p className="text-sm text-muted-foreground">{vote.voters} von {playerCount} haben abgestimmt. Bei Gleichstand bleibt der aktuelle Wert, sonst gewinnt die kleinere Option.</p>
           <OptionRow title="Trainingszeit" unit="Min" options={vote.minutesOptions} tally={vote.tally.minutes} />
-          <OptionRow title="Episoden-Budget" unit="Episoden" options={vote.budgetOptions} tally={vote.tally.budget} />
+          <OptionRow title="Versuche" unit="Versuche" options={vote.budgetOptions} tally={vote.tally.budget} />
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Die Schüler:innen können nur abstimmen, wenn du es freigibst. Sie wählen Trainingszeit und Episoden-Budget, du übernimmst das Ergebnis.
+          Die Schüler:innen können nur abstimmen, wenn du es freigibst. Sie wählen Trainingszeit und Versuche, du übernimmst das Ergebnis.
         </p>
       )}
     </Card>

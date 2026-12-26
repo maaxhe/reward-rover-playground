@@ -82,7 +82,7 @@ const ClassroomHost = () => {
               <p className="text-sm text-muted-foreground">Scannen oder Code eingeben auf {joinUrl.replace(/^https?:\/\//, "").split("?")[0]}</p>
               <p className="text-6xl font-extrabold tracking-[0.3em] gradient-text">{room.code}</p>
               <p className="mt-2 text-sm">
-                {room.playerCount} {room.playerCount === 1 ? "Person" : "Personen"} · Training {room.settings.trainingMinutes} Min · Budget {room.settings.episodeBudget} Episoden · {room.world.size}×{room.world.size}
+                {room.playerCount} {room.playerCount === 1 ? "Person" : "Personen"} · Training {room.settings.trainingMinutes} Min · {room.settings.episodeBudget} Versuche · {room.world.size}×{room.world.size}
               {room.round > 1 ? ` · Runde ${room.round}` : ""}{room.levelId ? ` · Level ${room.levelId}` : ""}
               </p>
               <Button asChild variant="outline" size="sm" className="mt-3">
@@ -103,20 +103,22 @@ const ClassroomHost = () => {
                 <Button variant="secondary" disabled={busy} onClick={() => act(() => competitionApi.pause(code, hostKey, !room.pausedAt))}>
                   {room.pausedAt ? "▶ Weiter" : "⏸ Pause"}
                 </Button>
-                <span className="text-sm text-muted-foreground">{submittedCount} von {room.playerCount} haben schon gewertet</span>
-                <Button variant="outline" disabled={busy} onClick={() => act(() => competitionApi.finish(code, hostKey))}>
+                <span className="text-sm text-muted-foreground">
+                  {remainingMs <= 0 && !room.pausedAt ? "Die letzten Ergebnisse kommen an, gleich geht es weiter." : `${submittedCount} von ${room.playerCount} haben schon gewertet`}
+                </span>
+                <Button variant="outline" disabled={busy || (remainingMs <= 0 && !room.pausedAt)} onClick={() => act(() => competitionApi.finish(code, hostKey))}>
                   Jetzt beenden
                 </Button>
               </>
             )}
             {room.phase === "finished" && (
               <>
-                <span className="basis-full text-xl font-bold">Beendet – tippe auf einen Namen für den Replay</span>
+                <span className="basis-full text-xl font-bold">Beendet. Tippe auf einen Namen, dann fährt sein Rover noch einmal.</span>
                 <Button disabled={busy} onClick={() => act(() => competitionApi.restart(code, hostKey, false))}>
-                  ↻ Nochmal – gleiche Welt
+                  ↻ Nochmal, gleiche Welt
                 </Button>
                 <Button variant="secondary" disabled={busy} onClick={() => act(() => competitionApi.restart(code, hostKey, true))}>
-                  Nochmal – neue Welt
+                  Nochmal, neue Welt
                 </Button>
                 <Button variant="outline" onClick={() => downloadCsv(`reward-rover-${room.code}-runde-${room.round}.csv`, roundCsv(room.leaderboard, room.totals))}>
                   <DownloadIcon className="mr-2" /> CSV

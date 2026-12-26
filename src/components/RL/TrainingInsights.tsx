@@ -22,8 +22,8 @@ const MAX_TABLE_ROWS = 5;
 
 const HINTS: Record<HintId, [string, string]> = {
   "need-data": [
-    "Lass den Rover mit einer Einstellung mindestens 5–10 Episoden laufen, dann kann ich etwas dazu sagen.",
-    "Let the rover run at least 5–10 episodes with one setting, then I can say something about it.",
+    "Lass den Rover mit einer Einstellung mindestens 5 bis 10 Episoden laufen, dann kann ich etwas dazu sagen.",
+    "Let the rover run at least 5 to 10 episodes with one setting, then I can say something about it.",
   ],
   improving: [
     "Die Wege werden kürzer: Der Rover lernt gerade mit dieser Einstellung. Nicht anfassen.",
@@ -178,8 +178,8 @@ export function TrainingInsights({ history, translate: t }: Props) {
             <dt className="inline font-semibold text-foreground">ε </dt>
             <dd className="inline">
               {t(
-                "– Neugier: Anteil der Schritte, die zufällig statt nach bestem Wissen gewählt werden. Hoch = viel Erkunden, niedrig = Wissen nutzen.",
-                "– exploration: share of steps chosen at random instead of by best knowledge. High = explore, low = exploit.",
+                "Neugier: Anteil der Schritte, die zufällig statt nach bestem Wissen gewählt werden. Hoch = viel Erkunden, niedrig = Wissen nutzen.",
+                "exploration: share of steps chosen at random instead of by best knowledge. High = explore, low = exploit.",
               )}
             </dd>
           </div>
@@ -187,8 +187,8 @@ export function TrainingInsights({ history, translate: t }: Props) {
             <dt className="inline font-semibold text-foreground">α </dt>
             <dd className="inline">
               {t(
-                "– Lernrate: Wie stark eine neue Erfahrung das alte Wissen überschreibt. Groß = schnell, aber unruhig.",
-                "– learning rate: how strongly a new experience overwrites old knowledge. Large = fast but unstable.",
+                "Lernrate: Wie stark eine neue Erfahrung das alte Wissen überschreibt. Groß = schnell, aber unruhig.",
+                "learning rate: how strongly a new experience overwrites old knowledge. Large = fast but unstable.",
               )}
             </dd>
           </div>
@@ -196,8 +196,8 @@ export function TrainingInsights({ history, translate: t }: Props) {
             <dt className="inline font-semibold text-foreground">γ </dt>
             <dd className="inline">
               {t(
-                "– Weitsicht: Wie viel späterer Reward heute noch zählt. Nahe 1 = plant weit voraus, nahe 0 = nur das Nächste zählt.",
-                "– foresight: how much later reward still counts today. Near 1 = plans far ahead, near 0 = only the next step counts.",
+                "Weitsicht: Wie viel späterer Reward heute noch zählt. Nahe 1 = plant weit voraus, nahe 0 = nur das Nächste zählt.",
+                "foresight: how much later reward still counts today. Near 1 = plans far ahead, near 0 = only the next step counts.",
               )}
             </dd>
           </div>

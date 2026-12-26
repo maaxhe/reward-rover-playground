@@ -240,8 +240,8 @@ export interface LevelConfig {
 export const LEVELS: Record<LevelKey, LevelConfig> = {
   level1: {
     key: "level1",
-    name: "Level 1 – Übungswiese",
-    nameEn: "Level 1 – Training Meadow",
+    name: "Level 1: Übungswiese",
+    nameEn: "Level 1: Training Meadow",
     description: "Großzügiges Feld mit wenigen Hindernissen. Perfekt zum Starten.",
     descriptionEn: "Wide-open field with few obstacles. Perfect for getting started.",
     sizeOffset: 0,
@@ -252,10 +252,10 @@ export const LEVELS: Record<LevelKey, LevelConfig> = {
   },
   level2: {
     key: "level2",
-    name: "Level 2 – Pfadfinder",
-    nameEn: "Level 2 – Path Finder",
-    description: "Mehr Hindernisse und Fallen – der Rover braucht clevere Strategien.",
-    descriptionEn: "More obstacles and traps – your rover needs sharper strategies.",
+    name: "Level 2: Pfadfinder",
+    nameEn: "Level 2: Path Finder",
+    description: "Mehr Hindernisse und Fallen, der Rover braucht clevere Strategien.",
+    descriptionEn: "More obstacles and traps, your rover needs sharper strategies.",
     sizeOffset: 0,
     rewardDensity: 0.1,
     punishmentDensity: 0.08,
@@ -264,10 +264,10 @@ export const LEVELS: Record<LevelKey, LevelConfig> = {
   },
   level3: {
     key: "level3",
-    name: "Level 3 – Labyrinth",
-    nameEn: "Level 3 – Labyrinth",
-    description: "Dicht besetztes Feld mit vielen Strafen – nur für erfahrene Rover!",
-    descriptionEn: "Dense maze filled with penalties – only for experienced rovers!",
+    name: "Level 3: Labyrinth",
+    nameEn: "Level 3: Labyrinth",
+    description: "Dicht besetztes Feld mit vielen Strafen, nur für erfahrene Rover!",
+    descriptionEn: "Dense maze filled with penalties, only for experienced rovers!",
     sizeOffset: 0,
     rewardDensity: 0.12,
     punishmentDensity: 0.1,
@@ -1131,7 +1131,7 @@ export const BONUS_DETAILS: Record<BonusType, { label: Record<Language, string>;
   },
   portal: {
     label: { de: "Portal setzen", en: "Place portal" },
-    actionHint: { de: "Setze ein Portal – ein Partner erscheint bei nächster Belohnung.", en: "Drop a portal – another portal arrives with the next reward." },
+    actionHint: { de: "Setze ein Portal, ein Partner erscheint bei nächster Belohnung.", en: "Drop a portal, another portal arrives with the next reward." },
   },
   teleport: {
     label: { de: "Rover beamen", en: "Beam rover" },

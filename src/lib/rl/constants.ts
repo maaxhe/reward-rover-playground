@@ -94,8 +94,8 @@ export const EPISODE_TITLES = [
 export const LEVELS: Record<LevelKey, LevelConfig> = {
   level1: {
     key: "level1",
-    name: "Level 1 – Übungswiese",
-    nameEn: "Level 1 – Training Meadow",
+    name: "Level 1: Übungswiese",
+    nameEn: "Level 1: Training Meadow",
     description: "Großzügiges Feld mit wenigen Hindernissen. Perfekt zum Starten.",
     descriptionEn: "Wide-open field with few obstacles. Perfect for getting started.",
     sizeOffset: 0,
@@ -106,10 +106,10 @@ export const LEVELS: Record<LevelKey, LevelConfig> = {
   },
   level2: {
     key: "level2",
-    name: "Level 2 – Pfadfinder",
-    nameEn: "Level 2 – Path Finder",
-    description: "Mehr Hindernisse und Fallen – der Rover braucht clevere Strategien.",
-    descriptionEn: "More obstacles and traps – your rover needs sharper strategies.",
+    name: "Level 2: Pfadfinder",
+    nameEn: "Level 2: Path Finder",
+    description: "Mehr Hindernisse und Fallen, der Rover braucht clevere Strategien.",
+    descriptionEn: "More obstacles and traps, your rover needs sharper strategies.",
     sizeOffset: 0,
     rewardDensity: 0.1,
     punishmentDensity: 0.08,
@@ -118,10 +118,10 @@ export const LEVELS: Record<LevelKey, LevelConfig> = {
   },
   level3: {
     key: "level3",
-    name: "Level 3 – Labyrinth",
-    nameEn: "Level 3 – Labyrinth",
-    description: "Dicht besetztes Feld mit vielen Strafen – nur für erfahrene Rover!",
-    descriptionEn: "Dense maze filled with penalties – only for experienced rovers!",
+    name: "Level 3: Labyrinth",
+    nameEn: "Level 3: Labyrinth",
+    description: "Dicht besetztes Feld mit vielen Strafen, nur für erfahrene Rover!",
+    descriptionEn: "Dense maze filled with penalties, only for experienced rovers!",
     sizeOffset: 0,
     rewardDensity: 0.12,
     punishmentDensity: 0.1,
@@ -244,8 +244,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "spiral",
     name: { de: "Spirale des Chaos", en: "Spiral of Chaos" },
     description: {
-      de: "Eine gefährliche Spirale mit Portalen im Zentrum – nur die klügsten Rover finden den Weg!",
-      en: "A dangerous spiral with portals at the center – only the smartest rovers find the way!",
+      de: "Eine gefährliche Spirale mit Portalen im Zentrum, nur die klügsten Rover finden den Weg!",
+      en: "A dangerous spiral with portals at the center, only the smartest rovers find the way!",
     },
     size: 9,
     tiles: [
@@ -303,8 +303,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "crossroads",
     name: { de: "Kreuzung der Entscheidungen", en: "Crossroads of Decisions" },
     description: {
-      de: "Vier Wege, eine Entscheidung – welcher Pfad führt zum Sieg?",
-      en: "Four paths, one decision – which path leads to victory?",
+      de: "Vier Wege, eine Entscheidung, welcher Pfad führt zum Sieg?",
+      en: "Four paths, one decision, which path leads to victory?",
     },
     size: 11,
     tiles: [

@@ -63,7 +63,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Die Q-Werte zeigen, wie viel der Rover von einem Feld hält. Je höher, desto besser.",
-      en: "Q-values show how valuable the rover considers each tile – higher is better!",
+      en: "Q-values show how valuable the rover considers each tile, higher is better!",
     },
     {
       de: "Wenig Neugier heißt: Der Rover macht meistens das, was er schon gelernt hat.",
@@ -91,7 +91,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Probier die vorgefertigten Welten aus. Da sind ein paar knifflige dabei.",
-      en: "Try the preset levels – they offer exciting pre-made challenges!",
+      en: "Try the preset levels, they offer exciting pre-made challenges!",
     },
     {
       de: "Im Vergleichsmodus lässt du zwei Lernstrategien gegeneinander antreten.",
@@ -99,7 +99,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Portale kommen paarweise: Wer in eins läuft, kommt beim anderen wieder heraus. Das Teleport-Feld schickt den Rover dagegen auf ein zufälliges Feld.",
-      en: "Portals come in pairs: step into one and you come out of the other. The teleport tile, by contrast, sends the rover to a random tile – use both strategically!",
+      en: "Portals come in pairs: step into one and you come out of the other. The teleport tile, by contrast, sends the rover to a random tile, use both strategically!",
     },
     {
       de: "Das Ziel bringt normalerweise 100 Punkte.",
@@ -107,7 +107,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Jeder Schritt kostet den Rover einen Punkt. Deshalb lohnen sich kurze Wege.",
-      en: "Each step costs the rover -1 point – shorter paths are rewarded!",
+      en: "Each step costs the rover -1 point, shorter paths are rewarded!",
     },
     {
       de: "In der Bestenliste siehst du deine besten Läufe.",
@@ -115,7 +115,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Der Rover lernt durch Versuch und Irrtum. Wir Menschen machen das oft genauso.",
-      en: "The rover learns through trial-and-error – just like humans do!",
+      en: "The rover learns through trial-and-error, just like humans do!",
     },
     {
       de: "Nach ein paar Läufen erkennt der Rover Muster und findet kürzere Wege.",
@@ -155,7 +155,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Die Q-Tabelle ändert sich mit jedem Schritt. Du siehst dem Rover also live beim Lernen zu.",
-      en: "The Q-table updates with each step – live learning in action!",
+      en: "The Q-table updates with each step, live learning in action!",
     },
     {
       de: "Probier verschiedene Werte für Lernrate und Weitsicht aus. Der Rover lernt dann jedes Mal anders.",
@@ -171,7 +171,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Die Erklärung oben rechts zeigt dir die Grundlagen. Gut, wenn du gerade erst anfängst.",
-      en: "The tutorial feature explains all the basics – perfect for beginners!",
+      en: "The tutorial feature explains all the basics, perfect for beginners!",
     },
     {
       de: "In den Einstellungen findest du die Formel, mit der der Rover rechnet.",
@@ -179,7 +179,7 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     },
     {
       de: "Die Legende zeigt, was die Felder bedeuten.",
-      en: "The legend shows all tile types and their meaning – very helpful!",
+      en: "The legend shows all tile types and their meaning, very helpful!",
     },
     {
       de: "Im freien Spiel kannst du mit gedrückter Maus mehrere Felder hintereinander setzen.",

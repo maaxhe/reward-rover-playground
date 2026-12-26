@@ -163,7 +163,7 @@ export function ValueIterationDemo({ translate: t, initialGamma = 0.9, world = P
           <dl className="grid grid-cols-2 gap-3">
             {[
               [t("Durchgang", "Sweep"), String(sweeps)],
-              [t("Wert am Start", "Value at start"), sweeps === 0 ? "–" : formatPlanned(start)],
+              [t("Wert am Start", "Value at start"), sweeps === 0 ? "-" : formatPlanned(start)],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl bg-secondary/50 px-3 py-2">
                 <dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt>

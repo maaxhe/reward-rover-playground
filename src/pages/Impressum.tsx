@@ -15,7 +15,7 @@ const PROVIDER = {
 
 const Impressum = () => {
   useEffect(() => {
-    document.title = "Impressum – Reward Rover";
+    document.title = "Impressum, Reward Rover";
   }, []);
 
   return (

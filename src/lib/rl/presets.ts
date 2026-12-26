@@ -69,8 +69,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "maze",
     name: { de: "Mini Maze", en: "Mini Maze" },
     description: {
-      de: "Verzweigtes Mini-Labyrinth mit riskanten Portalen – Umwege sind garantiert.",
-      en: "A branching mini maze with risky portals – detours guaranteed.",
+      de: "Verzweigtes Mini-Labyrinth mit riskanten Portalen, Umwege sind garantiert.",
+      en: "A branching mini maze with risky portals, detours guaranteed.",
     },
     size: 6,
     tiles: [
@@ -126,8 +126,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "bouncer",
     name: { de: "Der Türsteher", en: "The Bouncer" },
     description: {
-      de: "Das Ziel ist blockiert – nur durch eine Strafe führt der einzige Eingang.",
-      en: "The goal is blocked — only a penalty opens the only entrance.",
+      de: "Das Ziel ist blockiert, nur durch eine Strafe führt der einzige Eingang.",
+      en: "The goal is blocked, only a penalty opens the only entrance.",
     },
     size: 6,
     tiles: [
@@ -145,8 +145,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "portalJump",
     name: { de: "Portal Jump", en: "Portal Jump" },
     description: {
-      de: "Eine Mauer trennt das Feld – nur ein Portal führt auf die andere Seite.",
-      en: "A solid wall splits the field — only a portal lets you pass.",
+      de: "Eine Mauer trennt das Feld, nur ein Portal führt auf die andere Seite.",
+      en: "A solid wall splits the field, only a portal lets you pass.",
     },
     size: 6,
     tiles: [
@@ -163,8 +163,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "arena",
     name: { de: "Arena", en: "Arena" },
     description: {
-      de: "Portale, Strafkorridore und flankierende Belohnungen – hier entscheidet mutiges Timing den Sieg.",
-      en: "Portals, hazard lanes, and flank rewards crank up the duel – bold timing wins this arena.",
+      de: "Portale, Strafkorridore und flankierende Belohnungen, hier entscheidet mutiges Timing den Sieg.",
+      en: "Portals, hazard lanes, and flank rewards crank up the duel, bold timing wins this arena.",
     },
     size: 9,
     tiles: [
@@ -210,8 +210,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "riskyBridge",
     name: { de: "Die unsichere Brücke", en: "The Risky Bridge" },
     description: {
-      de: "Ein schmaler Steg führt direkt zum Ziel, doch Strafen flankieren ihn – der sichere Umweg ist viel länger.",
-      en: "A one-tile bridge heads straight for the goal, but penalties flank it – the safe detour is much longer.",
+      de: "Ein schmaler Steg führt direkt zum Ziel, doch Strafen flankieren ihn, der sichere Umweg ist viel länger.",
+      en: "A one-tile bridge heads straight for the goal, but penalties flank it, the safe detour is much longer.",
     },
     size: 9,
     tiles: [
@@ -323,8 +323,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "lavaBridge",
     name: { de: "Die Lavabrücke", en: "Lava Bridge" },
     description: {
-      de: "Ein schmaler Steg führt durch Lava – der sichere Umweg kostet wertvolle Schritte.",
-      en: "A narrow bridge crosses lava — the safe detour costs many steps.",
+      de: "Ein schmaler Steg führt durch Lava, der sichere Umweg kostet wertvolle Schritte.",
+      en: "A narrow bridge crosses lava, the safe detour costs many steps.",
     },
     size: 9,
     tiles: [
@@ -360,8 +360,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "islandHopping",
     name: { de: "Insel-Hopping", en: "Island Hopping" },
     description: {
-      de: "Drei Inseln sind nur über Portale verbunden – ohne Sprünge bleibt der Rover stecken.",
-      en: "Three islands are linked only by portals — without jumps the rover is stuck.",
+      de: "Drei Inseln sind nur über Portale verbunden, ohne Sprünge bleibt der Rover stecken.",
+      en: "Three islands are linked only by portals, without jumps the rover is stuck.",
     },
     size: 9,
     tiles: [
@@ -394,8 +394,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "labyrinthXL",
     name: { de: "Großes Labyrinth", en: "Grand Maze" },
     description: {
-      de: "Komplexes 14×14-Labyrinth mit verschlungenen Wegen, Portalen und Abzweigungen – du brauchst Ausdauer!",
-      en: "Complex 14×14 labyrinth packed with twists, portals, and branches – stamina required!",
+      de: "Komplexes 14×14-Labyrinth mit verschlungenen Wegen, Portalen und Abzweigungen, du brauchst Ausdauer!",
+      en: "Complex 14×14 labyrinth packed with twists, portals, and branches, stamina required!",
     },
     size: 14,
     tiles: [
@@ -479,8 +479,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "spiral",
     name: { de: "Spirale", en: "Spiral" },
     description: {
-      de: "Eine gefährliche Spirale mit Portalen im Zentrum – nur die klügsten Rover finden den Weg!",
-      en: "A dangerous spiral with portals at the center – only the smartest rovers find the way!",
+      de: "Eine gefährliche Spirale mit Portalen im Zentrum, nur die klügsten Rover finden den Weg!",
+      en: "A dangerous spiral with portals at the center, only the smartest rovers find the way!",
     },
     size: 9,
     tiles: [
@@ -542,8 +542,8 @@ export const PRESET_LEVELS: PresetLevel[] = [
     key: "crossroads",
     name: { de: "Kreuzung", en: "Crossroads" },
     description: {
-      de: "Vier Wege, eine Entscheidung – welcher Pfad führt zum Sieg?",
-      en: "Four paths, one decision – which path leads to victory?",
+      de: "Vier Wege, eine Entscheidung, welcher Pfad führt zum Sieg?",
+      en: "Four paths, one decision, which path leads to victory?",
     },
     size: 11,
     tiles: [

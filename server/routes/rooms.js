@@ -359,10 +359,12 @@ router.post("/rooms/:code/finish", (req, res) => {
   const room = loadRoom(req, res);
   if (!room || !requireHost(req, res, room)) return;
   if (room.phase === "training") {
+    // Uhr auf null statt sofort Schluss: Die Handys schicken noch einmal, was ihr Rover gelernt hat, und
+    // currentPhase() beendet die Runde nach derselben Nachlaufzeit wie beim normalen Ablauf.
     room.pausedAt = null;
-    room.trainingEndsAt = Date.now() - SUBMIT_GRACE_MS;
-    room.phase = "finished";
+    room.trainingEndsAt = Math.min(room.trainingEndsAt, Date.now());
     persist(room, true);
+    currentPhase(room);
   }
   return res.json({ ok: true });
 });
