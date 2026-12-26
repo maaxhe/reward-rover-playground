@@ -10,8 +10,9 @@ import {
   DEFAULT_WORLD_SETTINGS,
 } from "../lib/competition.js";
 import { markDirty, forget, loadAll } from "../lib/roomStore.js";
+import { freierTiername } from "../lib/tiernamen.js";
 
-// Classroom competition rooms. Anonymous (nickname only), no personal data. Rooms live in memory and are
+// Classroom competition rooms. Anonymous: the server hands out animal names, no personal data. Rooms live in memory and are
 // written through to SQLite (lib/roomStore.js), so a restart or deploy does not end a running class.
 // They still expire 24 h after creation.
 
@@ -281,12 +282,9 @@ router.post("/rooms/:code/join", (req, res) => {
   if (room.phase === "finished") return res.status(409).json({ error: "Competition is over" });
   if (room.players.size >= MAX_PLAYERS) return res.status(409).json({ error: "Room is full" });
 
-  const name = String(req.body?.name ?? "").trim().replace(/\s+/g, " ");
-  if (name.length < 2 || name.length > 20) {
-    return res.status(400).json({ error: "Name must be 2–20 characters" });
-  }
-  const taken = [...room.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase());
-  if (taken) return res.status(409).json({ error: "Name already taken" });
+  // Der Server vergibt den Namen. Was ein Browser als Namen mitschickt, wird nicht gelesen.
+  const name = freierTiername(new Set([...room.players.values()].map((p) => p.name)));
+  if (!name) return res.status(409).json({ error: "Room is full" });
 
   const player = {
     id: crypto.randomBytes(4).toString("hex"),

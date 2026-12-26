@@ -34,7 +34,7 @@ Und wenn man versteht, wie dieser Prozess funktioniert, versteht man auch ein St
   Zehn Level führen Schritt für Schritt durch die Ideen: erst das Ziel finden, dann Strafen meiden, Neugier und Weitsicht einstellen. Ein Level gilt als geschafft, wenn seine Aufgaben erfüllt sind. Danach ist das freie Spiel offen.
 
 - **Klassen-Challenge (`/klasse`)**  
-  Für den Unterricht: Die Lehrkraft öffnet einen Raum, die Klasse tritt per Code oder QR-Code mit Spitznamen bei, ganz ohne Account. Alle trainieren ihren Rover in derselben Welt mit begrenzter Zeit und begrenzten Episoden. Am Ende lässt der Server jeden Rover ohne Zufall laufen und zeigt die Rangliste, optional auf dem Beamer.
+  Für den Unterricht: Die Lehrkraft öffnet einen Raum, die Klasse tritt per Code oder QR-Code bei, ganz ohne Account und ohne eigenen Namen: Der Server vergibt Tiernamen. Alle trainieren ihren Rover in derselben Welt mit begrenzter Zeit und begrenzten Episoden. Am Ende lässt der Server jeden Rover ohne Zufall laufen und zeigt die Rangliste, optional auf dem Beamer.
 
 - **Erklärung zum Mitmachen**  
   Kurze Demos zu Q-Learning, Value Iteration und Lernen aus menschlichem Feedback, dazu Videos echter Roboter.
@@ -175,7 +175,7 @@ And once you understand how this process works, you also understand a bit better
   Ten levels introduce the ideas one at a time: find the goal, avoid penalties, tune curiosity and foresight. A level counts as solved once its objectives are met. After that, free play opens up.
 
 - **Classroom challenge (`/klasse`)**  
-  For lessons: the teacher opens a room, the class joins by code or QR code with a nickname, no account needed. Everyone trains a rover in the same world with limited time and episodes. At the end the server runs each rover without randomness and shows the ranking, optionally on a projector view.
+  For lessons: the teacher opens a room, the class joins by code or QR code with no account and no name of their own: the server hands out animal names. Everyone trains a rover in the same world with limited time and episodes. At the end the server runs each rover without randomness and shows the ranking, optionally on a projector view.
 
 - **Hands-on guide**  
   Short demos on Q-learning, value iteration and learning from human feedback, plus videos of real robots.

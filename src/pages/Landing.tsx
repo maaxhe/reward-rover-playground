@@ -121,7 +121,7 @@ const LandingContent = () => {
                 <Link to="/klasse" className="btn btn-ghost">{translate("Raum erstellen", "Create a room")}</Link>
                 <p className="way-note">
                   {translate(
-                    "Gespeichert werden nur Spielernamen. Räume löschen sich nach 24 Stunden.",
+                    "Alle spielen unter Tiernamen. Räume löschen sich nach 24 Stunden.",
                     "Only player names are stored. Rooms delete themselves after 24 hours.",
                   )}
                 </p>

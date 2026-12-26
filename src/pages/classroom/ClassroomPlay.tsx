@@ -71,6 +71,7 @@ const ClassroomPlay = () => {
         paused={Boolean(room.pausedAt)}
         leaderboard={room.leaderboard}
         meId={room.me.id}
+        meName={room.me.name}
         myRank={room.me.rank}
         playerCount={room.playerCount}
         totals={room.totals ?? null}
@@ -91,6 +92,7 @@ interface TrainerProps {
   paused: boolean;
   leaderboard: LeaderboardRow[];
   meId: string;
+  meName: string;
   myRank: number | null;
   playerCount: number;
   totals: TotalsRow[] | null;
@@ -101,7 +103,7 @@ interface TrainerProps {
 const TABLET_MIN_WIDTH = 768;
 const reservedWidth = (w: number) => (w >= TABLET_MIN_WIDTH ? 440 : 48);
 
-const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingMs, paused, leaderboard, meId, myRank, playerCount, totals, vote }: TrainerProps) => {
+const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingMs, paused, leaderboard, meId, meName, myRank, playerCount, totals, vote }: TrainerProps) => {
   const tileSize = useTileSize(world.size, 52, reservedWidth, 200);
   const stateRef = useRef<PlaygroundState>(worldToState(world));
   const [view, setView] = useState<PlaygroundState>(stateRef.current);
@@ -285,7 +287,9 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
 
         {phase === "lobby" && (
           <Card className="rounded-2xl border-border bg-card p-4 text-sm">
-            ⏳ Warte auf die Lehrkraft … {playerCount} {playerCount === 1 ? "Person ist" : "Personen sind"} im Raum. Sobald das Training startet, siehst du hier deine Regler.
+            <p className="text-muted-foreground">Dein Tiername</p>
+            <p className="mb-3 text-3xl font-extrabold text-primary">{meName}</p>
+            Warte auf die Lehrkraft. {playerCount} {playerCount === 1 ? "Person ist" : "Personen sind"} im Raum. Sobald das Training startet, siehst du hier deine Regler.
           </Card>
         )}
       </div>

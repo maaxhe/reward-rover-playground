@@ -34,6 +34,7 @@ rsync -avz \
   -e "ssh -i ${REMOTE_SSH_KEY} -o StrictHostKeyChecking=no" \
   --exclude "node_modules" \
   --exclude "data" \
+  --exclude "tests" \
   --exclude ".env" \
   "$ROOT_DIR/server/" \
   "$REMOTE_HOST:$REMOTE_PATH"
