@@ -4,6 +4,7 @@ import "./landing.css";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { RLGuideButton } from "@/components/RL/RLGuideDialog";
 import { LiveRover } from "@/components/landing/LiveRover";
+import { Stufen } from "@/components/landing/stufen/Stufen";
 import { LevelStrecke } from "@/components/landing/LevelStrecke";
 
 const REPO_URL = "https://github.com/maaxhe/reward-rover-playground";
@@ -15,8 +16,8 @@ const LandingContent = () => {
 
   useEffect(() => {
     document.title = translate(
-      "Reward Rover – Reinforcement Learning zum Anfassen",
-      "Reward Rover – reinforcement learning you can touch",
+      "Reward Rover: Reinforcement Learning zum Anfassen",
+      "Reward Rover: reinforcement learning you can touch",
     );
   }, [translate]);
 
@@ -66,6 +67,7 @@ const LandingContent = () => {
       </div>
 
       <div className="wrap">
+        <Stufen translate={translate} />
 
         <section className="section" aria-labelledby="ways">
           <h2 id="ways">{translate("Wo möchtest du anfangen?", "Where do you want to start?")}</h2>
@@ -122,7 +124,7 @@ const LandingContent = () => {
                 <p className="way-note">
                   {translate(
                     "Alle spielen unter Tiernamen. Räume löschen sich nach 24 Stunden.",
-                    "Only player names are stored. Rooms delete themselves after 24 hours.",
+                    "Everyone plays under an animal name. Rooms delete themselves after 24 hours.",
                   )}
                 </p>
               </div>
