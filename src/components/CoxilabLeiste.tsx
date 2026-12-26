@@ -9,6 +9,8 @@ const LINIEN = [
   { id: "p", name: "KI-Berufs-Puzzle", href: "https://coxilab.de/jobs/", farbe: "#9a86dc" },
   { id: "r", name: "Reward Rover", href: "https://rover.coxilab.de/", farbe: "#5cb68e" },
   { id: "h", name: "Handzeichen", href: "https://coxilab.de/handzeichen/", farbe: "#ea425b" },
+  { id: "c", name: "Mähwin", href: "https://coxilab.de/maehwin/", farbe: "#7fae52" },
+  { id: "m", name: "KI und Medizin", href: "https://coxilab.de/medizin/", farbe: "#ef8f6b" },
   { id: "a", name: "Artikel", href: "https://maximilianherrmann.com/blog/", farbe: "#5aaed6" },
 ];
 

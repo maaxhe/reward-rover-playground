@@ -26,7 +26,7 @@ export const LEVEL_CONFIGS: Record<LevelNumber, LevelConfig> = {
   1: {
     level: 1,
     name: "Neugier",
-    nameEn: "Beginner – Curiosity",
+    nameEn: "Beginner: Curiosity",
     description: "Hier gibt es nur einen Regler: die Neugier. Probier aus, was er mit dem Rover macht.",
     descriptionEn: "Learn only curiosity (exploration). Everything else is disabled.",
     unlockedFeatures: {
@@ -43,7 +43,7 @@ export const LEVEL_CONFIGS: Record<LevelNumber, LevelConfig> = {
   2: {
     level: 2,
     name: "Lernrate (α)",
-    nameEn: "Learning Rate – Alpha (α)",
+    nameEn: "Learning Rate: Alpha (α)",
     description: "Jetzt kommt die Lernrate dazu. Sie bestimmt, wie schnell der Rover Neues übernimmt.",
     descriptionEn: "Unlock learning rate. Understand how fast the rover learns.",
     unlockedFeatures: {
@@ -60,7 +60,7 @@ export const LEVEL_CONFIGS: Record<LevelNumber, LevelConfig> = {
   3: {
     level: 3,
     name: "Weitsicht (γ)",
-    nameEn: "Foresight – Gamma (γ)",
+    nameEn: "Foresight: Gamma (γ)",
     description: "Jetzt kommt die Weitsicht dazu. Denkt der Rover nur an den nächsten Schritt oder an das Ziel am Ende?",
     descriptionEn: "Unlock foresight (the discount factor). Short-term vs. long-term thinking.",
     unlockedFeatures: {
@@ -162,7 +162,7 @@ export const LEVEL_CONFIGS: Record<LevelNumber, LevelConfig> = {
   9: {
     level: 9,
     name: "Alles zusammen",
-    nameEn: "Master – Everything Combined",
+    nameEn: "Master: Everything Combined",
     description: "Nimm alles zusammen, was du bisher kennst, und bau dem Rover eine schwierige Welt.",
     descriptionEn: "Combine everything you've learned. Create complex scenarios.",
     unlockedFeatures: {
@@ -179,7 +179,7 @@ export const LEVEL_CONFIGS: Record<LevelNumber, LevelConfig> = {
   10: {
     level: 10,
     name: "Das letzte Level",
-    nameEn: "Champion – Free Mode Unlocked!",
+    nameEn: "Champion: Free Mode Unlocked!",
     description: "Die letzte Aufgabe. Danach ist das freie Spiel offen.",
     descriptionEn: "You made it! Free Mode is now available.",
     unlockedFeatures: {

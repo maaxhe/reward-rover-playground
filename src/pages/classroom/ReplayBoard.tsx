@@ -83,7 +83,7 @@ export const ReplayBoard = ({ world, replay, tileSize: fixedTileSize, loop = fal
           <h4 className="text-sm font-semibold">So hat {replay.name} die Regler benutzt</h4>
           <ParamSummary log={replay.paramLog} />
           <ParamTimeline log={replay.paramLog} />
-          <p className="text-xs text-muted-foreground">Nur zur Info und fürs Gespräch danach – zählt nicht für die Wertung.</p>
+          <p className="text-xs text-muted-foreground">Nur zur Info und fürs Gespräch danach, zählt nicht für die Wertung.</p>
         </div>
       )}
     </div>
@@ -110,7 +110,7 @@ const ParamSummary = ({ log }: { log: NonNullable<Replay["paramLog"]> }) => {
               {fmt(values[0])} → {fmt(values[values.length - 1])}
             </div>
             <div className="text-xs text-muted-foreground tabular-nums">
-              {fmt(Math.min(...values))}–{fmt(Math.max(...values))}
+              {fmt(Math.min(...values))} bis {fmt(Math.max(...values))}
             </div>
           </div>
         );

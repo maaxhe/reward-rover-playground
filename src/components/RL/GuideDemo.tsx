@@ -152,8 +152,8 @@ export function GuideDemo({ world, initial, dials = [], consumeRewards = true, t
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               [t("Runde", "Run"), String(view.episode)],
-              [t("Letzte Runde", "Last run"), lastSteps === null ? "–" : t(`${lastSteps} Schritte`, `${lastSteps} steps`)],
-              [t("Bestwert", "Best"), best === null ? "–" : t(`${best} Schritte`, `${best} steps`)],
+              [t("Letzte Runde", "Last run"), lastSteps === null ? "-" : t(`${lastSteps} Schritte`, `${lastSteps} steps`)],
+              [t("Bestwert", "Best"), best === null ? "-" : t(`${best} Schritte`, `${best} steps`)],
               [t("Kürzester Weg", "Shortest path"), t(`${shortest} Schritte`, `${shortest} steps`)],
             ].map(([k, v]) => (
               <div key={k} className="rounded-xl bg-secondary/50 px-3 py-2">

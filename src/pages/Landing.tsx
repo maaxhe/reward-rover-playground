@@ -46,14 +46,15 @@ const LandingContent = () => {
             <h1>{translate("Ein kleiner Rover, der durch Ausprobieren lernt.", "A small rover that learns by trying things out.")}</h1>
             <p className="lede">
               {translate(
-                "Reward Rover macht Reinforcement Learning greifbar. Du siehst zu, wie ein Agent aus Fehlern klüger wird, und drehst selbst an den Stellschrauben: seiner ",
-                "Reward Rover makes reinforcement learning tangible. You watch an agent get smarter from its mistakes, and you turn the dials yourself: its ",
+                "Am Ziel gibt es Punkte, in der Falle kostet es welche. Mehr sagt dem Rover niemand, den Weg findet er selbst. Du drehst an drei Reglern und schaust, was passiert: an seiner ",
+                "The goal gives points, traps cost points. Nobody tells the rover more than that, it finds the way by itself. You turn three dials and see what happens: its ",
               )}
               <b>{translate("Neugier", "curiosity")}</b>
               {translate(", seiner ", ", its ")}
               <b>{translate("Lernrate", "learning rate")}</b>
               {translate(" und seiner ", " and its ")}
               <b>{translate("Weitsicht", "foresight")}</b>.
+              {translate(" Fachleute nennen das Reinforcement Learning.", " Experts call this reinforcement learning.")}
             </p>
             <div className="cta-row">
               <Link to="/spiel" className="btn btn-primary">{translate("Mit Level 1 anfangen", "Start with level 1")}</Link>

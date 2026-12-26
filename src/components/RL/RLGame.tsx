@@ -379,8 +379,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     };
   }, []);
 
-  // Tutorial Slides
-  const tutorialSlides = useMemo(() => [
+  // Zwei kurze Schritte, dann ist das Feld frei: In einer Klasse zählt jede Minute. Alles Weitere steht in der Hilfe zum Level.
+  const tutorialSlides = useMemo((): { target: string; title: string; content: string; bullets?: string[] }[] => [
     {
       target: "board",
       title: translate("Willkommen bei Reward Rover", "Welcome to Reward Rover"),
@@ -393,53 +393,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
       target: "start",
       title: translate("Start", "Start"),
       content: translate(
-        "Mit Start geht es los. Der Rover kennt das Feld noch nicht und probiert einfach.",
-        "Start sets it off. The rover doesn't know the board yet and just tries things."
-      ),
-    },
-    {
-      target: "board",
-      title: translate("Pfeiltasten geben nur einen Schubs", "Arrow keys only nudge"),
-      content: translate(
-        "Mit den Pfeiltasten steuerst du den Rover nicht. Du schubst ihn nur kurz in eine Richtung. Entscheiden und lernen tut er selbst.",
-        "The arrow keys don't steer the rover. They just nudge it in one direction for a moment. It still decides and learns on its own."
-      ),
-      bullets: [
-        translate("Der Rover entscheidet weiter selbst", "The rover still decides for itself"),
-        translate("Der Schubs wirkt nur, solange du drückst", "The nudge only works while you hold the key"),
-        translate("Er lernt dabei weiter", "It keeps learning"),
-      ],
-    },
-    {
-      target: "tools",
-      title: translate("Bau das Feld um", "Rebuild the board"),
-      content: translate(
-        "Mit den Werkzeugen setzt du Mauern, Belohnungen oder Strafen aufs Feld. Bau was um und schau, was der Rover dann macht.",
-        "The tools let you put walls, rewards or penalties on the board. Change something and see what the rover does."
-      ),
-    },
-    {
-      target: "settings",
-      title: translate("Die Einstellungen", "The settings"),
-      content: translate(
-        "Hier stellst du ein, was du sehen willst: Pfeile, Q-Werte, Heatmap, Auto-Restart und die Feldgröße. Zum Aufklappen auf den Titel tippen.",
-        "Here you choose what you want to see: arrows, Q-values, heatmap, auto-restart and the grid size. Tap the title to open it."
-      ),
-    },
-    {
-      target: "policy",
-      title: translate("Policy-Pfeile", "Policy arrows"),
-      content: translate(
-        "Jeder Pfeil zeigt, wohin der Rover auf dem Feld gehen würde, so wie er es bisher gelernt hat. Je länger er übt, desto besser zeigen sie zum Ziel.",
-        "Each arrow shows where the rover would go from that tile, based on what it has learned so far. The more it practises, the better they point to the goal."
-      ),
-    },
-    {
-      target: "autorestart",
-      title: translate("Auto-Restart", "Auto-restart"),
-      content: translate(
-        "Ist das an, fängt der Rover nach jedem Ziel von selbst wieder an. Du musst nicht jedes Mal klicken.",
-        "When this is on, the rover starts over by itself after every goal. No clicking needed."
+        "Mit Start geht es los. Der Rover kennt das Feld noch nicht und probiert einfach. Kommst du nicht weiter, öffne oben die Hilfe zum Level.",
+        "Start sets it off. The rover doesn't know the board yet and just tries things. If you get stuck, open the hints for the level at the top."
       ),
     },
   ], [translate]);
@@ -593,15 +548,15 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     [comparisonState.right],
   );
   const formatMovesValue = useCallback(
-    (value: number | null) => (value !== null ? numberFormatter.format(value) : "–"),
+    (value: number | null) => (value !== null ? numberFormatter.format(value) : "-"),
     [numberFormatter],
   );
   const formatStepsValue = useCallback(
-    (value: number | null) => (value !== null ? value.toFixed(1) : "–"),
+    (value: number | null) => (value !== null ? value.toFixed(1) : "-"),
     [],
   );
   const formatRewardValue = useCallback(
-    (value: number | null) => (value !== null ? numberFormatter.format(value) : "–"),
+    (value: number | null) => (value !== null ? numberFormatter.format(value) : "-"),
     [numberFormatter],
   );
   const getLeadClasses = useCallback(
@@ -625,8 +580,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     const rightEpisodes = rightMoveStats.episodes;
     if (leftEpisodes === 0 && rightEpisodes === 0) {
       return translate(
-        "Noch keine abgeschlossenen Episoden – lass beide Rover laufen, um ihre Züge zu vergleichen.",
-        "No completed episodes yet – start both rovers to compare their moves.",
+        "Noch keine abgeschlossenen Episoden, lass beide Rover laufen, um ihre Züge zu vergleichen.",
+        "No completed episodes yet, start both rovers to compare their moves.",
       );
     }
     if (leftMoveStats.average === null || rightMoveStats.average === null) {
@@ -2260,7 +2215,7 @@ const handleActiveBonusClick = useCallback(() => {
           <p className="text-base text-muted-foreground max-w-2xl leading-relaxed">
             {translate(
               "Der Rover lernt in zufällig generierten Welten. Beobachte, wie er selbstständig Strategien entwickelt!",
-              "Watch the rover learn inside procedurally generated worlds – every run is a fresh challenge!",
+              "Watch the rover learn inside procedurally generated worlds, every run is a fresh challenge!",
             )}
           </p>
           <p className="text-sm text-muted-foreground/80">{levelDescription}</p>
@@ -2287,8 +2242,8 @@ const handleActiveBonusClick = useCallback(() => {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {translate(
-                    "Die Zeit läuft weiter, bis der Rover das Ziel erreicht – jede Stufe wird dichter und schwieriger.",
-                    "The clock keeps ticking until the rover hits the goal – each stage is denser and harder.",
+                    "Die Zeit läuft weiter, bis der Rover das Ziel erreicht, jede Stufe wird dichter und schwieriger.",
+                    "The clock keeps ticking until the rover hits the goal, each stage is denser and harder.",
                   )}
                 </p>
               </div>
@@ -2335,7 +2290,7 @@ const handleActiveBonusClick = useCallback(() => {
         {showRandomStatsCard && (
           <div className="border-t border-border px-4 py-3 text-sm text-muted-foreground">
             {randomStatsSummary.count === 0 ? (
-              <p>{translate("Noch keine Daten – starte eine Episode, um Statistiken zu sehen.", "No data yet — run an episode to gather statistics.")}</p>
+              <p>{translate("Noch keine Daten, starte eine Episode, um Statistiken zu sehen.", "No data yet, run an episode to gather statistics.")}</p>
             ) : (
               <div className="grid gap-2">
                 <div className="flex justify-between">
@@ -2639,18 +2594,18 @@ const handleActiveBonusClick = useCallback(() => {
                       <>
                         Imagine visiting a restaurant: exploitation means
                         <strong className="text-foreground"> ordering your favourite dish </strong>
-                        every time – safe and familiar. Exploration means
+                        every time, safe and familiar. Exploration means
                         <strong className="text-foreground"> trying something new </strong>
-                        – maybe you discover something even better! The rover has to strike the same balance:
+                       maybe you discover something even better! The rover has to strike the same balance:
                         rely on learned strategies or explore unknown territory.
                       </>
                     ) : (
                       <>
                         Stell dir vor, du gehst in ein Restaurant: Ausbeuten (Exploitation) bedeutet,
                         <strong className="text-foreground"> immer dein Lieblingsgericht </strong>
-                        zu bestellen – sicher und vertraut. Entdecken (Exploration) heißt,
+                        zu bestellen, sicher und vertraut. Entdecken (Exploration) heißt,
                         <strong className="text-foreground"> mutig etwas Neues zu probieren </strong>
-                        – vielleicht entdeckst du etwas noch Besseres! Der Rover muss genau diese Balance finden:
+                       vielleicht entdeckst du etwas noch Besseres! Der Rover muss genau diese Balance finden:
                         Nutzt er, was er schon weiß, oder wagt er neue Wege?
                       </>
                     )}
@@ -2675,8 +2630,8 @@ const handleActiveBonusClick = useCallback(() => {
                         {translate("Zufallsmodus:", "Random mode:")}
                       </strong>{" "}
                       {translate(
-                        "Lass den Rover in prozedural erzeugten Labyrinthen trainieren – jede Episode ist anders.",
-                        "Let the rover train inside procedurally generated mazes – every episode is different.",
+                        "Lass den Rover in prozedural erzeugten Labyrinthen trainieren, jede Episode ist anders.",
+                        "Let the rover train inside procedurally generated mazes, every episode is different.",
                       )}
                     </p>
                     <p>
@@ -3520,7 +3475,7 @@ const handleActiveBonusClick = useCallback(() => {
             {showPlaygroundStatsCard && (
               <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
                 {playgroundStatsSummary.count === 0 ? (
-                  <p>{translate("Noch keine Daten – starte eine Episode, um Statistiken zu sehen.", "No data yet — run an episode to gather statistics.")}</p>
+                  <p>{translate("Noch keine Daten, starte eine Episode, um Statistiken zu sehen.", "No data yet, run an episode to gather statistics.")}</p>
                 ) : (
                   <>
                     <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -3675,7 +3630,7 @@ const handleActiveBonusClick = useCallback(() => {
                     </p>
                     {!randomState.bonusReady && (
                       <p className="text-sm text-muted-foreground tracking-wide uppercase text-center">
-                        {translate("Belohnung verbraucht – neue Belohnung erscheint gleich.", "Reward spent – new reward arrives soon.")}
+                        {translate("Belohnung verbraucht, neue Belohnung erscheint gleich.", "Reward spent, new reward arrives soon.")}
                       </p>
                     )}
                   </>
@@ -4197,7 +4152,7 @@ const handleActiveBonusClick = useCallback(() => {
                       <p className="text-xs text-muted-foreground leading-relaxed pl-1 animate-in fade-in duration-200">
                         {levelMode
                           ? translate(
-                              "In Levels bleiben Belohnungen und Strafen liegen. Jeder weitere Treffer im selben Durchlauf zählt nur halb so viel – so kann der Rover sie nicht endlos abgrasen.",
+                              "In Levels bleiben Belohnungen und Strafen liegen. Jeder weitere Treffer im selben Durchlauf zählt nur halb so viel, so kann der Rover sie nicht endlos abgrasen.",
                               "In levels rewards and penalties stay on the board. Every repeat hit in the same episode pays half as much, so the rover can't farm them forever.",
                             )
                           : translate(
@@ -4408,8 +4363,8 @@ const handleActiveBonusClick = useCallback(() => {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Level:</strong>{" "}
                   {translate(
-                    "Höhere Level vergrößern das Feld und erhöhen die Dichte von Hindernissen, Belohnungen und Strafen – eine echte Herausforderung!",
-                    "Higher levels expand the grid and increase the density of walls, rewards, and penalties – a serious challenge!",
+                    "Höhere Level vergrößern das Feld und erhöhen die Dichte von Hindernissen, Belohnungen und Strafen, eine echte Herausforderung!",
+                    "Higher levels expand the grid and increase the density of walls, rewards, and penalties, a serious challenge!",
                   )}
                 </p>
               </Card>

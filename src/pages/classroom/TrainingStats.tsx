@@ -23,7 +23,7 @@ interface Props {
 }
 
 const avg = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : null);
-const fmt = (v: number | null, digits = 0) => (v === null ? "–" : v.toFixed(digits).replace(".", ","));
+const fmt = (v: number | null, digits = 0) => (v === null ? "-" : v.toFixed(digits).replace(".", ","));
 
 /** What a student sees about their own training: four numbers and two learning curves. */
 export function TrainingStats({ episodes, tests, shortest, bestServerReward }: Props) {
@@ -36,11 +36,11 @@ export function TrainingStats({ episodes, tests, shortest, bestServerReward }: P
 
   const tiles: Array<{ label: string; value: string; note?: string }> = [
     { label: "Ø Schritte (letzte 10)", value: fmt(avg(last10.map((e) => e.steps)), 1), note: `Ideal: ${shortest}` },
-    { label: "Kürzester Lauf", value: bestSteps === null ? "–" : `${bestSteps}`, note: "Schritte" },
-    { label: "Bester Lauf", value: bestReward === null ? "–" : fmt(bestReward, 0), note: "Punkte beim Training" },
+    { label: "Kürzester Lauf", value: bestSteps === null ? "-" : `${bestSteps}`, note: "Schritte" },
+    { label: "Bester Lauf", value: bestReward === null ? "-" : fmt(bestReward, 0), note: "Punkte beim Training" },
     {
       label: "Test-Score jetzt",
-      value: latestTest ? `${latestTest.reward}` : "–",
+      value: latestTest ? `${latestTest.reward}` : "-",
       note: latestTest ? (latestTest.reachedGoal ? "Ziel erreicht" : "Ziel nicht erreicht") : undefined,
     },
   ];

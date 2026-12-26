@@ -28,7 +28,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "tour-buttons",
     title: "Los geht's",
-    text: "Mit „Trainieren“ lernt der Rover. „Jetzt werten“ schickt ihn in den Wettbewerb, „Neu starten“ löscht alles Gelernte und gibt dir alle Episoden zurück.",
+    text: "Mit „Trainieren“ lernt der Rover. „Jetzt werten“ schickt ihn in den Wettbewerb, „Neu starten“ löscht alles Gelernte und gibt dir alle Versuche zurück.",
   },
   {
     target: "tour-leaderboard",

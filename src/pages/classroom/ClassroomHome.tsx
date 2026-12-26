@@ -117,10 +117,10 @@ const ClassroomHome = () => {
             <Input className="md:text-base" id="minutes" type="number" min={1} max={30} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="budget">Episoden-Budget pro Person</Label>
+            <Label htmlFor="budget">Versuche pro Rover (Episoden)</Label>
             <Input className="md:text-base" id="budget" type="number" min={10} max={500} step={10} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
             <p className="text-xs text-muted-foreground">
-              Weniger Episoden heißt: Die Wahl von ε, α und γ entscheidet stärker über das Ergebnis.
+              Je weniger Versuche, desto mehr kommt es darauf an, wie ihr die drei Regler einstellt. 30 ist ein guter Anfang.
             </p>
           </div>
           <div className="space-y-2">

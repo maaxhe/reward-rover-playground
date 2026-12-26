@@ -44,7 +44,7 @@ const ClassroomPlay = () => {
     );
   }
   if (!room) {
-    return <ClassroomShell>{error ? <p className="text-destructive">{error === "Room not found" ? "Raum nicht gefunden – ist der Code richtig?" : error}</p> : <p>Lade Raum…</p>}</ClassroomShell>;
+    return <ClassroomShell>{error ? <p className="text-destructive">{error === "Room not found" ? "Raum nicht gefunden. Ist der Code richtig?" : error}</p> : <p>Lade Raum…</p>}</ClassroomShell>;
   }
   if (!room.me) {
     return (
@@ -190,8 +190,11 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
       setSubmitError(null);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Fehler";
-      if (msg !== "Too fast") setSubmitError(msg);
+      // Zu dicht an der letzten Sendung: gleich noch einmal, sonst fehlt am Ende das Beste.
+      if (msg === "Too fast") return false;
+      if (msg !== "Training is not running") setSubmitError(msg);
     }
+    return true;
   }, [code, session, episodeBudget]);
 
   const finalSent = useRef(false);
@@ -206,7 +209,9 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
   useEffect(() => {
     if (phase === "training" && remainingMs <= 0 && !finalSent.current) {
       finalSent.current = true;
-      submit();
+      submit().then((ok) => {
+        if (!ok) setTimeout(submit, 2200);
+      });
     }
   }, [phase, remainingMs, submit]);
 
@@ -258,7 +263,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge phase={phase} remainingMs={remainingMs} paused={paused} />
           <span className="text-sm text-muted-foreground">
-            Episoden: <b className="text-foreground">{Math.min(used, episodeBudget)}</b> / {episodeBudget}
+            Versuche (Episoden): <b className="text-foreground">{Math.min(used, episodeBudget)}</b> / {episodeBudget}
           </span>
           {myRank && (
             <span className="text-sm">
@@ -308,7 +313,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
 
             <div id="tour-buttons" className="flex flex-wrap gap-2">
               <Button className="h-12 text-base" disabled={!canTrain} onClick={() => setRunning((r) => !r)}>
-                {running ? "⏸ Pause" : budgetLeft === 0 ? "Budget aufgebraucht" : "▶ Trainieren"}
+                {running ? "⏸ Pause" : budgetLeft === 0 ? "Alle Versuche verbraucht" : "▶ Trainieren"}
               </Button>
               <Button className="h-12 text-base" variant="outline" onClick={reset} disabled={used === 0 && Object.keys(view.qTable).length === 0}>
                 ↺ Neu starten
@@ -320,7 +325,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <div className="flex items-center gap-2 py-1">
                 <Switch id="fast" checked={fast} onCheckedChange={setFast} />
-                <Label htmlFor="fast" className="text-sm">Schnell (verbraucht Episoden deutlich schneller)</Label>
+                <Label htmlFor="fast" className="text-sm">Schnell (die Versuche sind dann auch schneller weg)</Label>
               </div>
               <div id="tour-arrows" className="flex items-center gap-2 py-1">
                 <Switch id="arrows" checked={showArrows} onCheckedChange={setShowArrows} />
@@ -328,7 +333,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              „Neu starten“ löscht das Gelernte und gibt dir alle Episoden zurück – die Zeit läuft aber weiter.{" "}
+              „Neu starten“ löscht das Gelernte und gibt dir alle Versuche zurück. Die Zeit läuft aber weiter.{" "}
               <button type="button" className="underline underline-offset-2" onClick={() => setTourStep(0)}>Kurz-Tour</button>
             </p>
           </Card>
@@ -339,7 +344,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
             <h2 className="text-sm font-semibold uppercase tracking-wide">Test-Lauf</h2>
             <p>
               Dein Rover jetzt (ohne Zufall):{" "}
-              <b>{preview.totalReward} Pkt</b> · {preview.reachedGoal ? `${preview.steps} Schritte` : `⏱ Zeitlimit (${preview.steps} Schritte) erreicht – Ziel nicht gefunden`}
+              <b>{preview.totalReward} Pkt</b> · {preview.reachedGoal ? `${preview.steps} Schritte` : `⏱ Zeitlimit (${preview.steps} Schritte) erreicht, Ziel nicht gefunden`}
             </p>
             {serverResult && (
               <p className="text-muted-foreground">

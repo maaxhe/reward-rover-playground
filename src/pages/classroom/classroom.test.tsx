@@ -74,7 +74,7 @@ describe("classroom pages", () => {
     expect(fastSwitch.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(fastSwitch); // normal speed is too slow for a unit test
     fireEvent.click(screen.getByText("▶ Trainieren"));
-    await waitFor(() => expect(screen.getByText(/Episoden:/).textContent).toMatch(/Episoden:\s*[1-9]/), { timeout: 12000 });
+    await waitFor(() => expect(screen.getByText(/Versuche \(Episoden\):/).textContent).toMatch(/Versuche \(Episoden\):\s*[1-9]/), { timeout: 12000 });
     // the statistics card fills with the learning curve once episodes are done
     expect(screen.getByText("Deine Statistik")).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("img", { name: /Schritte pro Episode\. Letzte Episode: \d+ Schritte/ })).toBeTruthy(), { timeout: 12000 });
@@ -126,11 +126,11 @@ describe("classroom pages", () => {
     await waitFor(() => expect(screen.getByText("▶ Trainieren")).toBeTruthy());
     fireEvent.click(screen.getByRole("switch", { name: /Schnell/ })); // normal speed would take minutes
     fireEvent.click(screen.getByText("▶ Trainieren"));
-    await waitFor(() => expect(screen.getByText("Budget aufgebraucht")).toBeTruthy(), { timeout: 25000 });
-    expect(screen.getByText(/Episoden:/).textContent).toMatch(/10\s*\/\s*10/);
+    await waitFor(() => expect(screen.getByText("Alle Versuche verbraucht")).toBeTruthy(), { timeout: 25000 });
+    expect(screen.getByText(/Versuche \(Episoden\):/).textContent).toMatch(/10\s*\/\s*10/);
     // restarting gives the whole budget back
     fireEvent.click(screen.getByText("↺ Neu starten"));
-    await waitFor(() => expect(screen.getByText(/Episoden:/).textContent).toMatch(/0\s*\/\s*10/));
+    await waitFor(() => expect(screen.getByText(/Versuche \(Episoden\):/).textContent).toMatch(/0\s*\/\s*10/));
     expect(screen.getByText("▶ Trainieren")).toBeTruthy();
   }, 40000);
 
@@ -172,11 +172,11 @@ describe("classroom pages", () => {
       return roomPayload({ phase: "finished" });
     });
     render(<MemoryRouter initialEntries={["/klasse/host/1234"]}><Routes><Route path="/klasse/host/:code" element={<ClassroomHost />} /></Routes></MemoryRouter>);
-    await waitFor(() => expect(screen.getByText("Nochmal – neue Welt")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Nochmal, neue Welt")).toBeTruthy());
     expect(screen.queryByText("Einstellungen")).toBeNull();
-    fireEvent.click(screen.getByText("↻ Nochmal – gleiche Welt"));
+    fireEvent.click(screen.getByText("↻ Nochmal, gleiche Welt"));
     await waitFor(() => expect(calls.some((c) => c.url.endsWith("/restart") && (c.body as { newWorld: boolean }).newWorld === false)).toBe(true));
-    fireEvent.click(screen.getByText("Nochmal – neue Welt"));
+    fireEvent.click(screen.getByText("Nochmal, neue Welt"));
     await waitFor(() => expect(calls.some((c) => c.url.endsWith("/restart") && (c.body as { newWorld: boolean }).newWorld === true)).toBe(true));
   });
 });

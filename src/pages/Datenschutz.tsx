@@ -9,7 +9,7 @@ import "./landing.css";
  */
 const Datenschutz = () => {
   useEffect(() => {
-    document.title = "Datenschutzerklärung – Reward Rover";
+    document.title = "Datenschutzerklärung, Reward Rover";
   }, []);
 
   return (
