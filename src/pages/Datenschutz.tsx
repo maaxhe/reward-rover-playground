@@ -67,14 +67,14 @@ const Datenschutz = () => {
 
           <h2 className="legal-h">5. Klassen-Challenge</h2>
           <p>
-            Beim Beitritt zu einem Raum gibst du einen Spielernamen an. Bitte verwende keinen echten Namen,
-            ein Spitzname reicht. Gespeichert werden der Spielername, der Lernstand deines Rovers
-            (eine Tabelle mit Zahlen) und dein Ergebnis. Die Daten liegen auf dem Server und werden
+            Wenn du einem Raum beitrittst, bekommst du vom Server einen zufälligen Tiernamen. Einen eigenen
+            Namen kannst du nicht eingeben. Gespeichert werden der Tiername, eine zufällige Nummer mit
+            Schlüssel für diesen Raum, deine Stimme zur Rundenzeit, deine Lernparameter und dein Ergebnis. Die Daten liegen auf dem Server und werden
             spätestens 24 Stunden nach dem Anlegen des Raums gelöscht. Es gibt keine Anmeldung und keine
             E-Mail-Adresse.
           </p>
           <p>
-            Die Lehrkraft, die den Raum erstellt, sieht die Spielernamen und Ergebnisse ihres Raums.
+            Die Lehrkraft, die den Raum erstellt, sieht die Tiernamen und Ergebnisse ihres Raums.
             Rechtsgrundlage ist unser berechtigtes Interesse an einem funktionierenden Angebot (Art. 6
             Abs. 1 lit. f DSGVO). Wird die Challenge im Unterricht genutzt, entscheidet die Schule über den
             Einsatz im Rahmen ihrer eigenen Vorgaben.

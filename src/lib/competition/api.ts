@@ -138,8 +138,8 @@ export const competitionApi = {
   restart: (code: string, hostKey: string, newWorld: boolean) =>
     call<{ ok: true; round: number }>(`/rooms/${code}/restart`, { method: "POST", hostKey, body: JSON.stringify({ newWorld }) }),
 
-  join: (code: string, name: string) =>
-    call<PlayerSession>(`/rooms/${code}/join`, { method: "POST", body: JSON.stringify({ name }) }),
+  /** The server hands out an animal name; nobody types a name of their own. */
+  join: (code: string) => call<PlayerSession>(`/rooms/${code}/join`, { method: "POST" }),
 
   getRoom: (code: string, session?: PlayerSession | null) =>
     call<RoomState>(

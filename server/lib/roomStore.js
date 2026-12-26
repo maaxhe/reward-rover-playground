@@ -2,7 +2,7 @@ import { db } from "../db.js";
 
 // Persistence for classroom rooms. Rooms still live in memory (fast polling); every change is
 // written through to SQLite in small batches so a server restart or deploy does not end a running class.
-// Only nickname-level data is stored (no accounts, no personal data), same as before.
+// Stored are animal names and results (no accounts, no personal data).
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS ClassRooms (

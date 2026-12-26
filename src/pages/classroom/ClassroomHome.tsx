@@ -12,9 +12,8 @@ const ClassroomHome = () => {
   const [params] = useSearchParams();
   const linkCode = /^\d{4}$/.test(params.get("code") ?? "") ? (params.get("code") as string) : null;
   const [code, setCode] = useState(params.get("code") ?? "");
-  // Opened from the teacher's QR code: only ask for a name. "Anderer Code" brings back the full page.
+  // Opened from the teacher's QR code: only a start button. "Anderer Code" brings back the full page.
   const [showFull, setShowFull] = useState(false);
-  const [name, setName] = useState("");
   const [minutes, setMinutes] = useState(5);
   const [budget, setBudget] = useState(30);
   const [password, setPassword] = useState("");
@@ -45,7 +44,7 @@ const ClassroomHome = () => {
         navigate(`/klasse/play/${clean}`);
         return;
       }
-      const session = await competitionApi.join(clean, name);
+      const session = await competitionApi.join(clean);
       sessionStore.setPlayer(clean, session);
       navigate(`/klasse/play/${clean}`);
     });
@@ -65,26 +64,13 @@ const ClassroomHome = () => {
           className="mx-auto mt-8 max-w-sm space-y-5 text-center"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!busy && (returning || name.trim().length >= 2)) void join();
+            if (!busy) void join();
           }}
         >
           <p className="text-sm uppercase tracking-widest text-muted-foreground">Raum</p>
           <p className="text-6xl font-extrabold tracking-widest text-primary">{linkCode}</p>
-          {!returning && (
-            <>
-              <Label htmlFor="nick" className="sr-only">Spielername</Label>
-              <Input
-                id="nick"
-                autoFocus
-                maxLength={20}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Dein Name"
-                className="h-14 text-center text-xl md:text-xl"
-              />
-            </>
-          )}
-          <Button type="submit" size="lg" className="w-full" disabled={busy || (!returning && name.trim().length < 2)}>
+          {!returning && <p>Du spielst unter einem Tiernamen. Welches Tier du bist, siehst du gleich im Raum.</p>}
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {returning ? "Weiter" : "Los geht’s"}
           </Button>
           {error && <p className="text-sm text-destructive">{error}</p>}
@@ -102,7 +88,7 @@ const ClassroomHome = () => {
         <Card className="space-y-4 rounded-2xl border-border bg-card p-5">
           <h2 className="text-xl font-bold">Mitspielen</h2>
           <p className="text-sm text-muted-foreground">
-            Gib den Raum-Code deiner Lehrkraft ein und wähle einen Spielernamen. Dafür brauchst du keinen Account.
+            Gib den Raum-Code deiner Lehrkraft ein. Im Raum bekommst du einen Tiernamen, einen Account brauchst du nicht.
           </p>
           <div className="space-y-2">
             <Label htmlFor="code">Raum-Code</Label>
@@ -116,11 +102,7 @@ const ClassroomHome = () => {
               className="text-center text-2xl tracking-widest md:text-2xl"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="nick">Spielername</Label>
-            <Input className="md:text-base" id="nick" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Rover-Fan" />
-          </div>
-          <Button className="w-full" disabled={busy || code.length !== 4 || (name.trim().length < 2 && !sessionStore.getPlayer(code))} onClick={join}>
+          <Button className="w-full" disabled={busy || code.length !== 4} onClick={join}>
             Beitreten
           </Button>
         </Card>
@@ -152,7 +134,7 @@ const ClassroomHome = () => {
       </div>
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       <p className="mt-6 text-xs text-muted-foreground">
-        Es werden nur Spielernamen gespeichert, keine E-Mail-Adressen. Räume werden nach 24 Stunden automatisch gelöscht.
+        Niemand gibt einen Namen ein. Gespeichert werden Tiernamen und Ergebnisse, nach 24 Stunden löscht der Server den Raum.
       </p>
     </ClassroomShell>
   );

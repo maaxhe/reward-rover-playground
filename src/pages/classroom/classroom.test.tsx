@@ -44,10 +44,11 @@ describe("classroom pages", () => {
     expect(screen.getByText("Raum erstellen")).toBeTruthy();
   });
 
-  it("QR link shows only a name field, no room creation", () => {
+  it("QR link shows no name field and no room creation", () => {
     render(<MemoryRouter initialEntries={["/klasse?code=4821"]}><Routes><Route path="/klasse" element={<ClassroomHome />} /></Routes></MemoryRouter>);
     expect(screen.getByText("4821")).toBeTruthy();
-    expect(screen.getByPlaceholderText("Dein Name")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getByText(/Tiernamen/)).toBeTruthy();
     expect(screen.queryByText("Raum erstellen")).toBeNull();
     fireEvent.click(screen.getByText("Anderer Code oder Raum erstellen"));
     expect(screen.getByText("Raum erstellen")).toBeTruthy();
