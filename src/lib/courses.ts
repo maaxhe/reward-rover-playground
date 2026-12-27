@@ -329,8 +329,8 @@ const OBER: Course = {
       ],
     },
     {
-      name: "ε senken",
-      nameEn: "Lower ε",
+      name: "Den Zufall senken",
+      nameEn: "Lower the randomness",
       description: "Jetzt soll der Rover fast fehlerfrei fahren. Ein fester Wert für ε reicht dafür kaum. Ändere ihn, während der Rover lernt.",
       descriptionEn: "Now the rover has to drive almost without mistakes. A fixed ε will hardly do. Change it while the rover is learning.",
       picture: "alles",
