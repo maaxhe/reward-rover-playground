@@ -1,0 +1,43 @@
+/* Linie mit Stationen (Bahn: src/hooks/useStrecke.ts), so in allen Werkzeugen: Eine Überschrift ist ein Sackgassen-Bahnhof (li.kat),
+   die Unterpunkte sind Haltestellen mit Ring (li). Das Gleis beginnt am ersten Bahnhof und endet am letzten Halt.
+   --sx = Mitte der Linie von links, --sy = Höhe des Rings ab Oberkante des Eintrags. */
+.landing .strecke { --sx: 15px; --sy: 1.3rem; --gleis: 10px; list-style: none; margin: 0; padding: 0; max-width: 46rem; position: relative; }
+.landing .strecke li { position: relative; padding-left: 2.6rem; margin: 0; }
+.landing .strecke li::before { content: ""; position: absolute; left: calc(var(--sx) - var(--gleis) / 2); top: 0; bottom: 0; width: var(--gleis); background: var(--lk); }
+.landing .strecke li:is(:first-child, [data-anfang])::before { top: var(--sy); }
+/* Das Gleis beginnt am ersten und endet am letzten sichtbaren Halt (data-anfang und data-ende setzt das Skript, ohne Skript gilt die Liste). */
+.landing .strecke li:is(:last-of-type, [data-ende])::before { bottom: calc(100% - var(--sy)); }
+.landing .strecke li::after { content: ""; position: absolute; left: calc(var(--sx) - 9px); top: calc(var(--sy) - 9px); width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; background: var(--papier); border: 4px solid var(--tinte); }
+.landing .strecke .zug { position: absolute; left: 0; top: 0; width: 20px; height: 30px; z-index: 2; pointer-events: auto; cursor: pointer; will-change: transform; transition: opacity 0.5s; }
+.landing .strecke .zug::after { content: ""; position: absolute; inset: -9px; }
+.landing .strecke .zug .k { width: 100%; height: 100%; border-radius: 7px; background: var(--lk); border: 2px solid var(--tinte); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; }
+.landing .strecke .zug .k span { width: 56%; height: 4px; border-radius: 2px; background: var(--papier); }
+.landing .strecke .zug .k.hop { animation: strecke-hop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.4); }
+@keyframes strecke-hop { 0% { transform: scale(1); } 40% { transform: scale(1.45) rotate(-8deg); } 100% { transform: scale(1); } }
+
+/* Überschrift (li.kat): Sackgassen-Bahnhof. Ein Gleis löst sich im Bogen aus der Linie, läuft kurz waagerecht und endet am Prellbock.
+   --ab = Höhe des Bogens, --lang = Länge des Abzweigs ab linker Kante der Linie. Kein Ring, die Bahn hält am Prellbock. */
+.landing .strecke li.kat { --ab: 30px; --lang: 58px; --oben: 6px; --gy: calc(var(--oben) + var(--ab) - var(--gleis) / 2); padding-left: calc(var(--sx) - var(--gleis) / 2 + var(--lang) + 8px + 14px); padding-bottom: 0.9rem; }
+/* Startbahnhof: Über dem ersten Abzweig gibt es kein Gleis. Die Linie beginnt am unteren Bogen der Gabel. */
+.landing .strecke li.kat:is(:first-child, [data-anfang])::before { top: calc(var(--gy) + 17px); }
+.landing .strecke li.kat:is(:first-child, [data-anfang])::after { left: calc(var(--sx) + 17px); width: calc(var(--lang) - 22px); border-left: 0; border-radius: 0; }
+.landing .strecke li.kat::after { left: calc(var(--sx) - var(--gleis) / 2); top: var(--oben); width: var(--lang); height: var(--ab); margin: 0; border: 0; border-left: var(--gleis) solid var(--lk); border-bottom: var(--gleis) solid var(--lk); border-radius: 0 0 0 22px; background: transparent; }
+/* Mitte des waagerechten Gleises: --oben + --ab - halbe Gleisbreite. Darauf sitzen Prellbock und Überschrift. */
+.landing .strecke .kat-titel { position: relative; margin: 0; padding: calc(var(--oben) + var(--ab) - var(--gleis) / 2 - 1rem) 0 0; font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--tinte); }
+.landing .strecke .kat-titel::before { content: ""; position: absolute; left: -22px; top: calc(var(--oben) + var(--ab) - var(--gleis) / 2 - 14px); width: 8px; height: 28px; border-radius: 3px; background: var(--tinte); }
+/* Gabel: zweiter Bogen vom Abzweig nach unten zurück auf die Linie */
+.landing .strecke .kat-titel::after { content: ""; position: absolute; left: calc(-1 * (var(--lang) + 22px)); top: calc(var(--gy) - var(--gleis) / 2); width: 28px; height: var(--ab); box-sizing: border-box; border-left: var(--gleis) solid var(--lk); border-top: var(--gleis) solid var(--lk); border-radius: 22px 0 0 0; }
+.landing .strecke li:has(+ li.kat) { padding-bottom: 1.6rem; }
+/* Ist die Überschrift selbst der letzte Halt, endet das Gleis am Prellbock. Steht sie ganz allein, ist sie eine normale Überschrift. */
+.landing .strecke li.kat:is(:last-of-type, [data-ende])::before { bottom: calc(100% - var(--oben)); }
+.landing .strecke li.kat:is(:last-of-type, [data-ende]) .kat-titel::after { content: none; }
+.landing .strecke li.kat[data-anfang][data-ende] { padding-left: 0; }
+.landing .strecke li.kat[data-anfang][data-ende]::before,
+.landing .strecke li.kat[data-anfang][data-ende]::after,
+.landing .strecke li.kat[data-anfang][data-ende] .kat-titel::before { content: none; }
+.landing .strecke li.kat[data-anfang][data-ende] ~ .zug { display: none; }
+@media (max-width: 44rem) { .landing .strecke li.kat { --lang: 46px; } }
+.landing .strecke .halt { display: block; min-height: 44px; padding: 0.55rem 0 1.1rem; color: inherit; text-decoration: none; }
+.landing .strecke .halt-titel { display: block; font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.1; color: var(--tinte); }
+.landing .strecke .halt:hover .halt-titel { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.landing .strecke .halt-text { display: block; margin-top: 0.2rem; color: var(--grau); font-size: 1rem; line-height: 1.45; }

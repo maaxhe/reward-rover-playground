@@ -1,8 +1,0 @@
-.an-spalten { display: grid; gap: 1.8rem 3rem; }
-@media (min-width: 50rem) { .an-spalten { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); } }
-.angebot h3 { font: 800 1.6rem/1.1 var(--display); margin: 0 0 0.6rem; }
-.angebot ul { list-style: none; margin: 0; padding: 0; border-bottom: 2px solid var(--tinte); }
-.angebot li { padding: 0.35rem 0 0.8rem; border-top: 2px solid var(--tinte); }
-.angebot li a { display: flex; align-items: center; min-height: 2.75rem; font-weight: 700; font-size: 1.2rem; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.angebot li a:hover { text-decoration-thickness: 4px; }
-.angebot li p { margin: 0; max-width: 34rem; }

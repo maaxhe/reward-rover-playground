@@ -37,7 +37,13 @@ describe("landing page", () => {
 
   it("lists the activities for the chosen year, with the class and alone", () => {
     renderLanding();
-    const list = (name: string) => within(screen.getByRole("heading", { level: 3, name }).parentElement as HTMLElement).getAllByRole("link");
+    // Die Überschrift ist ein Kopfbahnhof der Linie, ihre Einträge sind die Halte bis zur nächsten Überschrift.
+    const list = (name: string) => {
+      const links: HTMLElement[] = [];
+      let li = screen.getByRole("heading", { level: 2, name }).closest("li")?.nextElementSibling;
+      for (; li?.matches("li:not(.kat)"); li = li.nextElementSibling) links.push(within(li as HTMLElement).getByRole("link"));
+      return links;
+    };
     const hrefs = (name: string) => list(name).map((a) => a.getAttribute("href"));
     fireEvent.click(screen.getByText("5 und 6"));
     expect(hrefs("Mit der ganzen Klasse")).toEqual(["https://handzeichen.com/d/rover-5-6-start", "#stufen-titel", "https://handzeichen.com/d/rover-5-6-schluss"]);

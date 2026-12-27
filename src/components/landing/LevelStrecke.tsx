@@ -12,6 +12,7 @@ import gitter from "@/assets/schnitt/level-7.svg";
 import portal from "@/assets/schnitt/portal.svg";
 import alles from "@/assets/schnitt/level-9.svg";
 import pokal from "@/assets/schnitt/level-10.svg";
+import "./Strecke.css";
 import "./LevelStrecke.css";
 
 const BILDER = [neugier, lernrate, weitsicht, bonbon, falle, mauer, gitter, portal, alles, pokal];
@@ -23,7 +24,7 @@ interface Props {
 /**
  * Die Überschrift als Sackgassen-Bahnhof, die Level als Haltestellen an der grünen Linie, wie in den anderen Werkzeugen.
  * Mit JavaScript pendelt eine kleine Bahn und hält überall (nicht bei "Bewegung reduzieren"). Ohne JavaScript: normale Liste.
- * Maße kommen aus LevelStrecke.css: --sx = Mitte der Linie, --sy = Höhe des Rings.
+ * Maße kommen aus Strecke.css: --sx = Mitte der Linie, --sy = Höhe des Rings.
  */
 export function LevelStrecke({ translate }: Props) {
   const ref = useRef<HTMLUListElement>(null);
@@ -31,7 +32,7 @@ export function LevelStrecke({ translate }: Props) {
   const levels = Object.values(LEVEL_CONFIGS).sort((a, b) => a.level - b.level);
 
   return (
-    <ul ref={ref} data-strecke className="level-strecke">
+    <ul ref={ref} data-strecke className="strecke level-strecke">
       <li className="kat">
         <h2 id="strecke" className="kat-titel">{translate("Die Strecke der Level", "The line of levels")}</h2>
       </li>
