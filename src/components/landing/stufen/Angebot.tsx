@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Link } from "react-router-dom";
+import { useStrecke } from "@/hooks/useStrecke";
 import type { Stufe } from "./stufe";
-import "./Angebot.css";
+import "../Strecke.css";
 
 type T = (de: string, en: string) => string;
 type Eintrag = { zu: string; titel: string; text: string };
@@ -67,19 +69,26 @@ function allein(stufe: Stufe, t: T): Eintrag[] {
   return stufe === "ober" ? [versuch.ober, level] : [versuch[stufe], maehwin, level];
 }
 
-const Liste = ({ eintraege }: { eintraege: Eintrag[] }) => (
-  <ul>
-    {eintraege.map((e) => (
-      <li key={e.titel}>
-        {e.zu.startsWith("/") ? <Link to={e.zu}>{e.titel}</Link> : <a href={e.zu}>{e.titel}</a>}
-        <p>{e.text}</p>
+function halte(eintraege: Eintrag[], lehrkraft?: true) {
+  return eintraege.map((e) => {
+    const inhalt = (
+      <>
+        <span className="halt-titel">{e.titel}</span>
+        <span className="halt-text">{e.text}</span>
+      </>
+    );
+    return (
+      <li key={(lehrkraft ? "klasse " : "allein ") + e.titel} data-lehrkraft={lehrkraft && ""}>
+        {e.zu.startsWith("/") ? <Link className="halt" to={e.zu}>{inhalt}</Link> : <a className="halt" href={e.zu}>{inhalt}</a>}
       </li>
-    ))}
-  </ul>
-);
+    );
+  });
+}
 
 /** Erst die Klasse, darunter alles, was dazu passt. Derselbe Aufbau wie in den anderen Werkzeugen auf coxilab.de. */
 export function Angebot({ stufe, waehle, translate: t }: { stufe: Stufe; waehle: (s: Stufe) => void; translate: T }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useStrecke(ref, stufe);
   const wahl: [Stufe, string][] = [
     ["unter", t("5 und 6", "Years 5 and 6")],
     ["mittel", t("7 bis 10", "Years 7 to 10")],
@@ -97,16 +106,16 @@ export function Angebot({ stufe, waehle, translate: t }: { stufe: Stufe; waehle:
           ))}
         </div>
       </div>
-      <div className="an-spalten">
-        <div data-lehrkraft="">
-          <h3>{t("Mit der ganzen Klasse", "With the whole class")}</h3>
-          <Liste eintraege={mitKlasse(stufe, t)} />
-        </div>
-        <div>
-          <h3>{t("Allein oder zu zweit", "Alone or in pairs")}</h3>
-          <Liste eintraege={allein(stufe, t)} />
-        </div>
-      </div>
+      <ul ref={ref} data-strecke className="strecke">
+        <li className="kat" data-lehrkraft="">
+          <h2 className="kat-titel">{t("Mit der ganzen Klasse", "With the whole class")}</h2>
+        </li>
+        {halte(mitKlasse(stufe, t), true)}
+        <li className="kat">
+          <h2 className="kat-titel">{t("Allein oder zu zweit", "Alone or in pairs")}</h2>
+        </li>
+        {halte(allein(stufe, t))}
+      </ul>
     </section>
   );
 }

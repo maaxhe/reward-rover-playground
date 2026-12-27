@@ -1,22 +1,7 @@
-/* Level als Haltestellen mit Bahn (Logik in src/hooks/useStrecke.ts) */
-.landing .level-strecke { --sx: 15px; --sy: 2.45rem; list-style: none; margin: 0; padding: 0; max-width: 44rem; position: relative; }
-.landing .level-strecke li { position: relative; padding-left: 3.2rem; margin: 0; }
-.landing .level-strecke li::before { content: ""; position: absolute; left: calc(var(--sx) - 5px); top: 0; bottom: 0; width: 10px; background: var(--lk); }
-.landing .level-strecke li:first-child::before { top: var(--sy); }
-.landing .level-strecke li:last-of-type::before { bottom: calc(100% - var(--sy)); }
-.landing .level-strecke li::after { content: ""; position: absolute; left: calc(var(--sx) - 9px); top: calc(var(--sy) - 9px); width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; background: var(--papier); border: 4px solid var(--tinte); }
+/* Level als Haltestellen: wie Strecke.css, dazu ein Bild je Level */
+.landing .level-strecke { --sy: 2.45rem; }
+.landing .level-strecke li:not(.kat) { padding-left: 3.2rem; }
 .landing .level-strecke .halt { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); column-gap: 1.1rem; align-items: center; padding: 0.35rem 0 1rem; color: inherit; text-decoration: none; }
 .landing .level-strecke .halt img { width: 4.2rem; height: 4.2rem; }
 .landing .level-strecke li:nth-child(3n + 1) .halt img { transform: rotate(-3deg); }
 .landing .level-strecke li:nth-child(4n) .halt img { transform: rotate(4deg); }
-.landing .level-strecke .halt-titel { display: block; font-family: var(--display); font-weight: 800; font-size: 1.55rem; line-height: 1.1; color: var(--tinte); }
-.landing .level-strecke a.halt:hover .halt-titel { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
-.landing .level-strecke .halt-text { display: block; margin-top: 0.2rem; color: var(--grau); font-size: 1rem; line-height: 1.45; }
-
-.landing .level-strecke .zug { position: absolute; left: 0; top: 0; width: 38px; height: 38px; z-index: 2; pointer-events: auto; cursor: pointer; will-change: transform; transition: opacity 0.5s; }
-.landing .level-strecke .zug::after { content: ""; position: absolute; inset: -5px; }
-/* Auf der Linie fährt der Rover selbst */
-.landing .level-strecke .zug .k { width: 100%; height: 100%; background: url("../../assets/schnitt/rover.svg") center / contain no-repeat; }
-.landing .level-strecke .zug .k span { display: none; }
-.landing .level-strecke .zug .k.hop { animation: level-strecke-hop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.4); }
-@keyframes level-strecke-hop { 0% { transform: scale(1); } 40% { transform: scale(1.45) rotate(-8deg); } 100% { transform: scale(1); } }
