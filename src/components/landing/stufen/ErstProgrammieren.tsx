@@ -40,6 +40,12 @@ export function ErstProgrammieren({ translate: t }: { translate: T }) {
   const [offen, setOffen] = useState(() => !window.coxStufe || window.location.hash === "#maehwin");
   const [teil, setTeil] = useState<Teil>(1);
   const [garten, setGarten] = useState(0);
+  // Der Link in der Liste oben klappt den Teil auf.
+  useEffect(() => {
+    const auf = () => window.location.hash === "#maehwin" && setOffen(true);
+    window.addEventListener("hashchange", auf);
+    return () => window.removeEventListener("hashchange", auf);
+  }, []);
   const [lage, setLage] = useState<Lage>(() => start(GAERTEN[0]));
   const [spur, setSpur] = useState<Set<string>>(new Set());
   const [programm, setProgramm] = useState<Block[]>([]);

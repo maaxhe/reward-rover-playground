@@ -10,7 +10,9 @@ import { PRESET_LEVELS, type GridConfig, type PresetLevel } from "@/lib/rl/prese
 import { evaluateObjective, shortestPathLength } from "@/lib/levelObjectives";
 import { RoverSays } from "./RoverSays";
 import { LevelObjectivePanel } from "./LevelObjectivePanel";
-import { RLGuideDialog } from "./RLGuideDialog";
+import { DEMO_COUNT, readProgress, RLGuideDialog } from "./RLGuideDialog";
+import { FirstVisitGuide } from "./FirstVisitGuide";
+import { isFirstVisit } from "@/lib/firstVisit";
 import { BuildTools, ControlBar, PlaygroundControls, RandomControls } from "./RLGameControls";
 import type { LevelNumber } from "@/lib/levelProgression";
 import { LEVEL_COACH } from "@/lib/levelCoach";
@@ -201,7 +203,9 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   const [episodeHistory, setEpisodeHistory] = useState<Array<{ episode: number; reward: number; steps: number }>>([]);
   const [undoStack, setUndoStack] = useState<TileState[][][]>([]);
   const [tutorialOpen, setTutorialOpen] = useState(false);
-  const [tutorialStep, setTutorialStep] = useState(0);
+  // Whoever played the examples through already knows the rover, so the welcome starts at the Start button.
+  const [tutorialStep, setTutorialStep] = useState(() => (readProgress() >= DEMO_COUNT ? 1 : 0));
+  const [introOpen, setIntroOpen] = useState(() => isFirstVisit() && !window.location.hash);
   const [rewardAnimation, setRewardAnimation] = useState<{ x: number; y: number; type: "reward" | "punishment" } | null>(null);
   const [leftRewardAnimation, setLeftRewardAnimation] = useState<{ x: number; y: number; type: "reward" | "punishment" } | null>(null);
   const [rightRewardAnimation, setRightRewardAnimation] = useState<{ x: number; y: number; type: "reward" | "punishment" } | null>(null);
@@ -449,7 +453,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   }, [currentLevel]);
   // Hint popups open once, on the first visit of a level. The long guide never opens by itself.
   useEffect(() => {
-    if (!levelMode || tutorialOpen || rlDialogOpen || mode !== "playground") {
+    if (!levelMode || introOpen || tutorialOpen || rlDialogOpen || mode !== "playground") {
       setCoachStep(null);
       return;
     }
@@ -459,7 +463,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     } catch {
       setCoachStep(0);
     }
-  }, [levelMode, currentLevel, tutorialOpen, rlDialogOpen, mode]);
+  }, [levelMode, currentLevel, introOpen, tutorialOpen, rlDialogOpen, mode]);
   // The coach is part of the level UI, close it when the rover is started on purpose.
   const activeCoachSlide = coachStep !== null ? coachSlides[coachStep] : undefined;
 
@@ -485,8 +489,9 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     };
   }, [highlightTarget]);
 
-  // Check if tutorial was already seen
+  // Check if tutorial was already seen. On the first visit it waits until the examples are closed.
   useEffect(() => {
+    if (introOpen) return;
     try {
       const seen = localStorage.getItem(TUTORIAL_STORAGE_KEY);
       if (!seen) {
@@ -495,7 +500,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     } catch (e) {
       console.warn("Could not check tutorial status", e);
     }
-  }, []);
+  }, [introOpen]);
 
   // Clear animation after it plays
   useEffect(() => {
@@ -2301,10 +2306,10 @@ const handleActiveBonusClick = useCallback(() => {
           )}
 
           <div className="flex items-center justify-between pt-4 border-t">
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-muted-foreground max-sm:hidden">
               {translate("Schritt", "Step")} {tutorialStep + 1} / {tutorialSlides.length}
             </div>
-            <div className="flex gap-2">
+            <div className="ml-auto flex gap-2">
               {tutorialStep > 0 && (
                 <Button variant="outline" onClick={prevTutorialStep}>
                   {translate("Zurück", "Back")}
@@ -2504,6 +2509,12 @@ const handleActiveBonusClick = useCallback(() => {
           </div>
         </div>
       </header>
+      <FirstVisitGuide
+        onClose={() => {
+          setTutorialStep(readProgress() >= DEMO_COUNT ? 1 : 0);
+          setIntroOpen(false);
+        }}
+      />
       <RLGuideDialog open={rlDialogOpen} onOpenChange={setRlDialogOpen} translate={translate} />
 
       <main className="mx-auto w-full max-w-[72rem] flex-1 px-4 pb-8 pt-3">

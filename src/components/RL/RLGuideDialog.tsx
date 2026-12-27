@@ -37,8 +37,13 @@ const CHAPTERS = [
   { id: "alltag", need: 4, de: "Im Alltag", en: "Real life" },
 ] as const;
 
+/** On the first visit only these chapters are shown, one at a time, each with its demo. */
+const INTRO_CHAPTERS = ["idee", "epsilon", "alpha", "gamma"];
+
 interface Props {
   open: boolean;
+  /** First visit: four examples to play through before the game starts, instead of the whole article. */
+  intro?: { toggleLanguage: () => void };
   onOpenChange: (open: boolean) => void;
   translate: (de: string, en: string) => string;
 }
@@ -51,9 +56,9 @@ const Shape = ({ kind }: { kind: "rr-rover" | "rr-candy" | "rr-trap" | "rr-goal"
 
 const PROGRESS_KEY = "rr:guide:done";
 /** Number of live demos in the guide; finishing all of them unlocks everything. */
-const DEMO_COUNT = 4;
+export const DEMO_COUNT = 4;
 
-const readProgress = () => {
+export const readProgress = () => {
   try {
     return Math.min(DEMO_COUNT, Math.max(0, Number(window.localStorage.getItem(PROGRESS_KEY)) || 0));
   } catch {
@@ -61,11 +66,12 @@ const readProgress = () => {
   }
 };
 
-const GuideProgress = createContext<{ done: number; t: (de: string, en: string) => string }>({ done: DEMO_COUNT, t: (de) => de });
+const GuideProgress = createContext<{ done: number; t: (de: string, en: string) => string; only?: string }>({ done: DEMO_COUNT, t: (de) => de });
 
 /** A chapter that stays greyed out until `need` demos above it have been played through. */
 const Section = ({ id, title, need = 0, children }: { id: string; title: string; need?: number; children: ReactNode }) => {
-  const { done, t } = useContext(GuideProgress);
+  const { done, t, only } = useContext(GuideProgress);
+  if (only && only !== id) return null;
   const locked = done < need;
   return (
     <section id={`guide-${id}`} className="relative scroll-mt-6 space-y-5">
@@ -76,7 +82,7 @@ const Section = ({ id, title, need = 0, children }: { id: string; title: string;
         </p>
       )}
       <div
-        className={cn("space-y-5 text-lg leading-8 text-foreground/80 transition-[opacity,filter] duration-500", locked && "pointer-events-none select-none opacity-35 grayscale")}
+        className={cn("space-y-5 text-foreground/80 transition-[opacity,filter] duration-500", only ? "text-base leading-7 sm:text-lg sm:leading-8" : "text-lg leading-8", locked && "pointer-events-none select-none opacity-35 grayscale")}
         aria-hidden={locked || undefined}
         {...(locked ? { inert: "" } : {})}
       >
@@ -87,8 +93,8 @@ const Section = ({ id, title, need = 0, children }: { id: string; title: string;
 };
 
 const Dial = ({ symbol, name, line, tip }: { symbol: string; name: string; line: string; tip: string }) => (
-  <div className="grid gap-x-5 gap-y-1 rounded-2xl bg-secondary p-5 sm:grid-cols-[4.5rem_1fr]">
-    <div className="text-5xl font-extrabold leading-none text-primary">{symbol}</div>
+  <div className="grid gap-x-5 gap-y-1 rounded-2xl bg-secondary p-4 sm:p-5 sm:grid-cols-[4.5rem_1fr]">
+    <div className="hidden text-5xl font-extrabold leading-none text-primary sm:block">{symbol}</div>
     <div className="space-y-1">
       <h4 className="text-xl font-bold text-foreground">{name}</h4>
       <p>{line}</p>
@@ -98,7 +104,7 @@ const Dial = ({ symbol, name, line, tip }: { symbol: string; name: string; line:
 );
 
 /** The long-form "what is reinforcement learning" guide, written as a short article rather than an accordion. */
-export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
+export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(readProgress);
   const markDone = useCallback((n: number) => {
@@ -112,13 +118,25 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
       return n;
     });
   }, []);
+  const [page, setPage] = useState(() => Math.min(readProgress(), INTRO_CHAPTERS.length - 1));
+  const turnTo = (next: number) => {
+    setPage(next);
+    scroller.current?.scrollTo?.({ top: 0 });
+  };
+  const lastPage = page === INTRO_CHAPTERS.length - 1;
   const unlockAll = () => markDone(DEMO_COUNT);
   const go = (id: string) => scroller.current?.querySelector(`#guide-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
-    <GuideProgress.Provider value={{ done, t }}>
+    <GuideProgress.Provider value={{ done, t, only: intro && INTRO_CHAPTERS[page] }}>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[94dvh] max-h-[94vh] w-[96vw] max-w-6xl gap-0 overflow-hidden rounded-xl p-0">
-        <nav className="hidden w-52 flex-shrink-0 flex-col gap-1 border-r border-border bg-secondary/30 p-5 pt-10 lg:flex" aria-label={t("Kapitel", "Chapters")}>
+      <DialogContent
+        // Start in the text, so the arrow keys scroll and no link looks pre-selected.
+        onOpenAutoFocus={intro ? (e) => { e.preventDefault(); scroller.current?.focus(); } : undefined}
+        // A stray tap beside the window must not skip the examples.
+        onInteractOutside={intro ? (e) => e.preventDefault() : undefined}
+        className="flex h-[94dvh] focus:outline-none max-h-[94vh] w-[96vw] max-w-6xl gap-0 overflow-hidden rounded-xl p-0"
+      >
+        {!intro && <nav className="hidden w-52 flex-shrink-0 flex-col gap-1 border-r border-border bg-secondary/30 p-5 pt-10 lg:flex" aria-label={t("Kapitel", "Chapters")}>
           <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("Kapitel", "Chapters")}</p>
           {CHAPTERS.map((c, i) => (
             <button
@@ -132,30 +150,44 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
               {t(c.de, c.en)}
             </button>
           ))}
-        </nav>
-        <div ref={scroller} className="min-w-0 flex-1 space-y-16 overflow-y-auto overflow-x-hidden px-5 pb-28 pt-8 sm:px-10 sm:pb-28 sm:pt-10">
-          <header className="space-y-3">
-            <DialogTitle className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-              {t("Wie ein Rover lernt, ohne dass ihm jemand den Weg zeigt", "How a rover learns without anyone showing it the way")}
-            </DialogTitle>
-            <DialogDescription className="text-lg leading-8 text-muted-foreground">
-              {t(
-                "Zehn Minuten Lesezeit, keine Vorkenntnisse nötig. Die Rover unten laufen wirklich: Du kannst an den Reglern drehen und sofort sehen, was passiert.",
-                "Ten minutes of reading, no background needed. The rovers below really run: turn the dials and see what happens right away.",
-              )}
-            </DialogDescription>
-            {done < DEMO_COUNT && (
-              <p className="flex flex-wrap items-center gap-3 text-base text-muted-foreground">
+        </nav>}
+        <div ref={scroller} tabIndex={-1} className={cn("focus:outline-none min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-5 pb-28 sm:px-10 sm:pb-28", intro ? "space-y-5 pt-5" : "space-y-16 pt-8 sm:pt-10")}>
+          {intro ? (
+            <header className="pr-8">
+              <DialogTitle className="text-lg font-bold leading-tight">
+                {t(`So lernt der Rover: Beispiel ${page + 1} von ${INTRO_CHAPTERS.length}`, `How the rover learns: example ${page + 1} of ${INTRO_CHAPTERS.length}`)}
+              </DialogTitle>
+              <DialogDescription className="text-base text-muted-foreground">
+                {t("Spiel die vier Beispiele durch, dann geht es los.", "Play through the four examples, then you can start.")}{" "}
+                <button type="button" onClick={intro.toggleLanguage} className="py-2 font-semibold underline underline-offset-2">
+                  {t("English", "Deutsch")}
+                </button>
+              </DialogDescription>
+            </header>
+          ) : (
+            <header className="space-y-3">
+              <DialogTitle className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+                {t("Wie ein Rover lernt, ohne dass ihm jemand den Weg zeigt", "How a rover learns without anyone showing it the way")}
+              </DialogTitle>
+              <DialogDescription className="text-lg leading-8 text-muted-foreground">
                 {t(
-                  "Die Kapitel schalten sich frei, wenn du die Demo davor durchgespielt hast.",
-                  "Chapters unlock once you have played the demo before them.",
+                  "Zehn Minuten Lesezeit, keine Vorkenntnisse nötig. Die Rover unten laufen wirklich: Du kannst an den Reglern drehen und sofort sehen, was passiert.",
+                  "Ten minutes of reading, no background needed. The rovers below really run: turn the dials and see what happens right away.",
                 )}
-                <Button type="button" variant="ghost" size="sm" onClick={unlockAll}>
-                  {t("Alles freischalten", "Unlock everything")}
-                </Button>
-              </p>
-            )}
-          </header>
+              </DialogDescription>
+              {done < DEMO_COUNT && (
+                <p className="flex flex-wrap items-center gap-3 text-base text-muted-foreground">
+                  {t(
+                    "Die Kapitel schalten sich frei, wenn du die Demo davor durchgespielt hast.",
+                    "Chapters unlock once you have played the demo before them.",
+                  )}
+                  <Button type="button" variant="ghost" size="sm" onClick={unlockAll}>
+                    {t("Alles freischalten", "Unlock everything")}
+                  </Button>
+                </p>
+              )}
+            </header>
+          )}
 
           <Section id="idee" title={t("Die Grundidee: Ausprobieren und merken", "The basic idea: try things and remember")}>
             <p>
@@ -169,13 +201,14 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
               <span className="flex items-center gap-3"><Shape kind="rr-trap" /> {t("kostet Punkte", "costs points")}</span>
               <span className="flex items-center gap-3"><Shape kind="rr-goal" /> {t("das Ziel, die größte Belohnung", "the goal, the biggest reward")}</span>
             </div>
-            <p>
+            <p className={cn(intro && "hidden sm:block")}>
               {t(
                 "Nach vielen Runden hat er sich gemerkt, welcher Schritt auf welchem Feld sich langfristig am meisten lohnt. Genau diese Merkliste nennt man Q-Tabelle, und die Pfeile im Spielfeld zeigen dir, was gerade darin steht.",
                 "After many runs it has remembered which step on which tile pays off most in the long run. That list of memories is called the Q-table, and the arrows on the board show you what is in it right now.",
               )}
             </p>
             <GuideDemo
+              quick={!!intro}
               alreadyDone={done >= 1}
               onComplete={() => markDone(1)}
               world={DEMO_WORLD}
@@ -222,6 +255,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
               )}
             />
             <GuideDemo
+              quick={!!intro}
               alreadyDone={done >= 2}
               onComplete={() => markDone(2)}
               world={DEMO_WORLD}
@@ -255,6 +289,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
               )}
             />
             <GuideDemo
+              quick={!!intro}
               alreadyDone={done >= 3}
               onComplete={() => markDone(3)}
               world={DEMO_WORLD}
@@ -286,6 +321,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
               )}
             />
             <GuideDemo
+              quick={!!intro}
               alreadyDone={done >= 4}
               onComplete={() => markDone(4)}
               world={FORESIGHT_WORLD}
@@ -387,14 +423,32 @@ export function RLGuideDialog({ open, onOpenChange, translate: t }: Props) {
             </ol>
           </Section>
         </div>
-        {/* Always-visible way out, also on iPads where the corner X is easy to miss. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent px-4 pb-4 pt-10">
-          <DialogClose asChild>
-            <Button type="button" size="lg" className="pointer-events-auto min-w-48 font-bold shadow-lg">
-              {t("Schließen und loslegen", "Close and start playing")}
-            </Button>
-          </DialogClose>
-        </div>
+        {intro ? (
+          <div className="absolute inset-x-0 bottom-0 z-[70] flex items-center justify-between gap-3 border-t-2 border-foreground bg-background px-4 py-3 sm:px-10">
+            <DialogClose className="min-h-11 text-base text-muted-foreground underline underline-offset-2 hover:text-foreground">
+              {t("Überspringen", "Skip")}
+            </DialogClose>
+            <div className="flex gap-2">
+              {page > 0 && (
+                <Button type="button" variant="outline" className="h-11 w-11 px-0" aria-label={t("Voriges Beispiel", "Previous example")} onClick={() => turnTo(page - 1)}>
+                  <span aria-hidden>←</span>
+                </Button>
+              )}
+              <Button type="button" className="h-11" disabled={done <= page} onClick={() => (lastPage ? onOpenChange(false) : turnTo(page + 1))}>
+                {lastPage ? t("Jetzt anfangen", "Start now") : t("Nächstes Beispiel", "Next example")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          /* Always-visible way out, also on iPads where the corner X is easy to miss. */
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent px-4 pb-4 pt-10">
+            <DialogClose asChild>
+              <Button type="button" size="lg" className="pointer-events-auto min-w-48 font-bold shadow-lg">
+                {t("Schließen und loslegen", "Close and start playing")}
+              </Button>
+            </DialogClose>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
     </GuideProgress.Provider>

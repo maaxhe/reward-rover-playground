@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
+import { describe, it, expect, afterEach, beforeEach } from "vitest";
+import { render, screen, fireEvent, cleanup, act, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import Landing from "./Landing";
 import Impressum from "./Impressum";
@@ -9,6 +9,7 @@ import { shortestPathLength } from "@/lib/levelObjectives";
 import { worldToState } from "@/lib/competition/world";
 
 afterEach(cleanup);
+beforeEach(() => localStorage.setItem("rr-intro-seen", "true"));
 
 const Where = () => {
   const loc = useLocation();
@@ -32,6 +33,18 @@ describe("landing page", () => {
     expect(screen.getByText("Level")).toBeTruthy();
     expect(screen.getByText("Freies Spiel")).toBeTruthy();
     expect(screen.getByText("Klassen-Challenge", { selector: "h3" })).toBeTruthy();
+  });
+
+  it("lists the activities for the chosen year, with the class and alone", () => {
+    renderLanding();
+    const list = (name: string) => within(screen.getByRole("heading", { level: 3, name }).parentElement as HTMLElement).getAllByRole("link");
+    const hrefs = (name: string) => list(name).map((a) => a.getAttribute("href"));
+    fireEvent.click(screen.getByText("5 und 6"));
+    expect(hrefs("Mit der ganzen Klasse")).toEqual(["https://handzeichen.com/d/rover-5-6-start", "#stufen-titel", "https://handzeichen.com/d/rover-5-6-schluss"]);
+    fireEvent.click(screen.getByText("Oberstufe"));
+    expect(hrefs("Mit der ganzen Klasse")).toEqual(["https://handzeichen.com/d/rover-ober-start", "/klasse", "https://handzeichen.com/d/rover-ober-schluss"]);
+    expect(hrefs("Allein oder zu zweit")).toEqual(["#stufen-titel", "/spiel"]);
+    expect(screen.getByRole("heading", { level: 3, name: "Wie neugierig soll er sein?" })).toBeTruthy();
   });
 
   it("joins a classroom with the typed code", () => {
@@ -64,7 +77,7 @@ describe("landing page", () => {
     window.coxStufe = "unter";
     renderLanding();
     expect(screen.queryByText("Fahr vor")).toBeNull();
-    fireEvent.click(screen.getByText("Mähwin programmieren"));
+    fireEvent.click(screen.getByRole("button", { name: "Mähwin programmieren" }));
     expect(screen.getByText("Fahr vor")).toBeTruthy();
     delete window.coxStufe;
   });
@@ -80,6 +93,38 @@ describe("landing page", () => {
     const len = shortestPathLength(worldToState(DEMO_WORLD).grid, DEMO_WORLD.agent, DEMO_WORLD.goal);
     expect(Number.isFinite(len)).toBe(true);
     expect(len).toBe(10);
+  });
+});
+
+describe("first visit", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("opens the examples first and lets you on only after playing", () => {
+    renderLanding();
+    expect(screen.getByText(/Beispiel 1 von 4/)).toBeTruthy();
+    expect((screen.getByText("Nächstes Beispiel") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("goes on where you stopped and ends with the start button", () => {
+    localStorage.setItem("rr:guide:done", "3");
+    renderLanding();
+    expect(screen.getByText(/Beispiel 4 von 4/)).toBeTruthy();
+    expect((screen.getByText("Jetzt anfangen") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("can be skipped and stays away afterwards", () => {
+    renderLanding();
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Überspringen"));
+    expect(screen.queryByText(/Beispiel 1 von 4/)).toBeNull();
+    cleanup();
+    renderLanding();
+    expect(screen.queryByText(/Beispiel 1 von 4/)).toBeNull();
+  });
+
+  it("does not bother people who already played", () => {
+    localStorage.setItem("rr-max-unlocked-level", "3");
+    renderLanding();
+    expect(screen.queryByText(/Beispiel 1 von 4/)).toBeNull();
   });
 });
 

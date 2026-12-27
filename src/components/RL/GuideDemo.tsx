@@ -31,12 +31,15 @@ interface Props {
   onComplete?: () => void;
   /** Already played in an earlier visit: skip the progress line. */
   alreadyDone?: boolean;
+  /** First visit: fewer runs and a faster rover, so nobody waits a minute per example. */
+  quick?: boolean;
 }
 
 /** Runs the rover must finish before the demo counts as played. */
 export const DEMO_RUNS_NEEDED = 4;
+const QUICK_RUNS_NEEDED = 2;
 
-const TICK = { normal: 200, fast: 60 } as const;
+const TICK = { normal: 200, quick: 100, fast: 60 } as const;
 
 const DIAL_META: Record<DialName, { symbol: string; de: string; en: string; step: number }> = {
   epsilon: { symbol: "ε", de: "Neugier", en: "Curiosity", step: 0.05 },
@@ -60,7 +63,8 @@ const Nudge = ({ text }: { text: string }) => (
  * A live Q-learning rover for the explainer: the real learning step from the game, a few dials,
  * and numbers that show what the dials do. Pauses itself while scrolled out of view.
  */
-export function GuideDemo({ world, initial, dials = [], consumeRewards = true, translate: t, nudge, caption, onComplete, alreadyDone = false }: Props) {
+export function GuideDemo({ world, initial, dials = [], consumeRewards = true, translate: t, nudge, caption, onComplete, alreadyDone = false, quick = false }: Props) {
+  const runsNeeded = quick ? QUICK_RUNS_NEEDED : DEMO_RUNS_NEEDED;
   const [touched, setTouched] = useState(false);
   const fresh = useCallback((): PlaygroundState => ({ ...worldToState(world), isRunning: true }), [world]);
   const stateRef = useRef<PlaygroundState>(fresh());
@@ -84,7 +88,7 @@ export function GuideDemo({ world, initial, dials = [], consumeRewards = true, t
     return () => io.disconnect();
   }, []);
 
-  const tick = fast ? TICK.fast : TICK.normal;
+  const tick = fast ? TICK.fast : quick ? TICK.quick : TICK.normal;
   const running = !paused && visible;
 
   useEffect(() => {
@@ -119,7 +123,7 @@ export function GuideDemo({ world, initial, dials = [], consumeRewards = true, t
 
   const history = view.episodeHistory;
   const gespielt = bankRef.current + view.episode;
-  const runsDone = gespielt >= DEMO_RUNS_NEEDED;
+  const runsDone = gespielt >= runsNeeded;
   const needsDial = dials.length > 0 && !touched;
   const complete = alreadyDone || (runsDone && !needsDial);
   const completeRef = useRef(onComplete);
@@ -204,7 +208,7 @@ export function GuideDemo({ world, initial, dials = [], consumeRewards = true, t
               {complete
                 ? t("✓ Geschafft. Unten geht es weiter.", "✓ Done. The next part is unlocked below.")
                 : !runsDone
-                  ? t(`Runde ${gespielt} von ${DEMO_RUNS_NEEDED}: noch ${DEMO_RUNS_NEEDED - gespielt} zuschauen, dann geht es unten weiter.`, `Run ${gespielt} of ${DEMO_RUNS_NEEDED}: watch ${DEMO_RUNS_NEEDED - gespielt} more to unlock the next part.`)
+                  ? t(`Runde ${gespielt} von ${runsNeeded}: noch ${runsNeeded - gespielt} zuschauen, dann geht es unten weiter.`, `Run ${gespielt} of ${runsNeeded}: watch ${runsNeeded - gespielt} more to unlock the next part.`)
                   : t("Dreh an einem Regler, dann geht es unten weiter.", "Move a dial to unlock the next part.")}
             </p>
           )}

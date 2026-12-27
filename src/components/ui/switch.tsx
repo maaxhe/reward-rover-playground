@@ -21,7 +21,12 @@ const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitives.Root>, 
       {...props}
       ref={ref}
     >
-      <SwitchPrimitives.Thumb className="pointer-events-none grid h-[20px] w-[20px] place-items-center rounded-full bg-[#132940] text-white transition-transform duration-150 ease-out motion-reduce:transition-none data-[state=checked]:translate-x-[24px] data-[state=unchecked]:translate-x-[2px]">
+      <SwitchPrimitives.Thumb
+        className={cn(
+          "pointer-events-none grid h-[20px] w-[20px] place-items-center rounded-full text-white transition-transform duration-150 ease-out motion-reduce:transition-none data-[state=checked]:translate-x-[24px] data-[state=unchecked]:translate-x-[2px]",
+          neutral ? "bg-foreground" : "bg-[#132940]"
+        )}
+      >
         {!neutral && (
           <>
             <Check aria-hidden className="hidden h-[14px] w-[14px] group-data-[state=checked]:block" strokeWidth={3.5} />
