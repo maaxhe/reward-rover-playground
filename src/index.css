@@ -50,6 +50,9 @@ All colors MUST be HSL.
     --tile-agent: #f5c518;
     --tile-goal: #3b8a66;
     --tile-portal: #9a86dc;
+    /* Schalter: an und aus, hell wie dunkel gleich */
+    --schalter-an: #5cb68e;
+    --schalter-aus: #e5736d;
     --tile-outline: rgba(19, 41, 64, 0.28);
     --tile-text-on-light: #132940;
     --tile-text-on-dark: #132940;

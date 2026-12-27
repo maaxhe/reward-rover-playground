@@ -3,8 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import "./landing.css";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { RLGuideButton } from "@/components/RL/RLGuideDialog";
+import { FirstVisitGuide } from "@/components/RL/FirstVisitGuide";
 import { LiveRover } from "@/components/landing/LiveRover";
+import { Angebot } from "@/components/landing/stufen/Angebot";
 import { Stufen } from "@/components/landing/stufen/Stufen";
+import { useStufe } from "@/components/landing/stufen/stufe";
 import { ErstProgrammieren } from "@/components/landing/stufen/ErstProgrammieren";
 import { LevelStrecke } from "@/components/landing/LevelStrecke";
 import kopfTag from "@/assets/schnitt/kopf-tag.svg";
@@ -26,6 +29,7 @@ const LandingContent = () => {
   const { translate, isEnglish, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
+  const [stufe, waehleStufe] = useStufe();
 
   useEffect(() => {
     document.title = translate(
@@ -41,6 +45,7 @@ const LandingContent = () => {
 
   return (
     <div className="landing">
+      <FirstVisitGuide />
       <div className="top-area">
       <div className="wrap">
         <header className="topbar">
@@ -85,9 +90,11 @@ const LandingContent = () => {
       </div>
 
       <div className="wrap">
+        <Angebot stufe={stufe} waehle={waehleStufe} translate={translate} />
+
         <ErstProgrammieren translate={translate} />
 
-        <Stufen translate={translate} />
+        <Stufen stufe={stufe} translate={translate} />
         <p className="guide-zeile"><RLGuideButton {...GUIDE_LINK} /></p>
 
         <section className="section" aria-labelledby="ways">
