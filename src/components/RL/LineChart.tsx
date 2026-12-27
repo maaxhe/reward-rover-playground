@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useId, useMemo, useState } from "react";
 
 export interface Point {
@@ -161,7 +162,7 @@ export function LineChart({ title, ariaLabel, data, xLabel, yFormat = String, re
         </p>
       )}
       <details className="text-xs text-muted-foreground">
-        <summary className="cursor-pointer">Als Tabelle anzeigen</summary>
+        <summary className="cursor-pointer">{tx("Als Tabelle anzeigen", "Show as a table")}</summary>
         <table className="mt-1 w-full" aria-describedby={id}>
           <thead>
             <tr>
@@ -178,7 +179,7 @@ export function LineChart({ title, ariaLabel, data, xLabel, yFormat = String, re
             ))}
           </tbody>
         </table>
-        <span id={id} className="sr-only">{title}, letzte 30 Werte</span>
+        <span id={id} className="sr-only">{title}{tx(", letzte 30 Werte", ", last 30 values")}</span>
       </details>
     </figure>
   );

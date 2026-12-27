@@ -289,7 +289,7 @@ export function ErstProgrammieren({ translate: t }: { translate: T }) {
         {teil === 4 &&
           t(
             "Der Rover bekommt kein Programm, nur Punkte: 10 für die Ladestation, minus 1 für jeden Schritt, minus 10, wenn er den Igel weckt. Den Rest findet er durch Üben heraus.",
-            "The rover gets no program, only points: 10 for the charging station, minus 1 for every step, minus 10 for waking the hedgehog. It works out the rest by practising.",
+            "The rover gets no program, only points: 10 for the charging station, minus 1 for every step, minus 10 for waking the hedgehog. It works out the rest by practicing.",
           )}
       </p>
 
@@ -432,7 +432,7 @@ export function ErstProgrammieren({ translate: t }: { translate: T }) {
               )}
               {teil === 3 && !laeuft && (
                 <button type="button" className="btn btn-primary" onClick={zumRover}>
-                  {t("Den Rover üben lassen", "Let the rover practise")}
+                  {t("Den Rover üben lassen", "Let the rover practice")}
                 </button>
               )}
               {programm.length > 0 && (
@@ -454,7 +454,7 @@ export function ErstProgrammieren({ translate: t }: { translate: T }) {
                 <p className="ep-text">
                   {t(
                     `Beim Üben hat er den Igel ${roverHier.igel}-mal geweckt, sonst hätte er nie gelernt, ihm auszuweichen. Deshalb üben echte Roboter oft zuerst am Computer.`,
-                    `While practising it woke the hedgehog ${roverHier.igel} ${roverHier.igel === 1 ? "time" : "times"}, otherwise it would never have learned to avoid it. That is why real robots often practise on a computer first.`,
+                    `While practicing it woke the hedgehog ${roverHier.igel} ${roverHier.igel === 1 ? "time" : "times"}, otherwise it would never have learned to avoid it. That is why real robots often practice on a computer first.`,
                   )}
                 </p>
               )}
@@ -467,7 +467,7 @@ export function ErstProgrammieren({ translate: t }: { translate: T }) {
                   <p>
                     {t(
                       "Auch der Rover kann einen neuen Garten nicht sofort, er muss dort neu üben. Aber niemand muss dafür etwas umschreiben.",
-                      "The rover cannot handle a new garden straight away either, it has to practise there again. But nobody has to rewrite anything.",
+                      "The rover cannot handle a new garden straight away either, it has to practice there again. But nobody has to rewrite anything.",
                     )}
                   </p>
                 </div>

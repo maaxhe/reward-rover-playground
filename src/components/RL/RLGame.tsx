@@ -403,7 +403,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
       title: translate("Willkommen bei Reward Rover", "Welcome to Reward Rover"),
       content: translate(
         "Hier lernt ein kleiner Roboter von ganz allein, wie er zum Ziel kommt. Du siehst zu und stellst ein, wie er übt.",
-        "A little robot learns on its own how to reach the goal. You watch and set how it practises."
+        "A little robot learns on its own how to reach the goal. You watch and set how it practices."
       ),
     },
     {
@@ -4158,7 +4158,7 @@ const handleActiveBonusClick = useCallback(() => {
                     {isEnglish ? (
                       <>
                         Imagine visiting a restaurant: exploitation means
-                        <strong className="text-foreground"> ordering your favourite dish </strong>
+                        <strong className="text-foreground"> ordering your favorite dish </strong>
                         every time, safe and familiar. Exploration means
                         <strong className="text-foreground"> trying something new </strong>
                        maybe you discover something even better! The rover has to strike the same balance:

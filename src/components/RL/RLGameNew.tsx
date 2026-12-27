@@ -259,7 +259,7 @@ function Course({ stufe }: { stufe: Stufe }) {
           header={header}
           headerLinks={
             <>
-              <Button size="sm" variant="ghost" className="stufen-zeile px-2 underline underline-offset-4" onClick={() => setStufenOpen(true)} title={translate("Klasse wechseln", "Change year group")}>
+              <Button size="sm" variant="ghost" className="stufen-zeile px-2 underline underline-offset-4" onClick={() => setStufenOpen(true)} title={translate("Klasse wechseln", "Change age group")}>
                 {stufenName(stufe, translate)}
               </Button>
               <Button asChild size="sm" variant="ghost" className="px-2" data-lehrkraft="">
@@ -307,7 +307,7 @@ function Course({ stufe }: { stufe: Stufe }) {
       </LevelProvider>
       <footer className="mx-auto w-full max-w-[72rem] px-4 pb-28 pt-2 text-sm text-muted-foreground xl:pb-6">
         <Link to="/impressum" className="underline underline-offset-2 hover:text-foreground">
-          {translate("Impressum", "Imprint")}
+          {translate("Impressum", "Legal notice")}
         </Link>
         {" · "}
         <Link to="/datenschutz" className="underline underline-offset-2 hover:text-foreground">

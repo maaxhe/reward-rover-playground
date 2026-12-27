@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { competitionApi, type PlayerSession, type RoomState } from "@/lib/competition/api";
 
@@ -16,7 +17,7 @@ export const useRoom = (code: string, session?: PlayerSession | null) => {
       setOffset(data.serverNow - Date.now());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Fehler");
+      setError(e instanceof Error ? e.message : tx("Fehler", "Error"));
     }
   }, [code]);
 

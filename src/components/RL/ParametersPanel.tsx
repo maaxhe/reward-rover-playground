@@ -71,7 +71,7 @@ export function ParametersPanel({
           {showHelp && <p className="text-sm text-muted-foreground">
             {plain
               ? translate("Wie oft probiert der Rover etwas Neues aus? Bei 100 % fährt er nur noch zufällig herum. Bei 0 % nimmt er immer den Weg, den er kennt.", "How often does the rover try something new? At 100% it only drives around at random. At 0% it always takes the way it knows.")
-              : translate("Auch „Exploration“ genannt: Wie oft probiert der Rover etwas Neues aus? Wie im Restaurant: Lieblingsgericht oder mal was anderes?", "Also called “exploration”: how often does the rover try something new? Like in a restaurant: your favourite dish or something different?")}
+              : translate("Auch „Exploration“ genannt: Wie oft probiert der Rover etwas Neues aus? Wie im Restaurant: Lieblingsgericht oder mal was anderes?", "Also called “exploration”: how often does the rover try something new? Like in a restaurant: your favorite dish or something different?")}
           </p>}
         </div>
 

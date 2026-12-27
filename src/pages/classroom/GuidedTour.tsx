@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,28 +13,28 @@ export interface TourStep {
 export const TOUR_STEPS: TourStep[] = [
   {
     target: "tour-board",
-    title: "Das ist deine Welt",
-    text: "Der Rover startet hier und soll das Ziel finden. Mauern versperren den Weg, Belohnungen geben Pluspunkte, Strafen kosten Punkte.",
+    title: tx("Das ist deine Welt", "This is your world"),
+    text: tx("Der Rover startet hier und soll das Ziel finden. Mauern versperren den Weg, Belohnungen geben Pluspunkte, Strafen kosten Punkte.", "The rover starts here and has to find the goal. Walls block the way, rewards add points, penalties cost points."),
   },
   {
     target: "tour-arrows",
-    title: "Die Pfeile",
-    text: "Sie zeigen, welchen Zug der Rover gerade für den besten hält. Am Anfang sind es keine, denn er weiß noch nichts.",
+    title: tx("Die Pfeile", "The arrows"),
+    text: tx("Sie zeigen, welchen Zug der Rover gerade für den besten hält. Am Anfang sind es keine, denn er weiß noch nichts.", "They show which move the rover currently thinks is best. At the beginning there are none, because it doesn't know anything yet."),
   },
   {
     target: "tour-params",
-    title: "Die drei Regler",
-    text: "Neugier ε: wie oft er Neues probiert. Lernrate α: wie stark neue Erfahrung zählt. Weitsicht γ: wie weit er vorausdenkt. Du darfst sie jederzeit verstellen, probier es aus!",
+    title: tx("Die drei Regler", "The three dials"),
+    text: tx("Neugier ε: wie oft er Neues probiert. Lernrate α: wie stark neue Erfahrung zählt. Weitsicht γ: wie weit er vorausdenkt. Du darfst sie jederzeit verstellen, probier es aus!", "Curiosity ε: how often it tries something new. Learning rate α: how much new experience counts. Foresight γ: how far it thinks ahead. You can change them at any time, so try it out!"),
   },
   {
     target: "tour-buttons",
-    title: "Los geht's",
-    text: "Mit „Trainieren“ lernt der Rover. „Jetzt werten“ schickt ihn in den Wettbewerb, „Neu starten“ löscht alles Gelernte und gibt dir alle Versuche zurück.",
+    title: tx("Los geht's", "Let's go"),
+    text: tx("Mit „Trainieren“ lernt der Rover. „Jetzt werten“ schickt ihn in den Wettbewerb, „Neu starten“ löscht alles Gelernte und gibt dir alle Versuche zurück.", "With “Train” the rover learns. “Score now” sends it into the competition, “Start over” deletes everything it learned and gives you all your attempts back."),
   },
   {
     target: "tour-leaderboard",
-    title: "Die Rangliste",
-    text: "Der Server testet jeden Rover ohne Zufall. Wer die meisten Punkte holt, gewinnt. Danach siehst du, wie die anderen ihre Regler benutzt haben.",
+    title: tx("Die Rangliste", "The ranking"),
+    text: tx("Der Server testet jeden Rover ohne Zufall. Wer die meisten Punkte holt, gewinnt. Danach siehst du, wie die anderen ihre Regler benutzt haben.", "The server tests every rover without random steps. Whoever gets the most points wins. Afterwards you'll see how the others used their dials."),
   },
 ];
 
@@ -70,7 +71,7 @@ export const GuidedTour = ({ step, onStep, onClose }: { step: number; onStep: (n
   return (
     <Card
       role="dialog"
-      aria-label="Kurz-Tour"
+      aria-label={tx("Kurz-Tour", "Quick tour")}
       className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg space-y-3 border-primary/60 bg-card p-4 shadow-2xl"
     >
       <div className="flex items-baseline justify-between gap-3">
@@ -79,10 +80,10 @@ export const GuidedTour = ({ step, onStep, onClose }: { step: number; onStep: (n
       </div>
       <p className="text-base leading-snug">{current.text}</p>
       <div className="flex items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" onClick={onClose}>Überspringen</Button>
+        <Button variant="ghost" size="sm" onClick={onClose}>{tx("Überspringen", "Skip")}</Button>
         <div className="flex gap-2">
-          {step > 0 && <Button variant="outline" className="h-11" onClick={() => onStep(step - 1)}>Zurück</Button>}
-          <Button className="h-11 px-6" onClick={() => (last ? onClose() : onStep(step + 1))}>{last ? "Alles klar" : "Weiter"}</Button>
+          {step > 0 && <Button variant="outline" className="h-11" onClick={() => onStep(step - 1)}>{tx("Zurück", "Back")}</Button>}
+          <Button className="h-11 px-6" onClick={() => (last ? onClose() : onStep(step + 1))}>{last ? tx("Alles klar", "Got it") : tx("Weiter", "Next")}</Button>
         </div>
       </div>
     </Card>

@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { Card } from "@/components/ui/card";
 import { LineChart, type Point } from "@/components/RL/LineChart";
 
@@ -35,19 +36,19 @@ export function TrainingStats({ episodes, tests, shortest, bestServerReward }: P
   const latestTest = tests[tests.length - 1];
 
   const tiles: Array<{ label: string; value: string; note?: string }> = [
-    { label: "Ø Schritte (letzte 10)", value: fmt(avg(last10.map((e) => e.steps)), 1), note: `Ideal: ${shortest}` },
-    { label: "Kürzester Lauf", value: bestSteps === null ? "-" : `${bestSteps}`, note: "Schritte" },
-    { label: "Bester Lauf", value: bestReward === null ? "-" : fmt(bestReward, 0), note: "Punkte beim Training" },
+    { label: tx("Ø Schritte (letzte 10)", "Avg. steps (last 10)"), value: fmt(avg(last10.map((e) => e.steps)), 1), note: `Ideal: ${shortest}` },
+    { label: tx("Kürzester Lauf", "Shortest run"), value: bestSteps === null ? "-" : `${bestSteps}`, note: tx("Schritte", "steps") },
+    { label: tx("Bester Lauf", "Best run"), value: bestReward === null ? "-" : fmt(bestReward, 0), note: tx("Punkte beim Training", "points in training") },
     {
-      label: "Test-Score jetzt",
+      label: tx("Test-Score jetzt", "Test score now"),
       value: latestTest ? `${latestTest.reward}` : "-",
-      note: latestTest ? (latestTest.reachedGoal ? "Ziel erreicht" : "Ziel nicht erreicht") : undefined,
+      note: latestTest ? (latestTest.reachedGoal ? tx("Ziel erreicht", "Goal reached") : tx("Ziel nicht erreicht", "Goal not reached")) : undefined,
     },
   ];
 
   return (
     <Card className="space-y-4 rounded-2xl bg-card p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide">Deine Statistik</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wide">{tx("Deine Statistik", "Your statistics")}</h2>
 
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {tiles.map((tile) => (
@@ -60,29 +61,29 @@ export function TrainingStats({ episodes, tests, shortest, bestServerReward }: P
       </dl>
 
       <LineChart
-        title="Schritte pro Episode (weniger ist besser)"
-        ariaLabel={`Schritte pro Episode. Letzte Episode: ${stepData[stepData.length - 1]?.y ?? "keine"} Schritte, kürzester möglicher Weg: ${shortest}.`}
+        title={tx("Schritte pro Episode (weniger ist besser)", "Steps per episode (fewer is better)")}
+        ariaLabel={tx(`Schritte pro Episode. Letzte Episode: ${stepData[stepData.length - 1]?.y ?? "keine"} Schritte, kürzester möglicher Weg: ${shortest}.`, `Steps per episode. Last episode: ${stepData[stepData.length - 1]?.y ?? "keine"} steps, shortest possible route: ${shortest}.`)}
         data={stepData}
         xLabel="Episode"
-        reference={{ y: shortest, label: `kürzester Weg: ${shortest}` }}
-        emptyText="Starte das Training, dann erscheint hier deine Lernkurve."
-        tooltip={(p) => `Episode ${p.x}: ${p.y} Schritte`}
-        tableHeaders={["Episode", "Schritte"]}
+        reference={{ y: shortest, label: tx(`kürzester Weg: ${shortest}`, `shortest route: ${shortest}`) }}
+        emptyText={tx("Starte das Training, dann erscheint hier deine Lernkurve.", "Start the training and your learning curve will appear here.")}
+        tooltip={(p) => tx(`Episode ${p.x}: ${p.y} Schritte`, `Episode ${p.x}: ${p.y} steps`)}
+        tableHeaders={["Episode", tx("Schritte", "steps")]}
       />
 
       <LineChart
-        title="Test-Score über das Training (höher ist besser)"
-        ariaLabel={`Test-Score im Verlauf. Aktuell: ${latestTest?.reward ?? "noch keiner"} Punkte.`}
+        title={tx("Test-Score über das Training (höher ist besser)", "Test score during training (higher is better)")}
+        ariaLabel={tx(`Test-Score im Verlauf. Aktuell: ${latestTest?.reward ?? "noch keiner"} Punkte.`, `Test score over time. Currently: ${latestTest?.reward ?? "none yet"} points.`)}
         data={testData}
         xLabel="Episode"
-        emptyText="Nach ein paar Episoden siehst du, wie gut dein Rover im Test wäre."
-        tooltip={(p) => `Nach Episode ${p.x}: ${p.y} Punkte im Test`}
-        tableHeaders={["Episode", "Test-Score"]}
+        emptyText={tx("Nach ein paar Episoden siehst du, wie gut dein Rover im Test wäre.", "After a few episodes you'll see how well your rover would do in the test.")}
+        tooltip={(p) => tx(`Nach Episode ${p.x}: ${p.y} Punkte im Test`, `After episode ${p.x}: ${p.y} points in the test`)}
+        tableHeaders={["Episode", tx("Test-Score", "Test score")]}
       />
 
       {bestServerReward !== null && (
         <p className="text-xs text-muted-foreground">
-          Beste Wertung auf dem Server: <b className="text-foreground">{bestServerReward} Punkte</b>
+          {tx("Beste Wertung auf dem Server:", "Best score on the server:")} <b className="text-foreground">{bestServerReward} {tx("Punkte", "points")}</b>
         </p>
       )}
     </Card>

@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,7 +32,7 @@ interface Row {
 /** Rough time a full budget takes at normal (not "Schnell") speed: ~3.5 steps/s, episodes of ≈ 0.9 × tiles steps. */
 const estimateMinutes = (s: RoomSettings) => {
   const minutes = (s.episodeBudget * s.size * s.size * 0.9) / 3.5 / 60;
-  return `Im normalen Tempo dauert das etwa ${minutes < 1 ? "unter 1" : Math.round(minutes * 2) / 2} Min (grobe Schätzung).`;
+  return tx(`Im normalen Tempo dauert das etwa ${minutes < 1 ? "unter 1" : Math.round(minutes * 2) / 2} Min (grobe Schätzung).`, `At normal speed this takes about ${minutes < 1 ? "less than 1" : Math.round(minutes * 2) / 2} min (rough estimate).`);
 };
 
 /** Lobby-only world and round settings. Edits are applied (debounced) so the preview next to it stays live. */
@@ -43,13 +44,13 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
   const fixedWorld = levelId !== null;
 
   const rows: Row[] = [
-    { key: "trainingMinutes", label: "Trainingszeit", hint: "Wie lange dürfen alle üben?", min: 1, max: 30, step: 1, unit: "Min" },
-    { key: "episodeBudget", label: "Versuche pro Rover", hint: "Weniger Versuche: Die drei Regler zählen mehr.", min: 10, max: 500, step: 10 },
-    { key: "size", label: "Feldgröße", hint: "Größere Welten sind schwerer zu lernen.", min: 5, max: 12, step: 1 },
-    { key: "obstacles", label: "Mauern", hint: "Mehr Mauern: verwinkelter.", min: 0, max: Math.floor(shown.size * shown.size * 0.3), step: 1 },
-    { key: "rewards", label: "Belohnungen", hint: "Verlockende Umwege.", min: 0, max: 12, step: 1 },
-    { key: "punishments", label: "Strafen", hint: "Fallen auf dem Weg.", min: 0, max: 12, step: 1 },
-    { key: "minDistance", label: "Abstand vom Start zum Ziel", hint: "Mindestlänge des Wegs (Felder).", min: 2, max: 2 * shown.size - 4, step: 1 },
+    { key: "trainingMinutes", label: tx("Trainingszeit", "Training time"), hint: tx("Wie lange dürfen alle üben?", "How long may everybody practice?"), min: 1, max: 30, step: 1, unit: tx("Min", "min") },
+    { key: "episodeBudget", label: tx("Versuche pro Rover", "Attempts per rover"), hint: tx("Weniger Versuche: Die drei Regler zählen mehr.", "Fewer attempts: the three dials matter more."), min: 10, max: 500, step: 10 },
+    { key: "size", label: tx("Feldgröße", "Board size"), hint: tx("Größere Welten sind schwerer zu lernen.", "Larger worlds are harder to learn."), min: 5, max: 12, step: 1 },
+    { key: "obstacles", label: tx("Mauern", "Walls"), hint: tx("Mehr Mauern: verwinkelter.", "More walls: more twists and turns."), min: 0, max: Math.floor(shown.size * shown.size * 0.3), step: 1 },
+    { key: "rewards", label: tx("Belohnungen", "Rewards"), hint: tx("Verlockende Umwege.", "Tempting detours."), min: 0, max: 12, step: 1 },
+    { key: "punishments", label: tx("Strafen", "Penalties"), hint: tx("Fallen auf dem Weg.", "Traps along the way."), min: 0, max: 12, step: 1 },
+    { key: "minDistance", label: tx("Abstand vom Start zum Ziel", "Distance from start to goal"), hint: tx("Mindestlänge des Wegs (Felder).", "Minimum length of the route (tiles)."), min: 2, max: 2 * shown.size - 4, step: 1 },
   ];
 
   const apply = (patch: Partial<RoomSettings> & { reroll?: boolean; seed?: number }) => {
@@ -59,7 +60,7 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
         await competitionApi.updateSettings(code, hostKey, patch);
         onError(null);
       } catch (e) {
-        onError(e instanceof Error ? e.message : "Fehler");
+        onError(e instanceof Error ? e.message : tx("Fehler", "Error"));
       }
       await onChanged();
       setDraft(null);
@@ -75,7 +76,7 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
       else await competitionApi.setCustomWorld(code, hostKey, levelToCustomWorld(level), level, shown);
       onError(null);
     } catch (e) {
-      onError(e instanceof Error ? e.message : "Fehler");
+      onError(e instanceof Error ? e.message : tx("Fehler", "Error"));
     }
     await onChanged();
     setDraft(null);
@@ -90,7 +91,7 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
   return (
     <Card className="space-y-4 rounded-2xl bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Einstellungen</h2>
+        <h2 className="text-lg font-bold">{tx("Einstellungen", "Settings")}</h2>
         <Button
           variant="secondary"
           size="sm"
@@ -99,28 +100,28 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
             apply({ ...shown, reroll: true });
           }}
         >
-          Welt neu würfeln
+          {tx("Welt neu würfeln", "Roll a new world")}
         </Button>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="world-source" className="font-semibold">Welt</Label>
+        <Label htmlFor="world-source" className="font-semibold">{tx("Welt", "World")}</Label>
         <select
           id="world-source"
           className="h-11 w-full rounded-md border border-input bg-background px-3 text-base"
           value={levelId ?? ""}
           onChange={(e) => pickLevel(e.target.value === "" ? null : Number(e.target.value))}
         >
-          <option value="">Zufällige Welt (unten einstellbar)</option>
+          <option value="">{tx("Zufällige Welt (unten einstellbar)", "Random world (adjustable below)")}</option>
           {LEVEL_NUMBERS.map((n) => (
             <option key={n} value={n}>
-              Level {n}: {levelLabel(n)}{levelHasPortals(n) ? " (ohne Portale)" : ""}
+              Level {n}: {levelLabel(n)}{levelHasPortals(n) ? tx(" (ohne Portale)", " (without portals)") : ""}
             </option>
           ))}
         </select>
         {fixedWorld && (
           <p className="text-xs text-muted-foreground">
-            Feste Welt aus dem Level-Modus: Größe, Mauern, Belohnungen und Strafen sind vorgegeben. Zeit und Versuche kannst du weiter ändern.
+            {tx("Feste Welt aus dem Level-Modus: Größe, Mauern, Belohnungen und Strafen sind vorgegeben. Zeit und Versuche kannst du weiter ändern.", "Fixed world from level mode: size, walls, rewards and penalties are given. You can still change time and attempts.")}
           </p>
         )}
       </div>
@@ -152,7 +153,7 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
 
       <div className="flex flex-wrap items-end gap-3 border-t border-border pt-3">
         <div className="space-y-1">
-          <Label htmlFor="seed" className="text-sm font-semibold">Welt-Nummer (Seed)</Label>
+          <Label htmlFor="seed" className="text-sm font-semibold">{tx("Welt-Nummer (Seed)", "World number (seed)")}</Label>
           <Input
             id="seed"
             inputMode="numeric"
@@ -172,10 +173,10 @@ export const SettingsPanel = ({ code, hostKey, settings, seed, levelId = null, o
             setSeedInput("");
           }}
         >
-          Laden
+          {tx("Laden", "Load")}
         </Button>
         <p className="basis-full text-xs text-muted-foreground">
-          Aktuelle Welt: <b className="tabular-nums">{seed}</b>. Dieselbe Nummer und dieselben Einstellungen ergeben immer dieselbe Welt, z. B. für die nächste Klasse.
+          {tx("Aktuelle Welt:", "Current world:")} <b className="tabular-nums">{seed}</b>{tx(". Dieselbe Nummer und dieselben Einstellungen ergeben immer dieselbe Welt, z. B. für die nächste Klasse.", ". The same number and the same settings always give the same world, for example for the next class.")}
         </p>
       </div>
     </Card>

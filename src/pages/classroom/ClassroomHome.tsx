@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import tiere from "@/assets/schnitt/tiere.svg";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -22,7 +23,7 @@ const ClassroomHome = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Klassen-Challenge · Reward Rover";
+    document.title = tx("Klassen-Challenge · Reward Rover", "Classroom Challenge · Reward Rover");
   }, []);
 
   const run = async (fn: () => Promise<void>) => {
@@ -31,7 +32,7 @@ const ClassroomHome = () => {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Fehler");
+      setError(e instanceof Error ? e.message : tx("Fehler", "Error"));
     } finally {
       setBusy(false);
     }
@@ -68,15 +69,15 @@ const ClassroomHome = () => {
             if (!busy) void join();
           }}
         >
-          <p className="text-sm uppercase tracking-widest text-muted-foreground">Raum</p>
+          <p className="text-sm uppercase tracking-widest text-muted-foreground">{tx("Raum", "Room")}</p>
           <p className="text-6xl font-extrabold tracking-widest text-primary">{linkCode}</p>
-          {!returning && <p>Du spielst unter einem Tiernamen. Welches Tier du bist, siehst du gleich im Raum.</p>}
+          {!returning && <p>{tx("Du spielst unter einem Tiernamen. Welches Tier du bist, siehst du gleich im Raum.", "You play under an animal name. You'll see which animal you are once you're in the room.")}</p>}
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
-            {returning ? "Weiter" : "Los geht’s"}
+            {returning ? tx("Weiter", "Continue") : tx("Los geht’s", "Let's go")}
           </Button>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <button type="button" onClick={() => setShowFull(true)} className="text-xs text-muted-foreground underline underline-offset-2">
-            Anderer Code oder Raum erstellen
+            {tx("Anderer Code oder Raum erstellen", "Use another code or create a room")}
           </button>
         </form>
       </ClassroomShell>
@@ -87,12 +88,12 @@ const ClassroomHome = () => {
     <ClassroomShell>
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="flex flex-col space-y-4 rounded-2xl bg-card p-5 pb-0">
-          <h2 className="text-xl font-bold">Mitspielen</h2>
+          <h2 className="text-xl font-bold">{tx("Mitspielen", "Join in")}</h2>
           <p className="text-sm text-muted-foreground">
-            Gib den Raum-Code deiner Lehrkraft ein. Im Raum bekommst du einen Tiernamen, einen Account brauchst du nicht.
+            {tx("Gib den Raum-Code deiner Lehrkraft ein. Im Raum bekommst du einen Tiernamen, einen Account brauchst du nicht.", "Enter the room code from your teacher. You'll get an animal name in the room, and you don't need an account.")}
           </p>
           <div className="space-y-2">
-            <Label htmlFor="code">Raum-Code</Label>
+            <Label htmlFor="code">{tx("Raum-Code", "Room code")}</Label>
             <Input
               id="code"
               inputMode="numeric"
@@ -104,40 +105,40 @@ const ClassroomHome = () => {
             />
           </div>
           <Button className="w-full" disabled={busy || code.length !== 4} onClick={join}>
-            Beitreten
+            {tx("Beitreten", "Join")}
           </Button>
           {/* Alle spielen unter Tiernamen, hier warten schon drei */}
           <img src={tiere} alt="" width={420} height={130} className="!mt-auto block w-full max-w-sm self-center pt-6" />
         </Card>
 
         <Card className="space-y-4 rounded-2xl bg-card p-5">
-          <h2 className="text-xl font-bold">Raum erstellen (Lehrkraft)</h2>
+          <h2 className="text-xl font-bold">{tx("Raum erstellen (Lehrkraft)", "Create a room (teachers)")}</h2>
           <p className="text-sm text-muted-foreground">
-            Alle trainieren ihren Rover auf derselben Welt. Am Ende zählt ein fairer Test-Lauf, den der Server nachrechnet. Die Welt stellst du danach in der Lobby ein.
+            {tx("Alle trainieren ihren Rover auf derselben Welt. Am Ende zählt ein fairer Test-Lauf, den der Server nachrechnet. Die Welt stellst du danach in der Lobby ein.", "Everybody trains their rover in the same world. At the end, a fair test run counts, which the server checks. You set up the world in the lobby afterwards.")}
           </p>
           <div className="space-y-2">
-            <Label htmlFor="minutes">Trainingszeit (Minuten)</Label>
+            <Label htmlFor="minutes">{tx("Trainingszeit (Minuten)", "Training time (minutes)")}</Label>
             <Input className="md:text-base" id="minutes" type="number" min={1} max={30} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="budget">Versuche pro Rover (Episoden)</Label>
+            <Label htmlFor="budget">{tx("Versuche pro Rover (Episoden)", "Attempts per rover (episodes)")}</Label>
             <Input className="md:text-base" id="budget" type="number" min={10} max={500} step={10} value={budget} onChange={(e) => setBudget(Number(e.target.value))} />
             <p className="text-xs text-muted-foreground">
-              Je weniger Versuche, desto mehr kommt es darauf an, wie ihr die drei Regler einstellt. 30 ist ein guter Anfang.
+              {tx("Je weniger Versuche, desto mehr kommt es darauf an, wie ihr die drei Regler einstellt. 30 ist ein guter Anfang.", "The fewer attempts there are, the more it matters how you set the three dials. 30 is a good start.")}
             </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="teacher-pw">Lehrkraft-Passwort</Label>
+            <Label htmlFor="teacher-pw">{tx("Lehrkraft-Passwort", "Teacher password")}</Label>
             <Input className="md:text-base" id="teacher-pw" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <Button className="w-full" variant="secondary" disabled={busy || !password} onClick={create}>
-            Raum erstellen
+            {tx("Raum erstellen", "Create room")}
           </Button>
         </Card>
       </div>
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       <p className="mt-6 text-xs text-muted-foreground">
-        Niemand gibt einen Namen ein. Gespeichert werden Tiernamen und Ergebnisse, nach 24 Stunden löscht der Server den Raum.
+        {tx("Niemand gibt einen Namen ein. Gespeichert werden Tiernamen und Ergebnisse, nach 24 Stunden löscht der Server den Raum.", "Nobody enters a name. Animal names and results are stored, and the server deletes the room after 24 hours.")}
       </p>
     </ClassroomShell>
   );

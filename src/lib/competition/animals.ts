@@ -1,0 +1,23 @@
+/** English names for the animals the server hands out (server/lib/tiernamen.js). Add new ones in both places. */
+export const ANIMALS_EN: Record<string, string> = {
+  Adler: "Eagle", Alpaka: "Alpaca", Ameisenbär: "Anteater", Amsel: "Blackbird", Antilope: "Antelope", Axolotl: "Axolotl",
+  Bachstelze: "Wagtail", Biber: "Beaver", Biene: "Bee", Bison: "Bison", Blaumeise: "Blue tit",
+  Buntspecht: "Great spotted woodpecker", Bussard: "Buzzard", Chamäleon: "Chameleon", Dachs: "Badger", Delfin: "Dolphin",
+  Dingo: "Dingo", Dohle: "Jackdaw", Dromedar: "Dromedary", Eichelhäher: "Jay", Eichhörnchen: "Squirrel", Eidechse: "Lizard",
+  Eisbär: "Polar bear", Eisvogel: "Kingfisher", Elch: "Moose", Elster: "Magpie", Erdmännchen: "Meerkat", Eule: "Owl",
+  Falke: "Falcon", Feldhase: "Hare", Fennek: "Fennec", Feuersalamander: "Fire salamander", Fischotter: "Otter",
+  Flamingo: "Flamingo", Fledermaus: "Bat", Fuchs: "Fox", Gämse: "Chamois", Gazelle: "Gazelle", Gecko: "Gecko", Gepard: "Cheetah",
+  Giraffe: "Giraffe", Graureiher: "Gray heron", Grille: "Cricket", Hamster: "Hamster", Hermelin: "Stoat", Hirsch: "Stag",
+  Hirschkäfer: "Stag beetle", Hummel: "Bumblebee", Igel: "Hedgehog", Iltis: "Polecat", Jaguar: "Jaguar", Känguru: "Kangaroo",
+  Kauz: "Tawny owl", Kiebitz: "Lapwing", Koala: "Koala", Kolibri: "Hummingbird", Komodowaran: "Komodo dragon",
+  Kormoran: "Cormorant", Kranich: "Crane", Krebs: "Crab", Lama: "Llama", Lachs: "Salmon", Laubfrosch: "Tree frog",
+  Leguan: "Iguana", Leopard: "Leopard", Libelle: "Dragonfly", Luchs: "Lynx", Marder: "Marten", Marienkäfer: "Ladybug",
+  Maulwurf: "Mole", Möwe: "Seagull", Mungo: "Mongoose", Murmeltier: "Marmot", Nashorn: "Rhino", Nymphensittich: "Cockatiel",
+  Ozelot: "Ocelot", Okapi: "Okapi", Orca: "Orca", Oktopus: "Octopus", Panda: "Panda", Papagei: "Parrot", Pelikan: "Pelican",
+  Pinguin: "Penguin", Polarfuchs: "Arctic fox", Pottwal: "Sperm whale", Puma: "Puma", Qualle: "Jellyfish", Rabe: "Raven",
+  Reh: "Deer", Rentier: "Reindeer", Robbe: "Seal", Rotkehlchen: "Robin", Schildkröte: "Turtle", Schleiereule: "Barn owl",
+  Schneehase: "Snow hare", Schwalbe: "Swallow", Seehund: "Harbor seal", Seepferdchen: "Seahorse", Seestern: "Starfish",
+  Siebenschläfer: "Dormouse", Specht: "Woodpecker", Steinbock: "Ibex", Storch: "Stork", Tapir: "Tapir", Tiger: "Tiger",
+  Tukan: "Toucan", Uhu: "Eagle owl", Walross: "Walrus", Waschbär: "Raccoon", Wiesel: "Weasel", Wisent: "European bison",
+  Wolf: "Wolf", Wombat: "Wombat", Zaunkönig: "Wren", Zebra: "Zebra", Ziesel: "Ground squirrel",
+};

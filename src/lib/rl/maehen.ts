@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 /** „Erst selbst programmieren“: ein Mähroboter fährt ein Programm aus Blöcken ab. Danach übt der Rover in denselben Gärten. */
 import GAERTEN_KARTEN from "./gaerten.json";
 import { feld, finde, MiniRover, RICHTUNGEN, wuerfel, type MiniWelt } from "./mini";
@@ -61,7 +62,8 @@ export function fahre(w: MiniWelt, programm: readonly Block[]): Fahrt {
 }
 
 export function alsPython(programm: readonly Block[]): string {
-  return programm.map((b) => (b === "bis" ? "while frei_vorn():\n    vor()" : `${b}()`)).join("\n");
+  const wort = { vor: tx("vor", "forward"), links: tx("links", "left"), rechts: tx("rechts", "right"), bis: tx("frei_vorn", "clear_ahead") };
+  return programm.map((b) => (b === "bis" ? `while ${wort.bis}():\n    ${wort.vor}()` : `${wort[b]}()`)).join("\n");
 }
 
 export const RUNDEN_ROVER = 200;

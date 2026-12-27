@@ -1,9 +1,10 @@
+import { tx } from "@/lib/sprache";
 import type { ParamLog } from "@/lib/competition/api";
 
 const SERIES = [
-  { key: 1, label: "ε Neugier", color: "#f59e0b" },
-  { key: 2, label: "α Lernrate", color: "#38bdf8" },
-  { key: 3, label: "γ Weitsicht", color: "#a78bfa" },
+  { key: 1, label: tx("ε Neugier", "ε Curiosity"), color: "#f59e0b" },
+  { key: 2, label: tx("α Lernrate", "α Learning rate"), color: "#38bdf8" },
+  { key: 3, label: tx("γ Weitsicht", "γ Foresight"), color: "#a78bfa" },
 ] as const;
 
 const W = 320;
@@ -44,7 +45,7 @@ export const ParamTimeline = ({
         viewBox={`0 0 ${W} ${H}`}
         className="w-full max-w-sm"
         role="img"
-        aria-label={ariaLabel ?? `Verlauf der Lernparameter über ${lastEpisode} Episoden, ${log.length - 1} Änderungen`}
+        aria-label={ariaLabel ?? tx(`Verlauf der Lernparameter über ${lastEpisode} Episoden, ${log.length - 1} Änderungen`, `Learning settings over ${lastEpisode} episodes, ${log.length - 1} changes`)}
       >
         {[0, 0.5, 1].map((v) => (
           <g key={v}>

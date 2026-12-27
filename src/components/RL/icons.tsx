@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -131,7 +132,7 @@ export const RankBadge = ({ rank, suffix = "" }: { rank: number; suffix?: string
       width="1.15em"
       height="1.15em"
       role="img"
-      aria-label={`Platz ${rank}`}
+      aria-label={tx(`Platz ${rank}`, `Place ${rank}`)}
       className="inline-block shrink-0 align-[-0.2em]"
     >
       <path d="M7 2h4l2 6H9zM13 2h4l-2 6h-4z" fill="currentColor" opacity="0.850" />

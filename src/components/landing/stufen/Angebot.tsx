@@ -102,14 +102,14 @@ export function Angebot({ stufe, waehle, translate: t }: { stufe: Stufe; waehle:
   const ref = useRef<HTMLUListElement>(null);
   useStrecke(ref, stufe);
   const wahl: [Stufe, string][] = [
-    ["unter", t("5 und 6", "Years 5 and 6")],
-    ["mittel", t("7 bis 10", "Years 7 to 10")],
-    ["ober", t("Oberstufe", "Sixth form")],
+    ["unter", t("5 und 6", "10 to 12")],
+    ["mittel", t("7 bis 10", "12 to 16")],
+    ["ober", t("Oberstufe", "16 and up")],
   ];
   return (
     <section className="section angebot" aria-label={t("Aufgaben", "Activities")}>
       <div className="st-kopf" data-lehrkraft="">
-        <h2 id="klasse-titel">{t("Für welche Klasse?", "For which year?")}</h2>
+        <h2 id="klasse-titel">{t("Für welche Klasse?", "Which age group?")}</h2>
         <div className="st-schalter" role="group" aria-labelledby="klasse-titel">
           {wahl.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={stufe === id} onClick={() => waehle(id)}>
@@ -124,7 +124,7 @@ export function Angebot({ stufe, waehle, translate: t }: { stufe: Stufe; waehle:
         </li>
         {halte(mitKlasse(stufe, t), true)}
         <li className="kat">
-          <h2 className="kat-titel">{t("Allein oder zu zweit", "Alone or in pairs")}</h2>
+          <h2 className="kat-titel">{t("Allein oder zu zweit", "On your own or in pairs")}</h2>
         </li>
         {halte(allein(stufe, t))}
       </ul>

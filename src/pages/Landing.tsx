@@ -27,7 +27,7 @@ const GUIDE_LINK = {
 } as const;
 
 const LandingContent = () => {
-  const { translate, isEnglish, setLanguage } = useLanguage();
+  const { translate } = useLanguage();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
   const stufe = useStufe();
@@ -54,9 +54,6 @@ const LandingContent = () => {
           <nav aria-label={translate("Hauptmenü", "Main menu")}>
             <Link to="/spiel">{translate("Spielen", "Play")}</Link>
             <Link to="/klasse" data-lehrkraft="">{translate("Klassen-Challenge", "Classroom")}</Link>
-            <button type="button" className="lang" onClick={() => setLanguage(isEnglish ? "de" : "en")} aria-label={translate("Switch to English", "Auf Deutsch wechseln")}>
-              {isEnglish ? "DE" : "EN"}
-            </button>
           </nav>
         </header>
 
@@ -203,7 +200,7 @@ const LandingContent = () => {
           <ul>
             <li><a href="https://coxilab.de/dilemma/"><i style={{ background: "#e3b23c" }} aria-hidden="true">D</i><b>Dilemma</b><span className="t">{translate("Wer entscheidet, wenn eine KI entscheidet?", "Who decides when an AI decides?")}</span></a></li>
             <li><a href="https://coxilab.de/maehwin/"><i style={{ background: "#7fae52" }} aria-hidden="true">C</i><b>Mähwin</b><span className="t">{translate("Einen Mähroboter programmieren, von Blöcken bis Python.", "Program a robot mower, from blocks to Python.")}</span></a></li>
-            <li><a href="https://coxilab.de/jobs/"><i style={{ background: "#9a86dc" }} aria-hidden="true">P</i><b>{translate("KI-Berufs-Puzzle", "AI job puzzle")}</b><span className="t">{translate("Was kann KI in welchem Beruf wirklich übernehmen?", "What can AI really take over in which job?")}</span></a></li>
+            <li><a href="https://coxilab.de/jobs/"><i style={{ background: "#9a86dc" }} aria-hidden="true">P</i><b>{translate("KI-Berufs-Puzzle", "AI Jobs Puzzle")}</b><span className="t">{translate("Was kann KI in welchem Beruf wirklich übernehmen?", "What can AI really take over in which job?")}</span></a></li>
             <li><a href="https://handzeichen.com/lehrkraefte"><i style={{ background: "#ea425b" }} aria-hidden="true">H</i><b>Handzeichen</b><span className="t">{translate("Live-Umfragen und Quiz am Handy.", "Live polls and quizzes on the phone.")}</span></a></li>
           </ul>
         </section>
@@ -223,7 +220,7 @@ const LandingContent = () => {
               <a href={REPO_URL} rel="noopener noreferrer">{translate("Quellcode", "Source code")}</a>
               {" · "}
             </span>
-            <Link to="/impressum">{translate("Impressum", "Imprint")}</Link>
+            <Link to="/impressum">{translate("Impressum", "Legal notice")}</Link>
             {" · "}
             <Link to="/datenschutz">{translate("Datenschutz", "Privacy")}</Link>
           </span>
@@ -233,7 +230,7 @@ const LandingContent = () => {
             {": "}
             <a href="https://coxilab.de/dilemma/">Dilemma</a>
             {" · "}
-            <a href="https://coxilab.de/jobs/">{translate("KI-Berufs-Puzzle", "AI job puzzle")}</a>
+            <a href="https://coxilab.de/jobs/">{translate("KI-Berufs-Puzzle", "AI Jobs Puzzle")}</a>
             {" · "}
             <a href="https://handzeichen.com/lehrkraefte">Handzeichen</a>
           </span>

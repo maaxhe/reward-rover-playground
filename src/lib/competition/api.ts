@@ -1,5 +1,7 @@
 import type { QTable } from "@/lib/rl/qLearning";
 import type { Position } from "@/lib/rl/types";
+import { EN } from "@/lib/sprache";
+import { ANIMALS_EN } from "./animals";
 import type { CompetitionWorld } from "./world";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "";
@@ -110,6 +112,31 @@ export interface PlayerSession {
   token: string;
 }
 
+/** What the server answers in English, for the German page. "Room not found", "Too fast" and "Training is not running" stay: the pages check for them. */
+const ERRORS_DE: Record<string, string> = {
+  "Network error": "Gerade keine Verbindung. Schau, ob das WLAN an ist.",
+  "Request failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+  "Room creation is not configured": "Auf diesem Server lassen sich keine Räume erstellen.",
+  "Too many wrong passwords, try again in a few minutes": "Zu viele falsche Passwörter. Versuch es in ein paar Minuten noch einmal.",
+  "Wrong password": "Das Passwort stimmt nicht.",
+  "Too many rooms created, try again later": "Gerade wurden zu viele Räume erstellt. Versuch es später noch einmal.",
+  "Server is full, try again later": "Der Server ist voll. Versuch es später noch einmal.",
+  "No free room code": "Gerade ist kein Raum-Code frei. Versuch es später noch einmal.",
+  "These world settings cannot be built, try fewer walls": "So lässt sich keine Welt bauen. Nimm weniger Mauern.",
+  "Competition is over": "Diese Runde ist schon vorbei.",
+  "Room is full": "Der Raum ist voll.",
+  "Voting is closed": "Die Abstimmung ist zu.",
+};
+
+/** The server names everybody after an animal, in German. */
+function translateNames<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(translateNames) as T;
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, v]) => [key, key === "name" && typeof v === "string" ? (ANIMALS_EN[v] ?? v) : translateNames(v)]),
+  ) as T;
+}
+
 async function call<T>(path: string, options?: RequestInit & { hostKey?: string }): Promise<T> {
   const res = await fetch(`${API_BASE}/api${path}`, {
     ...options,
@@ -119,8 +146,11 @@ async function call<T>(path: string, options?: RequestInit & { hostKey?: string 
     },
   });
   const data = await res.json().catch(() => ({ error: "Network error" }));
-  if (!res.ok) throw new Error((data as { error?: string }).error || "Request failed");
-  return data as T;
+  if (!res.ok) {
+    const message = (data as { error?: string }).error || "Request failed";
+    throw new Error(EN ? message : (ERRORS_DE[message] ?? message));
+  }
+  return (EN ? translateNames(data) : data) as T;
 }
 
 export const competitionApi = {

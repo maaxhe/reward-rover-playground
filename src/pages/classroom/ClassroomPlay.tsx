@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -36,22 +37,22 @@ const ClassroomPlay = () => {
   if (!session) {
     return (
       <ClassroomShell>
-        <p className="mb-4">Du bist diesem Raum noch nicht beigetreten.</p>
+        <p className="mb-4">{tx("Du bist diesem Raum noch nicht beigetreten.", "You haven't joined this room yet.")}</p>
         <Button asChild>
-          <Link to={`/klasse?code=${code}`}>Jetzt beitreten</Link>
+          <Link to={`/klasse?code=${code}`}>{tx("Jetzt beitreten", "Join now")}</Link>
         </Button>
       </ClassroomShell>
     );
   }
   if (!room) {
-    return <ClassroomShell>{error ? <p className="text-destructive">{error === "Room not found" ? "Raum nicht gefunden. Ist der Code richtig?" : error}</p> : <p>Lade Raum…</p>}</ClassroomShell>;
+    return <ClassroomShell>{error ? <p className="text-destructive">{error === "Room not found" ? tx("Raum nicht gefunden. Ist der Code richtig?", "Room not found. Is the code correct?") : error}</p> : <p>{tx("Lade Raum…", "Loading room…")}</p>}</ClassroomShell>;
   }
   if (!room.me) {
     return (
       <ClassroomShell>
-        <p className="mb-4">Du wurdest aus diesem Raum entfernt.</p>
+        <p className="mb-4">{tx("Du wurdest aus diesem Raum entfernt.", "You were removed from this room.")}</p>
         <Button asChild>
-          <Link to="/klasse">Zurück</Link>
+          <Link to="/klasse">{tx("Zurück", "Back")}</Link>
         </Button>
       </ClassroomShell>
     );
@@ -189,7 +190,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
       setServerResult(result);
       setSubmitError(null);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Fehler";
+      const msg = e instanceof Error ? e.message : tx("Fehler", "Error");
       // Zu dicht an der letzten Sendung: gleich noch einmal, sonst fehlt am Ende das Beste.
       if (msg === "Too fast") return false;
       if (msg !== "Training is not running") setSubmitError(msg);
@@ -224,7 +225,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
         setReplay(await competitionApi.replay(code, row.id));
       } catch (e) {
         setReplay(null);
-        setReplayError(e instanceof Error ? e.message : "Fehler");
+        setReplayError(e instanceof Error ? e.message : tx("Fehler", "Error"));
       }
     },
     [code],
@@ -263,11 +264,11 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge phase={phase} remainingMs={remainingMs} paused={paused} />
           <span className="text-sm text-muted-foreground">
-            Versuche (Episoden): <b className="text-foreground">{Math.min(used, episodeBudget)}</b> / {episodeBudget}
+            {tx("Versuche (Episoden):", "Attempts (episodes):")} <b className="text-foreground">{Math.min(used, episodeBudget)}</b> / {episodeBudget}
           </span>
           {myRank && (
             <span className="text-sm">
-              Platz <b>{myRank}</b> von {leaderboard.filter((r) => r.submitted).length}
+              {tx("Platz", "Place")} <b>{myRank}</b> {tx("von", "of")} {leaderboard.filter((r) => r.submitted).length}
             </span>
           )}
         </div>
@@ -283,7 +284,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
             tileSize={tileSize}
             showArrows={showArrows}
             qTable={view.qTable}
-            label="Spielfeld"
+            label={tx("Spielfeld", "Board")}
             glideMs={running && !fast ? SLOW_TICK_MS : 0}
           />
           </div>
@@ -292,9 +293,9 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
 
         {phase === "lobby" && (
           <Card className="rounded-2xl bg-card p-4 text-sm">
-            <p className="text-muted-foreground">Dein Tiername</p>
+            <p className="text-muted-foreground">{tx("Dein Tiername", "Your animal name")}</p>
             <p className="mb-3 text-3xl font-extrabold text-primary">{meName}</p>
-            Warte auf die Lehrkraft. {playerCount} {playerCount === 1 ? "Person ist" : "Personen sind"} im Raum. Sobald das Training startet, siehst du hier deine Regler.
+            {tx("Warte auf die Lehrkraft.", "Wait for the teacher.")} {playerCount} {playerCount === 1 ? tx("Person ist", "person is") : tx("Personen sind", "people are")} {tx("im Raum. Sobald das Training startet, siehst du hier deine Regler.", "in the room. As soon as training starts, you'll see your dials here.")}
           </Card>
         )}
       </div>
@@ -304,51 +305,51 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
 
         {phase === "training" && (
           <Card className="space-y-4 rounded-2xl bg-card p-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide">Lernparameter</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide">{tx("Lernparameter", "Learning settings")}</h2>
             <div id="tour-params" className="space-y-4">
-            <ParamSlider id="eps" label="Neugier ε" hint="Wie oft probiert der Rover Neues?" value={params.explorationRate} min={0} max={1} step={0.05} onChange={setParam("explorationRate")} />
-            <ParamSlider id="alpha" label="Lernrate α" hint="Wie stark überschreiben neue Erfahrungen alte?" value={params.alpha} min={0.05} max={1} step={0.05} onChange={setParam("alpha")} />
-            <ParamSlider id="gamma" label="Weitsicht γ" hint="Kurzfristig oder langfristig denken?" value={params.gamma} min={0} max={0.99} step={0.01} onChange={setParam("gamma")} />
+            <ParamSlider id="eps" label={tx("Neugier ε", "Curiosity ε")} hint={tx("Wie oft probiert der Rover Neues?", "How often does the rover try something new?")} value={params.explorationRate} min={0} max={1} step={0.05} onChange={setParam("explorationRate")} />
+            <ParamSlider id="alpha" label={tx("Lernrate α", "Learning rate α")} hint={tx("Wie stark überschreiben neue Erfahrungen alte?", "How strongly do new experiences overwrite old ones?")} value={params.alpha} min={0.05} max={1} step={0.05} onChange={setParam("alpha")} />
+            <ParamSlider id="gamma" label={tx("Weitsicht γ", "Foresight γ")} hint={tx("Kurzfristig oder langfristig denken?", "Think short-term or long-term?")} value={params.gamma} min={0} max={0.99} step={0.01} onChange={setParam("gamma")} />
             </div>
 
             <div id="tour-buttons" className="flex flex-wrap gap-2">
               <Button className="h-12 text-base" disabled={!canTrain} onClick={() => setRunning((r) => !r)}>
-                {running ? "⏸ Pause" : budgetLeft === 0 ? "Alle Versuche verbraucht" : "▶ Trainieren"}
+                {running ? "⏸ Pause" : budgetLeft === 0 ? tx("Alle Versuche verbraucht", "All attempts used up") : tx("▶ Trainieren", "▶ Train")}
               </Button>
               <Button className="h-12 text-base" variant="outline" onClick={reset} disabled={used === 0 && Object.keys(view.qTable).length === 0}>
-                ↺ Neu starten
+                {tx("↺ Neu starten", "↺ Start over")}
               </Button>
               <Button className="h-12 text-base" variant="secondary" disabled={!trainingOpen} onClick={submit}>
-                ✓ Jetzt werten
+                {tx("✓ Jetzt werten", "✓ Score now")}
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <div className="flex items-center gap-2 py-1">
                 <Switch id="fast" checked={fast} onCheckedChange={setFast} />
-                <Label htmlFor="fast" className="text-sm">Schnell (die Versuche sind dann auch schneller weg)</Label>
+                <Label htmlFor="fast" className="text-sm">{tx("Schnell (die Versuche sind dann auch schneller weg)", "Fast (you also use up your attempts faster)")}</Label>
               </div>
               <div id="tour-arrows" className="flex items-center gap-2 py-1">
                 <Switch id="arrows" checked={showArrows} onCheckedChange={setShowArrows} />
-                <Label htmlFor="arrows" className="text-sm">Pfeile (bester Zug)</Label>
+                <Label htmlFor="arrows" className="text-sm">{tx("Pfeile (bester Zug)", "Arrows (best move)")}</Label>
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              „Neu starten“ löscht das Gelernte und gibt dir alle Versuche zurück. Die Zeit läuft aber weiter.{" "}
-              <button type="button" className="underline underline-offset-2" onClick={() => setTourStep(0)}>Kurz-Tour</button>
+              {tx("„Neu starten“ löscht das Gelernte und gibt dir alle Versuche zurück. Die Zeit läuft aber weiter.", "“Start over” deletes what was learned and gives you all your attempts back. But the clock keeps running.")}{" "}
+              <button type="button" className="underline underline-offset-2" onClick={() => setTourStep(0)}>{tx("Kurz-Tour", "Quick tour")}</button>
             </p>
           </Card>
         )}
 
         {phase !== "lobby" && (
           <Card className="space-y-1 rounded-2xl bg-card p-4 text-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wide">Test-Lauf</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide">{tx("Test-Lauf", "Test run")}</h2>
             <p>
-              Dein Rover jetzt (ohne Zufall):{" "}
-              <b>{preview.totalReward} Pkt</b> · {preview.reachedGoal ? `${preview.steps} Schritte` : `⏱ Zeitlimit (${preview.steps} Schritte) erreicht, Ziel nicht gefunden`}
+              {tx("Dein Rover jetzt (ohne Zufall):", "Your rover right now (no random steps):")}{" "}
+              <b>{preview.totalReward} {tx("Pkt", "pts")}</b> · {preview.reachedGoal ? tx(`${preview.steps} Schritte`, `${preview.steps} steps`) : tx(`⏱ Zeitlimit (${preview.steps} Schritte) erreicht, Ziel nicht gefunden`, `⏱ Time limit (${preview.steps} steps) reached, goal not found`)}
             </p>
             {serverResult && (
               <p className="text-muted-foreground">
-                Server hat gewertet: {serverResult.totalReward} Pkt · bester Lauf: <b>{serverResult.bestReward} Pkt</b>
+                {tx("Server hat gewertet:", "The server scored:")} {serverResult.totalReward} {tx("Pkt · bester Lauf:", "pts · best run:")} <b>{serverResult.bestReward} {tx("Pkt", "pts")}</b>
               </p>
             )}
             {submitError && <p className="text-destructive">{submitError}</p>}
@@ -368,7 +369,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
           <Leaderboard rows={leaderboard} meId={meId} onSelect={phase === "finished" ? showReplay : undefined} selectedId={selected?.id} />
         </div>
         {totals && totals.length > 0 && <TotalsCard totals={totals} meId={meId} />}
-        {phase === "finished" && <p className="text-xs text-muted-foreground">Tippe auf einen Namen, um dessen Test-Lauf abzuspielen.</p>}
+        {phase === "finished" && <p className="text-xs text-muted-foreground">{tx("Tippe auf einen Namen, um dessen Test-Lauf abzuspielen.", "Tap a name to play that test run.")}</p>}
         {phase === "finished" && <RealRobotsCard />}
       </div>
     </div>
@@ -379,7 +380,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const StatusBadge = ({ phase, remainingMs, paused }: { phase: string; remainingMs: number; paused: boolean }) => {
   if (phase === "lobby") return <span className="rounded-md bg-secondary px-3 py-1 text-sm font-semibold">Lobby</span>;
-  if (phase === "finished" || remainingMs <= 0) return <span className="rounded-md bg-secondary px-3 py-1 text-sm font-semibold">Beendet</span>;
+  if (phase === "finished" || remainingMs <= 0) return <span className="rounded-md bg-secondary px-3 py-1 text-sm font-semibold">{tx("Beendet", "Finished")}</span>;
   return <span className="rounded-md bg-primary/15 px-3 py-1 text-sm font-bold tabular-nums text-primary">{paused ? "⏸ Pause" : "⏱"} {formatCountdown(remainingMs)}</span>;
 };
 
