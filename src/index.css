@@ -7,41 +7,41 @@ All colors MUST be HSL.
 */
 
 @layer base {
-  /* Haltestelle: Aushangfahrplan-Stil von coxilab. Hellgrüne Fläche (die Rover-Linie), dunkelgrüne Tinte, dicke Rahmen, runde Ecken. */
+  /* Haltestelle: Aushangfahrplan-Stil von coxilab. Hellgrüne Fläche (die Rover-Linie), Tinte #132940, dicke Rahmen, Ecken 4px. Regeln: DESIGNSPRACHE.md */
   :root {
     --background: 146 34% 93%;
-    --foreground: 161 49% 14%;
+    --foreground: 211 54% 16%;
 
     --card: 0 0% 100%;
-    --card-foreground: 161 49% 14%;
+    --card-foreground: 211 54% 16%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 161 49% 14%;
+    --popover-foreground: 211 54% 16%;
 
-    --primary: 161 49% 14%;
+    --primary: 211 54% 16%;
     --primary-foreground: 150 43% 97%;
 
     --secondary: 147 49% 87%;
-    --secondary-foreground: 161 49% 14%;
+    --secondary-foreground: 211 54% 16%;
 
     --muted: 152 38% 92%;
-    --muted-foreground: 154 21% 29%;
+    --muted-foreground: 212 23% 38%;
 
     --accent: 153 38% 54%;
-    --accent-foreground: 161 49% 14%;
+    --accent-foreground: 211 54% 16%;
 
     --destructive: 0 69% 71%;
-    --destructive-foreground: 161 49% 14%;
+    --destructive-foreground: 211 54% 16%;
 
     --border: 151 18% 60%;
-    --input: 161 49% 14%;
-    --ring: 161 49% 14%;
+    --input: 211 54% 16%;
+    --ring: 211 54% 16%;
 
     /* Reward Rover board palette (see .rr-* shapes below) */
     --rr-oil: #f5c518;
-    --rr-buoy: #12352a;
-    --rr-glass: #12352a;
-    --ink: #12352a;
+    --rr-buoy: #132940;
+    --rr-glass: #132940;
+    --ink: #132940;
     --tile-bg: #fbf8ec;
     --tisch: #8cc3a4;
     --tile-reward: #e8633f;
@@ -50,9 +50,9 @@ All colors MUST be HSL.
     --tile-agent: #f5c518;
     --tile-goal: #3b8a66;
     --tile-portal: #9a86dc;
-    --tile-outline: rgba(18, 53, 42, 0.28);
-    --tile-text-on-light: #12352a;
-    --tile-text-on-dark: #12352a;
+    --tile-outline: rgba(19, 41, 64, 0.28);
+    --tile-text-on-light: #132940;
+    --tile-text-on-dark: #132940;
     --grid-line: 150 23% 78%;
     --visited: 153 38% 54%;
 
@@ -61,45 +61,45 @@ All colors MUST be HSL.
     --gradient-agent: linear-gradient(135deg, #f5c518, #f5c518);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --glow-agent: 0 0 0 3px rgba(18, 53, 42, 0.25);
-    --glow-primary: 0 0 0 3px rgba(18, 53, 42, 0.2);
-    --shadow-soft: 0 2px 0 rgba(18, 53, 42, 0.12);
-    --shadow-medium: 0 4px 0 rgba(18, 53, 42, 0.14);
-    --shadow-xl: 0 8px 0 rgba(18, 53, 42, 0.16);
+    --glow-agent: 0 0 0 3px rgba(19, 41, 64, 0.25);
+    --glow-primary: 0 0 0 3px rgba(19, 41, 64, 0.2);
+    --shadow-soft: 0 2px 0 rgba(19, 41, 64, 0.12);
+    --shadow-medium: 0 4px 0 rgba(19, 41, 64, 0.14);
+    --shadow-xl: 0 8px 0 rgba(19, 41, 64, 0.16);
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;
 
     /* Seitenfarben für Landing und Umsteigeleiste (hell) */
     --hz-papier: #e8f3ec;
     --hz-flaeche: #cdeedc;
     --hz-flaeche-tief: #b4e0c9;
-    --hz-tinte: #12352a;
-    --hz-grau: #41604f;
+    --hz-tinte: #132940;
+    --hz-grau: #4a5f77;
     --hz-karte: #ffffff;
     color-scheme: light;
 
     --sidebar-background: 152 38% 92%;
-    --sidebar-foreground: 161 49% 14%;
-    --sidebar-primary: 161 49% 14%;
+    --sidebar-foreground: 211 54% 16%;
+    --sidebar-primary: 211 54% 16%;
     --sidebar-primary-foreground: 150 43% 97%;
     --sidebar-accent: 147 49% 87%;
-    --sidebar-accent-foreground: 161 49% 14%;
+    --sidebar-accent-foreground: 211 54% 16%;
     --sidebar-border: 150 23% 78%;
-    --sidebar-ring: 161 49% 14%;
+    --sidebar-ring: 211 54% 16%;
   }
 
   /* Dunkel (Standard): dasselbe Liniennetz-Design in tiefem Grün, Tinte wird hell. */
   :root[data-theme="dark"] {
     --background: 164 47% 11%;
-    --foreground: 150 39% 93%;
+    --foreground: 210 67% 94%;
     --card: 165 47% 15%;
-    --card-foreground: 150 39% 93%;
+    --card-foreground: 210 67% 94%;
     --popover: 165 47% 15%;
-    --popover-foreground: 150 39% 93%;
-    --primary: 150 39% 93%;
+    --popover-foreground: 210 67% 94%;
+    --primary: 210 67% 94%;
     --primary-foreground: 164 47% 11%;
     --secondary: 165 44% 20%;
-    --secondary-foreground: 150 39% 93%;
+    --secondary-foreground: 210 67% 94%;
     --muted: 164 45% 16%;
     --muted-foreground: 152 22% 78%;
     --accent: 153 38% 54%;
@@ -107,22 +107,22 @@ All colors MUST be HSL.
     --destructive: 0 69% 71%;
     --destructive-foreground: 164 47% 11%;
     --border: 160 27% 43%;
-    --input: 150 39% 93%;
-    --ring: 150 39% 93%;
+    --input: 210 67% 94%;
+    --ring: 210 67% 94%;
 
-    --ink: #e6f4ed;
-    --rr-glass: #e6f4ed;
+    --ink: #e6f0fa;
+    --rr-glass: #e6f0fa;
     --tile-bg: #28584b;
     --tisch: #0a1f19;
     --tile-goal: #3b8a66;
-    --tile-outline: rgba(230, 244, 237, 0.3);
-    --tile-text-on-light: #e6f4ed;
+    --tile-outline: rgba(230, 240, 250, 0.3);
+    --tile-text-on-light: #e6f0fa;
     --tile-text-on-dark: #0f2a23;
     --grid-line: 162 34% 26%;
     --gradient-main: linear-gradient(180deg, #0f2a23, #0f2a23);
     --gradient-card: linear-gradient(135deg, #153a31, #153a31);
-    --glow-agent: 0 0 0 3px rgba(230, 244, 237, 0.25);
-    --glow-primary: 0 0 0 3px rgba(230, 244, 237, 0.2);
+    --glow-agent: 0 0 0 3px rgba(230, 240, 250, 0.25);
+    --glow-primary: 0 0 0 3px rgba(230, 240, 250, 0.2);
     --shadow-soft: 0 2px 0 rgba(0, 0, 0, 0.3);
     --shadow-medium: 0 4px 0 rgba(0, 0, 0, 0.35);
     --shadow-xl: 0 8px 0 rgba(0, 0, 0, 0.4);
@@ -130,7 +130,7 @@ All colors MUST be HSL.
     --hz-papier: #0f2a23;
     --hz-flaeche: #1d4a3f;
     --hz-flaeche-tief: #173d33;
-    --hz-tinte: #e6f4ed;
+    --hz-tinte: #e6f0fa;
     --hz-grau: #9bb8ac;
     --hz-karte: #153a31;
     color-scheme: dark;
@@ -323,15 +323,13 @@ All colors MUST be HSL.
     height: 1.25rem;
     border-radius: 9999px;
     border: 3px solid hsl(var(--primary));
-    background: radial-gradient(circle at 30% 30%, hsl(0 0% 100%), hsl(var(--accent)));
-    box-shadow: 0 2px 0 hsl(var(--foreground) / 0.35);
+    background: hsl(var(--accent));
     margin-top: -0.375rem;
     transition: transform 180ms ease, box-shadow 180ms ease;
   }
 
   .input-slider:active::-webkit-slider-thumb {
     transform: scale(1.05);
-    box-shadow: 0 3px 0 hsl(var(--foreground) / 0.4);
   }
 
   .input-slider::-moz-range-thumb {
@@ -339,14 +337,12 @@ All colors MUST be HSL.
     height: 1.25rem;
     border-radius: 9999px;
     border: 3px solid hsl(var(--primary));
-    background: radial-gradient(circle at 30% 30%, hsl(0 0% 100%), hsl(var(--accent)));
-    box-shadow: 0 2px 0 hsl(var(--foreground) / 0.35);
+    background: hsl(var(--accent));
     transition: transform 180ms ease, box-shadow 180ms ease;
   }
 
   .input-slider:active::-moz-range-thumb {
     transform: scale(1.05);
-    box-shadow: 0 3px 0 hsl(var(--foreground) / 0.4);
   }
 
   /* Minimal professional card styling */
@@ -431,16 +427,16 @@ All colors MUST be HSL.
   font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;
-  color: #12352a;
+  color: #132940;
   background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(18, 53, 42, 0.35);
+  border: 1px solid rgba(19, 41, 64, 0.35);
   padding: 0.15rem 0.25rem;
   border-radius: 0.3rem;
 }
 
 .tile-value-badge.light,
 .tile-value-badge.empty {
-  color: #12352a;
+  color: #132940;
   background: rgba(255, 255, 255, 0.85);
 }
 
@@ -457,10 +453,59 @@ All colors MUST be HSL.
   z-index: 30;
   outline: 3px solid hsl(var(--primary));
   outline-offset: 4px;
-  border-radius: 0.75rem;
+  border-radius: 4px;
   animation: tutorial-pulse 1.4s ease-in-out infinite;
 }
 @keyframes tutorial-pulse {
   0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55); }
   50% { box-shadow: 0 0 0 12px hsl(var(--primary) / 0); }
+}
+
+/* Spielansicht: links Tisch, Knöpfe und Regler, rechts Aufgabe und alles zum Aufklappen. Am Handy untereinander. */
+.rr-spiel { display: grid; gap: 1.25rem 2.5rem; grid-template-areas: "aufgabe" "feld" "seite"; grid-template-columns: minmax(0, 1fr); }
+.rr-spiel-aufgabe { grid-area: aufgabe; }
+.rr-spiel-feld { grid-area: feld; }
+.rr-spiel-seite { grid-area: seite; }
+@media (min-width: 1024px) {
+  .rr-spiel { grid-template-areas: "feld aufgabe" "feld seite"; grid-template-columns: minmax(0, max(43rem, var(--tisch-breite))) minmax(20rem, 1fr); grid-template-rows: auto 1fr; }
+}
+/* Der Tisch füllt die ganze Spalte, das Feld liegt in der Mitte */
+.rr-spieltisch { display: grid; place-items: center; padding: 12px 0; }
+.rr-regler { display: grid; gap: 0.9rem; padding: 0.9rem 0 0.25rem; }
+
+/* Kopf: Linienmarke wie auf der Startseite */
+.rr-marke { display: inline-flex; align-items: center; gap: 0.6rem; }
+.rr-marke i { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 4px; background: #5cb68e; color: #132940; font: 800 1.45rem/1 "Barlow Condensed", "Arial Narrow", sans-serif; }
+.rr-marke h1 { font-size: 1.7rem; line-height: 1; white-space: nowrap; }
+
+@media (max-width: 359px) { .rr-marke h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* Die zehn Level als Strecke */
+.rr-strecke { order: 5; flex: 1 0 100%; }
+@media (min-width: 1024px) { .rr-strecke { order: 0; flex: 0 1 25rem; min-width: 0; } }
+.rr-strecke ol { position: relative; display: flex; justify-content: space-between; }
+.rr-strecke ol::before { content: ""; position: absolute; left: 5%; right: 5%; bottom: 10px; height: 8px; background: #5cb68e; }
+.rr-strecke li { flex: 1; }
+.rr-strecke button { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 48px; padding-bottom: 2px; }
+.rr-strecke .halt { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 2.5px solid var(--ink); border-radius: 50%; background: hsl(var(--background)); font: 700 14px/1 "Barlow", sans-serif; font-variant-numeric: tabular-nums; }
+.rr-strecke .ist-geschafft .halt { background: #5cb68e; color: #132940; }
+.rr-strecke button:disabled .halt { border-color: hsl(var(--border)); color: hsl(var(--muted-foreground)); }
+.rr-strecke button[aria-current] .halt { background: var(--ink); color: hsl(var(--background)); }
+.rr-strecke button:not(:disabled):hover .halt { outline: 2px solid var(--ink); outline-offset: 1px; }
+.rr-strecke .rr-rover { width: 28px; height: 26px; top: -3px; left: calc(50% - 14px); }
+
+/* Der Rover meldet sich zu Wort */
+.rr-sagt { display: flex; align-items: center; gap: 0.75rem; }
+.rr-sagt .rr-rover { position: static; flex: none; width: 3rem; height: 3rem; }
+.rr-sagt p { padding: 0.55rem 0.9rem 0.6rem; background: hsl(var(--card)); clip-path: polygon(0 3px, 99% 0, 100% 97%, 45% 100%, 1% calc(100% - 3px)); }
+
+/* Baukasten: dieselben Papierstücke wie auf dem Feld */
+.rr-teil { display: grid; justify-items: center; gap: 0.3rem; padding: 0.4rem 0.2rem 0.35rem; border: 2px solid transparent; border-radius: 4px; font-size: 0.875rem; font-weight: 600; }
+.rr-teil:hover { background: hsl(var(--secondary)); }
+.rr-teil[aria-pressed="true"] { border-color: var(--ink); background: hsl(var(--secondary)); }
+.rr-teil-bild { display: grid; place-items: center; width: 3.1rem; height: 3.1rem; }
+
+/* Hinweise und Begrüßung liegen am Rechner rechts, damit das Feld frei bleibt */
+@media (min-width: 1024px) {
+  .rr-hinweis { left: auto !important; right: max(1rem, calc((100vw - 72rem) / 2 + 1rem)); bottom: 1.5rem !important; width: 24rem; --tw-translate-x: 0 !important; transform: none !important; animation: none !important; }
 }

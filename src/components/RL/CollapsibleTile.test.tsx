@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { CollapsibleTile, setAllTiles } from "./CollapsibleTile";
+import { CollapsibleTile, openTile } from "./CollapsibleTile";
 
 beforeEach(() => window.localStorage.clear());
 
@@ -20,18 +20,15 @@ describe("CollapsibleTile", () => {
     expect(screen.getByText("Inhalt")).toBeTruthy();
   });
 
-  it("collapses and expands all tiles at once", () => {
+  it("opens a single row from outside", () => {
     render(
       <>
-        <CollapsibleTile id="c1" title="Eins"><p>A</p></CollapsibleTile>
-        <CollapsibleTile id="c2" title="Zwei"><p>B</p></CollapsibleTile>
+        <CollapsibleTile id="c1" title="Eins" defaultOpen={false}><p>A</p></CollapsibleTile>
+        <CollapsibleTile id="c2" title="Zwei" defaultOpen={false}><p>B</p></CollapsibleTile>
       </>,
     );
-    act(() => setAllTiles("collapse"));
+    act(() => openTile("c2"));
     expect(screen.queryByText("A")).toBeNull();
-    expect(screen.queryByText("B")).toBeNull();
-    act(() => setAllTiles("expand"));
-    expect(screen.getByText("A")).toBeTruthy();
     expect(screen.getByText("B")).toBeTruthy();
   });
 });

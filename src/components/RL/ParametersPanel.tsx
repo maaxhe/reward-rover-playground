@@ -1,6 +1,5 @@
 import { LockIcon } from "./icons";
 import React, { useState } from "react";
-import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
@@ -38,39 +37,21 @@ export function ParametersPanel({
   const [showHelp, setShowHelp] = useState(false);
 
   return (
-    <Card
-      className={cn("border-0 border-t border-border/60 bg-transparent p-0 pt-4 shadow-none rounded-none transition-opacity", disabled && "pointer-events-none opacity-75 grayscale")}
-      aria-disabled={disabled}
-    >
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">{translate("Lernparameter", "Learning Parameters")}</h3>
-        <button
-          type="button"
-          onClick={() => setShowHelp((v) => !v)}
-          aria-pressed={showHelp}
-          aria-label={translate("Erklärungen ein- oder ausblenden", "Show or hide explanations")}
-          className={cn(
-            "flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-colors",
-            showHelp ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground",
-          )}
-        >
-          ?
-        </button>
-      </div>
+    <div aria-disabled={disabled} className="relative">
       {disabled && (
-        <p className="mb-3 text-xs text-muted-foreground">
+        <p className="mb-3 text-sm text-muted-foreground">
           {translate("Im Vergleichsmodus stellst du α, γ und ε direkt bei jedem Rover ein.", "In comparison mode you set α, γ and ε on each rover directly.")}
         </p>
       )}
 
-      <div className="space-y-4">
+      <div className={cn("grid gap-x-7 gap-y-4 pr-12 sm:grid-cols-3", disabled && "pointer-events-none opacity-75")}>
         {/* Exploration Rate */}
         <div data-tutorial="explore" className="space-y-2">
           <div className="flex justify-between items-center">
-            <Label className="text-xs font-medium">
+            <Label className="text-base font-semibold">
               {translate("Neugier (ε)", "Curiosity (ε)")}
             </Label>
-            <span className="text-xs font-semibold text-primary">
+            <span className="text-base font-bold tabular-nums">
               {Math.round(explorationRate * 100)}%
             </span>
           </div>
@@ -85,14 +66,14 @@ export function ParametersPanel({
             className="input-slider w-full"
             style={{ "--slider-value": explorationRate } as React.CSSProperties}
           />
-          {showHelp && <p className="text-xs text-muted-foreground">
+          {showHelp && <p className="text-sm text-muted-foreground">
             {translate("Auch „Exploration“ genannt: Wie oft probiert der Rover etwas Neues aus? Wie im Restaurant: Lieblingsgericht oder mal was anderes?", "Also called “exploration”: how often does the rover try something new? Like in a restaurant: your favourite dish or something different?")}
           </p>}
         </div>
 
         {/* Alpha (Learning Rate) */}
         {alphaLocked ? (
-          <div data-tutorial="alpha" className="flex items-center justify-between text-xs text-muted-foreground">
+          <div data-tutorial="alpha" className="flex items-baseline justify-between gap-2 text-sm text-muted-foreground sm:block sm:space-y-1 [&>span]:block">
             <span><LockIcon /> {translate("Lernrate (α)", "Learning rate (α)")}</span>
             <span>{translate("ab Level 2", "at level 2")}</span>
           </div>
@@ -105,11 +86,11 @@ export function ParametersPanel({
           )}
         >
           <div className="flex justify-between items-center">
-            <Label className="text-xs font-medium">
+            <Label className="text-base font-semibold">
               {alphaLocked && <LockIcon className="mr-1" />}
               {translate("Lernrate (α)", "Learning Rate (α)")}
             </Label>
-            <span className="text-xs font-semibold text-primary">{alpha.toFixed(2)}</span>
+            <span className="text-base font-bold tabular-nums">{alpha.toFixed(2)}</span>
           </div>
           <input
             type="range"
@@ -123,7 +104,7 @@ export function ParametersPanel({
             style={{ "--slider-value": alpha / 0.5 } as React.CSSProperties}
           />
           {(alphaLocked || showHelp) && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {alphaLocked
                 ? translate("Schalte Level 2 frei.", "Reach level 2 to unlock.")
                 : translate("Wie schnell lernt der Rover?", "How fast does the rover learn?")}
@@ -134,7 +115,7 @@ export function ParametersPanel({
 
         {/* Gamma (Discount Factor) */}
         {gammaLocked ? (
-          <div data-tutorial="gamma" className="flex items-center justify-between text-xs text-muted-foreground">
+          <div data-tutorial="gamma" className="flex items-baseline justify-between gap-2 text-sm text-muted-foreground sm:block sm:space-y-1 [&>span]:block">
             <span><LockIcon /> {translate("Weitsicht (γ)", "Foresight (γ)")}</span>
             <span>{translate("ab Level 3", "at level 3")}</span>
           </div>
@@ -147,11 +128,11 @@ export function ParametersPanel({
           )}
         >
           <div className="flex justify-between items-center">
-            <Label className="text-xs font-medium">
+            <Label className="text-base font-semibold">
               {gammaLocked && <LockIcon className="mr-1" />}
               {translate("Weitsicht (γ)", "Foresight (γ)")}
             </Label>
-            <span className="text-xs font-semibold text-primary">{gamma.toFixed(2)}</span>
+            <span className="text-base font-bold tabular-nums">{gamma.toFixed(2)}</span>
           </div>
           <input
             type="range"
@@ -164,7 +145,7 @@ export function ParametersPanel({
             className="input-slider w-full"
             style={{ "--slider-value": gamma } as React.CSSProperties}
           />
-          {(gammaLocked || showHelp) && <p className="text-xs text-muted-foreground">
+          {(gammaLocked || showHelp) && <p className="text-sm text-muted-foreground">
             {gammaLocked
               ? translate("Schalte Level 3 frei.", "Reach level 3 to unlock.")
               : translate(
@@ -175,6 +156,15 @@ export function ParametersPanel({
         </div>
         )}
       </div>
-    </Card>
+      <button
+        type="button"
+        onClick={() => setShowHelp((v) => !v)}
+        aria-pressed={showHelp}
+        aria-label={translate("Erklärungen ein- oder ausblenden", "Show or hide explanations")}
+        className="absolute right-0 top-0 grid h-11 w-11 place-items-center"
+      >
+        <span className={cn("grid h-7 w-7 place-items-center rounded-full border-2 border-foreground text-sm font-bold", showHelp && "bg-primary text-primary-foreground")}>?</span>
+      </button>
+    </div>
   );
 }

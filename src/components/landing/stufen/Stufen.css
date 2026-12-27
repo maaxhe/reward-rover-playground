@@ -54,10 +54,10 @@
 .st-regler input { display: block; width: 100%; height: 2.75rem; accent-color: var(--tinte); cursor: pointer; }
 .st-auftraege { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .st-auftraege li { display: grid; grid-template-columns: 1.7rem 1fr; gap: 0.7rem; }
-.st-auftraege i { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--tinte); border-radius: 4px; font: 800 1.05rem/1 "Barlow", sans-serif; color: #12352a; }
+.st-auftraege i { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--tinte); border-radius: 4px; font: 800 1.05rem/1 "Barlow", sans-serif; color: #132940; }
 .st-auftraege [data-ok] i { background: #5cb68e; }
 
-.stufen-feld { --k-a: #7a4fb5; --k-b: #b4531b; --k-c: #1f6fae; --k-d: #63706a; --k-e: #12352a; }
+.stufen-feld { --k-a: #7a4fb5; --k-b: #b4531b; --k-c: #1f6fae; --k-d: #63706a; --k-e: #132940; }
 [data-theme="dark"] .stufen-feld, .dark .stufen-feld { --k-a: #c3a6f2; --k-b: #f2a468; --k-c: #86bcf0; --k-d: #a9b8b0; --k-e: #e6f4ed; }
 .stufen-feld [data-art="a"] { --k: var(--k-a); }
 .stufen-feld [data-art="b"] { --k: var(--k-b); }

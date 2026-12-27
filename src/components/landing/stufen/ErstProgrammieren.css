@@ -33,7 +33,7 @@
 .ep-gaerten button { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.3rem 0.9rem; border: 2px solid var(--tinte); border-radius: 7px; background: var(--karte); color: var(--tinte); font: 600 1.05rem/1.1 "Barlow", sans-serif; cursor: pointer; }
 .ep-gaerten button[aria-pressed="true"] { background: var(--tinte); color: var(--papier); }
 .ep-gaerten button:disabled { cursor: default; }
-.ep-gaerten i { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #f0968c; color: #12352a; }
+.ep-gaerten i { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #f0968c; color: #132940; }
 .ep-gaerten i[data-ok] { background: #7fd0aa; }
 .ep-gaerten i svg { width: 0.95rem; }
 
