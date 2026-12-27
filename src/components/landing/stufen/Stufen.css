@@ -81,5 +81,3 @@
 .st-knoepfe { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1rem; }
 .st-knoepfe .btn { padding-block: 0.45rem; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) { .st-rover, .st-kreuz button, .st-schalter button { transition: none; } }
-/* Der schwebende Knopf „Erklärung“ soll am Handy keinen Text im Mitmach-Teil verdecken: Platz am Ende */
-@media (max-width: 40rem) { .stufen-feld { padding-bottom: 3.5rem; } }
