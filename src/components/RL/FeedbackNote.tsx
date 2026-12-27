@@ -32,14 +32,14 @@ export function FeedbackNote({ level, translate: t }: Props) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-4 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+      <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground">
         {t("Was nervt dich oder fehlt dir?", "What annoys you or is missing?")}
       </button>
     );
   }
 
   return (
-    <div className="mt-4 space-y-2 border-t border-border/60 pt-3">
+    <div className="space-y-2 pt-3">
       <label htmlFor="rr-feedback" className="text-sm font-semibold text-foreground">
         {t("Was nervt dich oder fehlt dir?", "What annoys you or is missing?")}
       </label>

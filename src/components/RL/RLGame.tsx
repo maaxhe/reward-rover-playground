@@ -1,7 +1,7 @@
 import { BeamIcon, LockIcon, PauseIcon, PenaltyIcon, PlayIcon, PortalIcon, RewardIcon, WallIcon } from "./icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ToWorkerMsg, FromWorkerMsg, SnapshotPayload } from "../../workers/rlWorker";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useLevel } from "@/contexts/LevelContext";
 import { getUnlockedFeatures } from "@/lib/levelProgression";
 import { SIMULATION_SPEEDS, type SimulationSpeed } from "@/lib/rl/simulation";
@@ -11,12 +11,12 @@ import { evaluateObjective, shortestPathLength } from "@/lib/levelObjectives";
 import { RoverSays } from "./RoverSays";
 import { LevelObjectivePanel } from "./LevelObjectivePanel";
 import { RLGuideDialog } from "./RLGuideDialog";
-import { ControlBar, PlaygroundControls, RandomControls, ScrollIndicator } from "./RLGameControls";
+import { BuildTools, ControlBar, PlaygroundControls, RandomControls } from "./RLGameControls";
 import type { LevelNumber } from "@/lib/levelProgression";
 import { LEVEL_COACH } from "@/lib/levelCoach";
 import { RewardHistoryChart } from "./RewardHistoryChart";
 import { TrainingInsights } from "./TrainingInsights";
-import { CollapsibleTile, setAllTiles } from "./CollapsibleTile";
+import { CollapsibleTile, openTile } from "./CollapsibleTile";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -29,7 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tile, TileType } from "./Tile";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/use-toast";
-import { ChevronDown, ChevronUp, Gamepad2, Info, Pause, Play, RotateCcw, Target } from "lucide-react";
+import { ChevronDown, ChevronUp, Info, Pause, Play, RotateCcw } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Position, PlaygroundState, ComparisonRoverState } from "@/lib/rl/types";
@@ -85,6 +85,14 @@ interface RLGameProps {
   onAuthTokenChange?: (token: string | null) => void;
   /** Lets the layout lock its global sliders while Comparison Mode (own per-rover sliders) is active. */
   onComparisonActiveChange?: (active: boolean) => void;
+  /** Left part of the header: name, mode switch, level line. */
+  header?: ReactNode;
+  /** Further links on the right of the header. */
+  headerLinks?: ReactNode;
+  /** The learning dials, shown right below the board. */
+  dials?: ReactNode;
+  /** Rows at the end of the side column: unlocks, legend, feedback. */
+  extras?: ReactNode;
 }
 
 /** Preset names mix emoji and plain text; drop the emoji so the list reads evenly. */
@@ -96,21 +104,34 @@ const BonusIcon = ({ type }: { type: BonusType }) => {
   return <BeamIcon />;
 };
 
+/** Kopf, Tischrand und Regler brauchen Platz. Auf dem Handy (und schmalen Fenstern) entscheidet nur die Breite. */
+const boardHeightFor = () =>
+  typeof window === "undefined" || window.innerWidth < 1024 ? 560 : Math.min(900, Math.max(420, window.innerHeight - (window.innerWidth < 1280 ? 305 : 282)));
+
 const stripLeadingEmoji = (name: string) => name.replace(/^[^\p{L}\p{N}]+/u, "");
 
-export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAuthTokenChange, onComparisonActiveChange }: RLGameProps = {}) {
+export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAuthTokenChange, onComparisonActiveChange, header, headerLinks, dials, extras }: RLGameProps = {}) {
   const { levelMode, currentLevel, onLevelSolved, onNextLevel } = useLevel();
   const [levelSolvedDialog, setLevelSolvedDialog] = useState<number | null>(null);
-  // Breite des Spielbereichs: das Feld schrumpft, damit die Settings-Spalte nie zu schmal wird.
+  // Breite der Spalte und freie Höhe des Bildschirms bestimmen, wie groß das Feld wird.
   const layoutRef = useRef<HTMLDivElement | null>(null);
   const [layoutWidth, setLayoutWidth] = useState(0);
+  const [boardHeight, setBoardHeight] = useState(() => boardHeightFor());
+  useEffect(() => {
+    const onResize = () => setBoardHeight(boardHeightFor());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const [mode, setMode] = useState<Mode>("playground");
+  // The board column only exists outside comparison mode, so measuring starts again when it comes back.
+  const boardShown = mode !== "comparison";
   useEffect(() => {
     const el = layoutRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([entry]) => setLayoutWidth(entry.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [boardShown]);
   const [goalFlash, setGoalFlash] = useState<{ x: number; y: number; key: number } | null>(null);
   const unlockedFeatures = levelMode ? getUnlockedFeatures(currentLevel as LevelNumber) : null;
   const unlockedFeaturesRef = useRef(unlockedFeatures);
@@ -126,14 +147,11 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     setSettingGoalState(value);
   }, []);
   const challengeModeRef = useRef<ChallengeTile | null>(null);
-  const consoleScrollRef = useRef<HTMLDivElement>(null);
-  const settingsScrollRef = useRef<HTMLDivElement>(null);
   // Web Worker for the playground training loop
   const rlWorkerRef = useRef<Worker | null>(null);
   // True while we are applying a snapshot from the worker (to avoid re-syncing it back)
   const workerSnapshotRef = useRef(false);
   const { language, setLanguage, isEnglish, translate } = useLanguage();
-  const [mode, setMode] = useState<Mode>("playground");
   useEffect(() => {
     onComparisonActiveChange?.(mode === "comparison");
   }, [mode, onComparisonActiveChange]);
@@ -174,11 +192,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   const [showRLParameters, setShowRLParameters] = useState(false);
   const [showRLSettings, setShowRLSettings] = useState(false);
   const [showRandomStatsCard, setShowRandomStatsCard] = useState(false);
-  const [showPlaygroundStatsCard, setShowPlaygroundStatsCard] = useState(false);
   // On phones the console and settings start folded, so the board is not buried under a wall of controls.
-  const isDesktopAtStart = typeof window === "undefined" || window.innerWidth >= 1280;
-  const [showConsolePanel, setShowConsolePanel] = useState(isDesktopAtStart);
-  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
   const [showMoreDisplay, setShowMoreDisplay] = useState(false);
   const [isReplaying, setIsReplaying] = useState(false);
   const [replayEpisode, setReplayEpisode] = useState<EpisodeStats | null>(null);
@@ -226,7 +240,6 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     }
   });
   const [hasLoadedGlobalEnv, setHasLoadedGlobalEnv] = useState(false);
-  const [showIntro, setShowIntro] = useState(false);
   const [environmentName, setEnvironmentName] = useState("");
   const [saveEnvError, setSaveEnvError] = useState<string | null>(null);
   const [isSavingEnv, setIsSavingEnv] = useState(false);
@@ -243,10 +256,6 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   useEffect(() => {
     onAuthTokenChange?.(authToken);
   }, [authToken, onAuthTokenChange]);
-  const introToggleLabel = showIntro
-    ? translate("Infos ausblenden", "Hide info")
-    : translate("Was ist das?", "What is this?");
-
   useEffect(() => {
     if (isAutoRestartEnabled) {
       setCelebration(null);
@@ -393,8 +402,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
       target: "start",
       title: translate("Start", "Start"),
       content: translate(
-        "Mit Start geht es los. Der Rover kennt das Feld noch nicht und probiert einfach. Kommst du nicht weiter, öffne oben die Hilfe zum Level.",
-        "Start sets it off. The rover doesn't know the board yet and just tries things. If you get stuck, open the hints for the level at the top."
+        "Mit Start geht es los. Der Rover kennt das Feld noch nicht und probiert einfach. Kommst du nicht weiter, hilft der Knopf „Tipp“ bei der Aufgabe.",
+        "Start sets it off. The rover doesn't know the board yet and just tries things. If you get stuck, use the “Tip” button next to the task."
       ),
     },
   ], [translate]);
@@ -458,10 +467,10 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   const highlightTarget = tutorialOpen ? tutorialSlides[tutorialStep]?.target : activeCoachSlide?.target;
   useEffect(() => {
     if (!highlightTarget) return;
-    // Fold-out panels that contain the highlighted element (phones start folded).
-    if (["settings", "policy", "autorestart", "gridsize"].includes(highlightTarget)) setShowSettingsPanel(true);
-    if (["explore", "alpha", "gamma", "start"].includes(highlightTarget)) setShowConsolePanel(true);
-    if (highlightTarget.startsWith("tool-")) setShowConsolePanel(true);
+    // Open the folded row that contains the highlighted element.
+    if (highlightTarget === "policy" || highlightTarget === "autorestart") openTile("display");
+    if (highlightTarget === "autorestart") setShowMoreDisplay(true);
+    if (highlightTarget === "gridsize") openTile("grid-size");
     const find = () => Array.from(document.querySelectorAll<HTMLElement>(`[data-tutorial="${highlightTarget}"]`));
     find().forEach((el) => el.classList.add("tutorial-spotlight"));
     // Wait a moment so just-unfolded panels are rendered before we mark and scroll to them.
@@ -569,8 +578,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
       }
       const leftIsWinning = lowerIsBetter ? left < right : left > right;
       return [
-        leftIsWinning ? "text-emerald-500 font-semibold" : "text-muted-foreground",
-        leftIsWinning ? "text-muted-foreground" : "text-emerald-500 font-semibold",
+        leftIsWinning ? "text-foreground font-bold" : "text-muted-foreground",
+        leftIsWinning ? "text-muted-foreground" : "text-foreground font-bold",
       ];
     },
     [],
@@ -1736,56 +1745,6 @@ const handleActiveBonusClick = useCallback(() => {
     [getPreviewTileClass],
   );
 
-  const handlePublishGlobal = useCallback(async () => {
-    if (!authToken) {
-      setAuthDialogOpen(true);
-      return;
-    }
-    if (!isAdmin) {
-      toast({
-        title: translate("Nur für Admins", "Admins only"),
-        description: translate(
-          "Du brauchst Admin-Rechte, um eine globale Challenge zu veröffentlichen.",
-          "You need admin rights to publish a global challenge.",
-        ),
-      });
-      return;
-    }
-
-    const config = buildGridConfigFromState(playgroundState);
-    try {
-      const response = await fetch(`${apiBase}/api/admin/global-env`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ config }),
-      });
-
-      if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({}));
-        throw new Error(errorBody.error || "Publish failed");
-      }
-
-      toast({
-        title: translate("Global Challenge veröffentlicht", "Global challenge published"),
-        description: translate(
-          "Dein Setup ist jetzt die Challenge des Tages.",
-          "Your setup is now the challenge of the day.",
-        ),
-      });
-    } catch (error) {
-      toast({
-        title: translate("Veröffentlichung fehlgeschlagen", "Publish failed"),
-        description: translate(
-          "Bitte prüfe die Serververbindung und versuche es erneut.",
-          "Check the server connection and try again.",
-        ),
-      });
-    }
-  }, [apiBase, authToken, buildGridConfigFromState, isAdmin, playgroundState, translate]);
-
   const handleLoadEnvironment = useCallback((gridConfig: GridConfig, progressData: unknown) => {
     if (gridConfig) {
       applyGridConfig(gridConfig);
@@ -2099,30 +2058,12 @@ const handleActiveBonusClick = useCallback(() => {
     [showPlanner, plannerAvailable, playgroundState.grid, playgroundState.goal, gamma],
   );
   const gridSize = activeGrid.length;
-  // Nebeneinander (ab lg): zwei Seitenspalten à min. 260 px, 2×24 px Abstand, ~80 px Rahmen um das Feld.
-  const SIDE_COLUMN_MIN = 260;
-  const sideBySide = layoutWidth > 0 && typeof window !== "undefined" && window.innerWidth >= 1280;
-  // Phones (stacked): the board must fit the screen width completely, minus card padding (2×24) and board frame (2×16 + border).
-  const gridPixelTarget = sideBySide
-    ? Math.max(280, Math.min(GRID_PIXEL_TARGET[tileSize], layoutWidth - 2 * SIDE_COLUMN_MIN - 48 - 80))
-    : layoutWidth > 0
-      ? Math.min(GRID_PIXEL_TARGET[tileSize], Math.max(150, layoutWidth - 48 - 36 - 8))
-      : GRID_PIXEL_TARGET[tileSize];
-  const tileSizePx = Math.max(sideBySide ? 24 : 12, Math.floor(gridPixelTarget / Math.max(gridSize, 1)));
+  // Das Feld nimmt sich, was der Bildschirm hergibt: die Breite der Spalte und die Höhe bis zu den Reglern, die ohne Scrollen darunter passen.
   const TILE_GAP = 3;
+  const tableEdge = layoutWidth < 480 ? 20 : 32;
+  const gridPixelTarget = Math.max(150, Math.min(layoutWidth ? layoutWidth - tableEdge : GRID_PIXEL_TARGET[tileSize], boardHeight));
+  const tileSizePx = Math.max(12, Math.floor((gridPixelTarget - TILE_GAP * (gridSize - 1)) / Math.max(gridSize, 1)));
   const gridPixelDimension = tileSizePx * gridSize + TILE_GAP * (gridSize - 1);
-
-  // Zusätzlicher Platz basierend auf Feldgröße: s=320px, m=200px, l=150px
-  // Bei l: genug für Header + Grid + padding ohne scrollen
-  const cardHeightExtra = tileSize === 's' ? 320 : tileSize === 'm' ? 200 : 150;
-  const cardHeight = gridPixelDimension + cardHeightExtra;
-
-  // Grid-Layout: Bei größeren Feldern wird die Playground-Spalte breiter
-  const gridCols = tileSize === 's'
-    ? 'xl:grid-cols-[minmax(232px,1fr)_auto_minmax(232px,1fr)]'
-    : tileSize === 'm'
-    ? 'xl:grid-cols-[minmax(232px,0.7fr)_auto_minmax(232px,0.7fr)]'
-    : 'xl:grid-cols-[minmax(232px,0.5fr)_auto_minmax(232px,0.5fr)]';
 
   const leftComparisonGridSize = comparisonState.left.grid.length;
   const rightComparisonGridSize = comparisonState.right.grid.length;
@@ -2206,12 +2147,10 @@ const handleActiveBonusClick = useCallback(() => {
   };
 
   const randomHud = mode === "random" && (
-    <Card className="rounded-xl bg-card/95 p-6 text-foreground">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-3">
-          <h3 className="text-lg font-bold gradient-text">
-            {translate("Zufallsmodus", "Random Mode")}
-          </h3>
+          <h2 className="text-3xl leading-none">{translate("Zufallsmodus", "Random Mode")}</h2>
           <p className="text-base text-muted-foreground max-w-2xl leading-relaxed">
             {translate(
               "Der Rover lernt in zufällig generierten Welten. Beobachte, wie er selbstständig Strategien entwickelt!",
@@ -2233,7 +2172,7 @@ const handleActiveBonusClick = useCallback(() => {
             {speedrunEnabled && (
               <div className="flex flex-col gap-1 text-sm text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary" className="bg-red-500/10 text-red-400 border-red-400/30">
+                  <Badge variant="secondary" className="bg-foreground/10 text-foreground">
                     ⏱ {randomState.speedrun.timeLeft}s
                   </Badge>
                   <Badge variant="secondary" className="bg-foreground/10 text-foreground border-foreground/20">
@@ -2267,8 +2206,8 @@ const handleActiveBonusClick = useCallback(() => {
             variant="secondary"
             className={
               randomState.totalReward >= 0
-                ? "bg-green-500/10 text-green-400"
-                : "bg-red-500/10 text-red-400"
+                ? "bg-foreground/10 text-foreground"
+                : "bg-foreground/10 text-foreground"
             }
           >
             {numberFormatter.format(randomState.totalReward)}
@@ -2278,17 +2217,17 @@ const handleActiveBonusClick = useCallback(() => {
           <Badge variant="secondary" className="gap-1"><WallIcon /> {randomObstacleCount}</Badge>
         </div>
       </div>
-      <div className="mt-4 rounded-lg border border-border bg-background/70">
+      <div className="mt-3 border-y-[1.5px] border-foreground/30">
         <button
           type="button"
           onClick={() => setShowRandomStatsCard((prev) => !prev)}
-          className="flex w-full items-center justify-between px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+          className="flex w-full items-center justify-between py-3 text-sm font-semibold text-foreground"
         >
           <span>{translate("Zufallsmodus-Statistik", "Random Mode Statistics")}</span>
           {showRandomStatsCard ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
         {showRandomStatsCard && (
-          <div className="border-t border-border px-4 py-3 text-sm text-muted-foreground">
+          <div className="pb-3 text-sm text-muted-foreground">
             {randomStatsSummary.count === 0 ? (
               <p>{translate("Noch keine Daten, starte eine Episode, um Statistiken zu sehen.", "No data yet, run an episode to gather statistics.")}</p>
             ) : (
@@ -2318,7 +2257,7 @@ const handleActiveBonusClick = useCallback(() => {
           </div>
         )}
       </div>
-    </Card>
+    </div>
   );
 
   const currentSlide = tutorialSlides[tutorialStep];
@@ -2330,13 +2269,13 @@ const handleActiveBonusClick = useCallback(() => {
         <DialogContent
           hideOverlay
           onInteractOutside={(e) => e.preventDefault()}
-          className="max-w-2xl top-auto bottom-24 xl:bottom-4 translate-y-0 data-[state=open]:slide-in-from-top-0 data-[state=closed]:slide-out-to-top-0 shadow-2xl border-primary/40"
+          className="rr-hinweis max-w-2xl top-auto bottom-24 translate-y-0 data-[state=open]:slide-in-from-top-0 data-[state=closed]:slide-out-to-top-0 border-2 border-foreground"
         >
           <DialogHeader>
             <div className="flex items-center justify-between">
               <DialogTitle className="text-2xl font-bold">{currentSlide?.title}</DialogTitle>
-              <div className="flex items-center gap-2 rounded-md bg-card px-3 py-1.5">
-                <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <div className="flex items-center gap-2 pr-6">
+                <span className="text-sm font-semibold text-muted-foreground">
                   {translate("English", "English")}
                 </span>
                 <Switch
@@ -2389,7 +2328,7 @@ const handleActiveBonusClick = useCallback(() => {
         <DialogContent
           hideOverlay
           onInteractOutside={(e) => e.preventDefault()}
-          className="max-w-xl top-auto bottom-24 xl:bottom-4 translate-y-0 data-[state=open]:slide-in-from-top-0 data-[state=closed]:slide-out-to-top-0 shadow-2xl border-primary/40"
+          className="rr-hinweis max-w-xl top-auto bottom-24 translate-y-0 data-[state=open]:slide-in-from-top-0 data-[state=closed]:slide-out-to-top-0 border-2 border-foreground"
         >
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">
@@ -2436,7 +2375,7 @@ const handleActiveBonusClick = useCallback(() => {
       >
         <DialogContent className="max-w-md bg-card border border-border shadow-2xl p-8 text-foreground">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-white">
+            <DialogTitle className="text-2xl font-bold">
               {authIsRegistering
                 ? translate("Account erstellen", "Create account")
                 : translate("Anmelden", "Login")}
@@ -2452,7 +2391,7 @@ const handleActiveBonusClick = useCallback(() => {
             <div className="space-y-2">
               <Label
                 htmlFor="auth-username"
-                className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+                className="text-xs font-semibold text-muted-foreground"
               >
                 {translate("Nutzername", "Username")}
               </Label>
@@ -2468,7 +2407,7 @@ const handleActiveBonusClick = useCallback(() => {
             <div className="space-y-2">
               <Label
                 htmlFor="auth-password"
-                className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+                className="text-xs font-semibold text-muted-foreground"
               >
                 {translate("Passwort", "Password")}
               </Label>
@@ -2484,7 +2423,7 @@ const handleActiveBonusClick = useCallback(() => {
             {authIsRegistering && (
               <p
                 role="note"
-                className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-200"
+                className="rounded-lg border-2 border-foreground bg-secondary px-3 py-2 text-sm text-foreground"
               >
                 {translate(
                   "Merk dir dein Passwort gut! Es gibt keine „Passwort vergessen“-Funktion. Ohne Passwort ist dein Fortschritt nicht mehr erreichbar. Mindestens 6 Zeichen. Accounts ohne Login werden nach einem Jahr gelöscht.",
@@ -2497,13 +2436,13 @@ const handleActiveBonusClick = useCallback(() => {
                 id="remember-me"
                 checked={rememberMe}
                 onCheckedChange={(checked) => setRememberMe(checked === true)}
-                className="border-slate-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
               />
               <Label htmlFor="remember-me" className="text-sm text-foreground/80">
                 {translate("Eingeloggt bleiben", "Stay signed in")}
               </Label>
             </div>
-            {authError && <p className="text-xs text-red-400">{authError}</p>}
+            {authError && <p className="text-xs font-semibold text-foreground">{authError}</p>}
             <div className="space-y-3">
               <Button
                 onClick={handleAuthSubmit}
@@ -2528,159 +2467,52 @@ const handleActiveBonusClick = useCallback(() => {
         </DialogContent>
       </Dialog>
 
-      <div className="bg-[var(--gradient-main)] pb-12">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pt-6">
-        {/* Kopfzeile: nur Titel und leise Links; Erklärung und Konto bleiben einen Klick entfernt */}
-        <div className="rounded-xl bg-card p-4 sm:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex items-center gap-3">
-              <Target className="h-6 w-6 text-primary" />
-              <h1 className="text-2xl font-bold gradient-text">Reward Rover</h1>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowIntro((prev) => !prev)}
-                aria-expanded={showIntro}
-                className="gap-1 text-muted-foreground"
-              >
-                {introToggleLabel}
-                <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", showIntro ? "rotate-180" : "")} />
-              </Button>
-            </div>
-            <div className="flex flex-wrap items-center gap-1">
-              {authUser ? (
-                <>
-                  <span className="px-2 text-sm font-medium text-foreground">{authUser.username}</span>
-                  {isAdmin && (
-                    <Button variant="ghost" size="sm" onClick={() => window.open("/admin", "_blank")}>
-                      {translate("Admin", "Admin")}
-                    </Button>
-                  )}
-                  <Button variant="ghost" size="sm" onClick={handleLogout}>
-                    {translate("Abmelden", "Logout")}
+      <header className="border-b-2 border-foreground bg-background">
+        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 lg:flex-nowrap lg:gap-x-5">
+          {header}
+          <div className="contents lg:ml-auto lg:flex lg:items-center lg:gap-1">
+            <div className="order-4 ml-auto flex items-center max-[359px]:order-2 lg:order-none lg:ml-0">{headerLinks}</div>
+            <div className="order-2 ml-auto flex items-center lg:order-none lg:ml-0">
+            {authUser ? (
+              <>
+                <span className="px-2 text-sm font-medium text-foreground">{authUser.username}</span>
+                {isAdmin && (
+                  <Button variant="ghost" size="sm" onClick={() => window.open("/admin", "_blank")}>
+                    {translate("Admin", "Admin")}
                   </Button>
-                </>
-              ) : (
-                <Button variant="ghost" size="sm" onClick={() => setAuthDialogOpen(true)}>
-                  {translate("Anmelden", "Login")}
+                )}
+                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                  {translate("Abmelden", "Logout")}
                 </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setLanguage(isEnglish ? "de" : "en")}
-                aria-label={translate("Sprache umschalten", "Toggle language")}
-                className="font-semibold text-muted-foreground"
-              >
-                {isEnglish ? "DE" : "EN"}
+              </>
+            ) : (
+              <Button variant="ghost" size="sm" className="px-2" onClick={() => setAuthDialogOpen(true)}>
+                {translate("Anmelden", "Login")}
               </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLanguage(isEnglish ? "de" : "en")}
+              aria-label={translate("Sprache umschalten", "Toggle language")}
+              className="px-2"
+            >
+              {isEnglish ? "DE" : "EN"}
+            </Button>
             </div>
           </div>
-
-          <RLGuideDialog open={rlDialogOpen} onOpenChange={setRlDialogOpen} translate={translate} />
-
-          <Collapsible open={showIntro} onOpenChange={setShowIntro}>
-            <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-              <div className="grid md:grid-cols-2 gap-6 pt-3">
-                <Card className="rounded-2xl bg-secondary p-5 ">
-                  <h3 className="text-lg font-bold text-foreground mb-2 flex items-center gap-2">
-                    {translate(
-                      "Exploration vs. Exploitation",
-                      "Exploration vs. Exploitation",
-                    )}
-                  </h3>
-                  <p className="text-base text-muted-foreground leading-relaxed">
-                    {isEnglish ? (
-                      <>
-                        Imagine visiting a restaurant: exploitation means
-                        <strong className="text-foreground"> ordering your favourite dish </strong>
-                        every time, safe and familiar. Exploration means
-                        <strong className="text-foreground"> trying something new </strong>
-                       maybe you discover something even better! The rover has to strike the same balance:
-                        rely on learned strategies or explore unknown territory.
-                      </>
-                    ) : (
-                      <>
-                        Stell dir vor, du gehst in ein Restaurant: Ausbeuten (Exploitation) bedeutet,
-                        <strong className="text-foreground"> immer dein Lieblingsgericht </strong>
-                        zu bestellen, sicher und vertraut. Entdecken (Exploration) heißt,
-                        <strong className="text-foreground"> mutig etwas Neues zu probieren </strong>
-                       vielleicht entdeckst du etwas noch Besseres! Der Rover muss genau diese Balance finden:
-                        Nutzt er, was er schon weiß, oder wagt er neue Wege?
-                      </>
-                    )}
-                  </p>
-                </Card>
-                <Card className="rounded-2xl bg-secondary p-5 ">
-                  <h3 className="text-lg font-bold text-foreground mb-2 flex items-center gap-2">
-                    {translate("Three Modes to Explore", "Three modes to explore")}
-                  </h3>
-                  <div className="text-base text-muted-foreground leading-relaxed space-y-2">
-                    <p>
-                      <strong className="text-foreground">
-                        {translate("Playground:", "Playground:")}
-                      </strong>{" "}
-                      {translate(
-                        "Baue deine eigene Welt und platziere Mauern, Belohnungen oder Strafen ganz nach deinen Regeln.",
-                        "Build your own world and place walls, rewards, or penalties however you like.",
-                      )}
-                    </p>
-                    <p>
-                      <strong className="text-foreground">
-                        {translate("Zufallsmodus:", "Random mode:")}
-                      </strong>{" "}
-                      {translate(
-                        "Lass den Rover in prozedural erzeugten Labyrinthen trainieren, jede Episode ist anders.",
-                        "Let the rover train inside procedurally generated mazes, every episode is different.",
-                      )}
-                    </p>
-                    <p>
-                      <strong className="text-foreground">
-                        {translate("Vergleichsmodus:", "Comparison mode:")}
-                      </strong>{" "}
-                      {translate(
-                        "Starte zwei Rover mit unterschiedlichen Hyperparametern und beobachte ihre Fortschritte im direkten Vergleich.",
-                        "Launch two rovers with different hyperparameters and watch their progress side by side.",
-                      )}
-                    </p>
-                  </div>
-                </Card>
-              </div>
-              <div className="flex justify-end pt-4">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setRlDialogOpen(true)}
-                  className="text-xs"
-                >
-                  {translate("Erklärung: Wie lernt der Rover?", "Guide: How does the rover learn?")}
-                </Button>
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
         </div>
+      </header>
+      <RLGuideDialog open={rlDialogOpen} onOpenChange={setRlDialogOpen} translate={translate} />
 
-        {levelMode && objectiveStatus && (
-          <>
-            <LevelObjectivePanel
-              level={currentLevel as LevelNumber}
-              status={objectiveStatus}
-              translate={translate}
-              episodes={playgroundState.episodeHistory.length}
-              onShowHelp={coachSlides.length > 0 ? () => setCoachStep(0) : null}
-            />
-          </>
-        )}
-
-        <ControlBar
-          mode={mode}
-          onModeChange={handleModeChange}
-          translate={translate}
-          levelMode={levelMode}
-        />
+      <main className="mx-auto w-full max-w-[72rem] flex-1 px-4 pb-8 pt-3">
+        <ControlBar mode={mode} onModeChange={handleModeChange} translate={translate} levelMode={levelMode} />
 
         {mode === "comparison" && (
             <div className="space-y-4">
+            <p className="text-muted-foreground">
+              {translate("Zwei Rover, dieselbe Welt. Was du auf ein Feld legst, liegt auch auf dem anderen.", "Two rovers, the same world. Whatever you place on one board also lands on the other.")}
+            </p>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -2725,13 +2557,13 @@ const handleActiveBonusClick = useCallback(() => {
               </Button>
             </div>
             <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
-              <Card className="rounded-lg bg-secondary/40 p-4">
+              <Card className="bg-transparent space-y-3 border-t-[1.5px] border-foreground/30 py-4">
                 <Collapsible open={comparisonPresetsOpen} onOpenChange={setComparisonPresetsOpen} className="space-y-2">
                   <CollapsibleTrigger asChild>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full justify-between rounded-xl border border-border bg-background/60 font-semibold text-base"
+                      className="w-full justify-between px-0 text-base"
                     >
                       <span>{translate("Preset-Levels", "Preset Levels")}</span>
                       <ChevronDown
@@ -2764,7 +2596,7 @@ const handleActiveBonusClick = useCallback(() => {
                   </CollapsibleContent>
                 </Collapsible>
               </Card>
-              <Card className="rounded-lg bg-secondary/40 p-4">
+              <Card className="bg-transparent space-y-3 border-t-[1.5px] border-foreground/30 py-4">
                 <Label className="text-base font-semibold text-foreground">
                   {translate("Geschwindigkeit", "Speed")}
                 </Label>
@@ -2783,10 +2615,10 @@ const handleActiveBonusClick = useCallback(() => {
                 </div>
               </Card>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
             {/* Left Rover */}
-            <Card className="rounded-xl bg-card/95 p-4 text-foreground max-h-[calc(100vh-12rem)] overflow-y-auto">
-              <div className="flex items-center justify-between mb-4">
+            <Card className="flex flex-col bg-transparent border-t-[1.5px] border-foreground/30 py-4">
+              <div className="order-1 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-primary">{comparisonState.left.name}</h2>
                 <Button
                   variant={comparisonState.left.isRunning ? "secondary" : "default"}
@@ -2804,7 +2636,7 @@ const handleActiveBonusClick = useCallback(() => {
                 </Button>
               </div>
 
-              <div className="mb-4 space-y-3 text-sm">
+              <div className="order-3 space-y-3 text-sm">
                 <div className="space-y-1">
                   <div className="flex justify-between">
                     <div className="flex items-center gap-1.5">
@@ -2950,15 +2782,15 @@ const handleActiveBonusClick = useCallback(() => {
               </div>
 
               <div
-                className="relative mx-auto overflow-hidden"
+                className="relative order-2 mx-auto my-3 box-content border-[12px] border-[var(--tisch)] bg-[var(--tisch)]"
                 style={{
                   width: leftComparisonTileSizePx * leftComparisonGridSize + (leftComparisonGridSize - 1),
                   height: leftComparisonTileSizePx * leftComparisonGridSize + (leftComparisonGridSize - 1),
-                  borderRadius: "8px",
+                  borderRadius: "3px",
                 }}
               >
                 <div
-                  className="grid bg-tile-bg"
+                  className="grid"
                   style={{
                     gridTemplateColumns: `repeat(${leftComparisonGridSize}, ${leftComparisonTileSizePx}px)`,
                     gridTemplateRows: `repeat(${leftComparisonGridSize}, ${leftComparisonTileSizePx}px)`,
@@ -3040,8 +2872,8 @@ const handleActiveBonusClick = useCallback(() => {
             </Card>
 
             {/* Right Rover */}
-            <Card className="rounded-xl bg-card/95 p-4 text-foreground max-h-[calc(100vh-12rem)] overflow-y-auto">
-              <div className="flex items-center justify-between mb-4">
+            <Card className="flex flex-col bg-transparent border-t-[1.5px] border-foreground/30 py-4">
+              <div className="order-1 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-primary">{comparisonState.right.name}</h2>
                 <Button
                   variant={comparisonState.right.isRunning ? "secondary" : "default"}
@@ -3059,7 +2891,7 @@ const handleActiveBonusClick = useCallback(() => {
                 </Button>
               </div>
 
-              <div className="mb-4 space-y-3 text-sm">
+              <div className="order-3 space-y-3 text-sm">
                 <div className="space-y-1">
                   <div className="flex justify-between">
                     <div className="flex items-center gap-1.5">
@@ -3205,15 +3037,15 @@ const handleActiveBonusClick = useCallback(() => {
               </div>
 
               <div
-                className="relative mx-auto overflow-hidden"
+                className="relative order-2 mx-auto my-3 box-content border-[12px] border-[var(--tisch)] bg-[var(--tisch)]"
                 style={{
                   width: rightComparisonTileSizePx * rightComparisonGridSize + (rightComparisonGridSize - 1),
                   height: rightComparisonTileSizePx * rightComparisonGridSize + (rightComparisonGridSize - 1),
-                  borderRadius: "8px",
+                  borderRadius: "3px",
                 }}
               >
                 <div
-                  className="grid bg-tile-bg"
+                  className="grid"
                   style={{
                     gridTemplateColumns: `repeat(${rightComparisonGridSize}, ${rightComparisonTileSizePx}px)`,
                     gridTemplateRows: `repeat(${rightComparisonGridSize}, ${rightComparisonTileSizePx}px)`,
@@ -3293,7 +3125,7 @@ const handleActiveBonusClick = useCallback(() => {
                 </div>
               </div>
             </Card>
-            <Card className="md:col-span-2 rounded-xl bg-card/95 p-6 text-foreground">
+            <Card className="md:col-span-2 bg-transparent space-y-3 border-t-[1.5px] border-foreground/30 py-4">
               <div className="flex flex-col gap-4">
                 <div>
                   <h3 className="text-lg font-semibold text-foreground">
@@ -3305,13 +3137,13 @@ const handleActiveBonusClick = useCallback(() => {
                 </div>
                 <div className="overflow-x-auto">
                   <div className="grid grid-cols-[minmax(170px,1fr)_repeat(2,minmax(110px,1fr))] gap-x-3 gap-y-2 text-sm">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="text-xs font-semibold text-muted-foreground">
                       {translate("Metrik", "Metric")}
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground text-center">
+                    <span className="text-xs font-semibold text-muted-foreground text-center">
                       {comparisonState.left.name}
                     </span>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground text-center">
+                    <span className="text-xs font-semibold text-muted-foreground text-center">
                       {comparisonState.right.name}
                     </span>
                     {moveComparisonRows.map((row) => {
@@ -3338,7 +3170,7 @@ const handleActiveBonusClick = useCallback(() => {
 
         {levelSolvedDialog !== null && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-            <Card className="relative w-full max-w-md border-primary/40 bg-card p-8 text-center shadow-sm">
+            <Card className="relative w-full max-w-md bg-card p-8 text-center">
               <div className="space-y-4">
                 <h2 className="text-2xl font-bold text-foreground">
                   {translate(`Level ${levelSolvedDialog} gelöst`, `Level ${levelSolvedDialog} solved`)}
@@ -3392,7 +3224,7 @@ const handleActiveBonusClick = useCallback(() => {
 
         {celebration && (
           <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 px-4">
-            <Card className="relative w-full max-w-xl overflow-hidden border-primary/40 bg-card/95 p-8 text-center shadow-sm">
+            <Card className="relative w-full max-w-xl overflow-hidden bg-card p-8 text-center">
               <div className="relative space-y-4">
                 <h2 className="text-3xl font-bold text-foreground">
                   {translate("Im Ziel!", "Congratulations!")}
@@ -3412,16 +3244,8 @@ const handleActiveBonusClick = useCallback(() => {
                 <p className="text-sm text-primary font-semibold">
                   {celebration.fact}
                 </p>
-                <div className="flex flex-wrap justify-center gap-3 pt-2">
-                  <Badge variant="secondary" className="px-4 py-2 text-sm font-semibold">
-                    #{celebration.rank}
-                  </Badge>
-                  <Badge variant="secondary" className="px-4 py-2 text-sm font-semibold">
-                    {numberFormatter.format(celebration.reward)}
-                  </Badge>
-                </div>
                 {!isAutoRestartEnabled && (
-                  <div className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm text-foreground">
+                  <div className="border-t-[1.5px] border-foreground/30 pt-4 text-sm text-foreground">
                     <p>
                       {translate(
                         "Tipp: Mit Auto-Restart startet der Rover nach jedem Ziel von selbst neu. So lernt er weiter, ohne dass du klicken musst.",
@@ -3451,320 +3275,39 @@ const handleActiveBonusClick = useCallback(() => {
           </div>
         )}
 
-        {randomHud}
-        {mode === "playground" && (
-          <Card className="rounded-xl bg-card/95 p-6 text-foreground">
-            <button
-              type="button"
-              onClick={() => setShowPlaygroundStatsCard((prev) => !prev)}
-              className="flex w-full items-center justify-between text-left text-sm font-semibold text-foreground"
-            >
-              <span>{translate("Statistik", "Playground Statistics")}</span>
-              <span className="flex items-center gap-3">
-                {!showPlaygroundStatsCard && playgroundStatsSummary.count > 0 && (
-                  <span className="text-xs font-normal tabular-nums text-muted-foreground">
-                    {translate(
-                      `${playgroundStatsSummary.count} Episoden · Ø ${formatStepsValue(playgroundStatsSummary.avgSteps)} Schritte`,
-                      `${playgroundStatsSummary.count} episodes · avg. ${formatStepsValue(playgroundStatsSummary.avgSteps)} steps`,
-                    )}
-                  </span>
-                )}
-                {showPlaygroundStatsCard ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </span>
-            </button>
-            {showPlaygroundStatsCard && (
-              <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
-                {playgroundStatsSummary.count === 0 ? (
-                  <p>{translate("Noch keine Daten, starte eine Episode, um Statistiken zu sehen.", "No data yet, run an episode to gather statistics.")}</p>
-                ) : (
-                  <>
-                    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                      {[
-                        [translate("Episoden", "Episodes"), String(playgroundStatsSummary.count)],
-                        [translate("Ø Schritte", "Avg. steps"), formatStepsValue(playgroundStatsSummary.avgSteps)],
-                        [translate("Ø Reward", "Avg. reward"), formatRewardValue(playgroundStatsSummary.avgReward)],
-                        [translate("Bester Reward", "Best reward"), formatRewardValue(playgroundStatsSummary.bestReward)],
-                        [translate("Schnellste Episode", "Fastest episode"), formatStepsValue(playgroundStatsSummary.bestSteps)],
-                      ].map(([label, value]) => (
-                        <div key={label} className="rounded-lg border border-border bg-background/60 px-3 py-2">
-                          <dt className="text-xs">{label}</dt>
-                          <dd className="text-lg font-bold tabular-nums text-foreground">{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <div className="mt-3 grid gap-6 lg:grid-cols-2">
-                      <RewardHistoryChart history={playgroundState.episodeHistory} translate={translate} />
-                      <TrainingInsights history={playgroundState.episodeHistory} translate={translate} />
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </Card>
-        )}
-
-        <div className="relative pb-24 xl:pb-0" ref={layoutRef}>
-          <div
-            className={cn("flex flex-col gap-6 xl:grid xl:items-stretch transition-opacity", gridCols)}
-            aria-disabled={mode === "comparison"}
-          >
-          <div className="relative order-2 xl:order-1">
-            <Card
-              ref={consoleScrollRef}
-              className={cn(
-                "flex flex-col gap-4 rounded-xl bg-card p-5 text-foreground overflow-y-auto",
-                "h-auto", showConsolePanel && "xl:min-h-[var(--console-height)]",
-                mode === "comparison" && "pointer-events-none opacity-75 grayscale",
-              )}
-              style={{
-                ["--console-height" as string]: `${cardHeight}px`,
-              }}
-            >
-              <button
-                onClick={() => setShowConsolePanel(!showConsolePanel)}
-                className="flex items-center justify-between w-full text-left"
-              >
-                <h2 className="text-xl font-bold flex items-center gap-2">
-                  <Gamepad2 className="h-6 w-6 text-primary" />
-                  <span className="gradient-text">
-                    {translate("Konsole", "Console")}
-                  </span>
-                </h2>
-                <ChevronDown className={cn("h-5 w-5 transition-transform", showConsolePanel && "rotate-180")} />
-              </button>
-              {showConsolePanel && (
-              <>
-
-            {mode === "playground" ? (
-              <PlaygroundControls
-                state={playgroundState}
-                onStart={handlePlaygroundStart}
-                onPause={handlePlaygroundPause}
-                onStep={handlePlaygroundStep}
-                onReset={handlePlaygroundReset}
-                onUndo={handleUndo}
-                canUndo={undoStack.length > 0}
-                onReplay={handleReplayBest}
-                isReplaying={isReplaying}
-                onStopReplay={handleStopReplay}
-                placementMode={placementMode}
-                onPlacementModeChange={changePlacementMode}
-                simulationSpeed={simulationSpeed}
-                onSimulationSpeedChange={setSimulationSpeed}
-                canPublishGlobal={isAdmin}
-                onPublishGlobal={handlePublishGlobal}
-                showValues={showValues}
-                onShowValuesChange={setShowValues}
+        {boardShown && (
+        <div className="rr-spiel" style={{ "--tisch-breite": `${boardHeight + 96}px` } as CSSProperties}>
+          <div className="rr-spiel-aufgabe space-y-4">
+            {randomHud}
+            {levelMode && objectiveStatus && (
+              <LevelObjectivePanel
+                level={currentLevel as LevelNumber}
+                status={objectiveStatus}
                 translate={translate}
-                numberFormatter={numberFormatter}
-                language={language}
-                levelMode={levelMode}
-                unlockedFeatures={unlockedFeatures}
-              />
-            ) : (
-              <RandomControls
-                state={randomState}
-                onStart={handleRandomStart}
-                onPause={handleRandomPause}
-                onStep={handleRandomStep}
-                onReset={handleRandomReset}
-                translate={translate}
-                numberFormatter={numberFormatter}
-                isSpeedrun={randomState.speedrun.active}
+                episodes={playgroundState.episodeHistory.length}
+                onShowHelp={coachSlides.length > 0 ? () => setCoachStep(0) : null}
               />
             )}
-
-            {/* Verlaufsdiagramm (im Playground sitzt es in der Statistik-Kachel) */}
-            {mode !== "playground" && randomState.episodeHistory.length > 0 && (
-              <Collapsible open={showRewardHistory} onOpenChange={setShowRewardHistory}>
-                <Card className="rounded-lg bg-card p-4">
-                  <CollapsibleTrigger className="w-full">
-                    <div className="flex items-center justify-between cursor-pointer">
-                      <h3 className="text-base font-bold text-foreground">
-                        {translate("Reward-Verlauf", "Reward History")}
-                      </h3>
-                      {showRewardHistory ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </div>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-                    <div className="mt-3">
-                      <RewardHistoryChart history={randomState.episodeHistory} translate={translate} />
-                    </div>
-                    <div className="mt-4">
-                      <TrainingInsights history={randomState.episodeHistory} translate={translate} />
-                    </div>
-                  </CollapsibleContent>
-                </Card>
-              </Collapsible>
+            {mode === "playground" && (
+              <RoverSays
+                history={playgroundState.episodeHistory}
+                shortest={shortestPathLength(playgroundState.grid, playgroundState.spawn, playgroundState.goal)}
+                translate={translate}
+              />
             )}
-
-            {mode === "random" && (
-              <Card className="rounded-lg bg-card p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-foreground">
-                    {translate("Live-Challenge", "Live challenge")}
-                  </h3>
-                  <Badge variant="outline" className="text-sm font-semibold">
-                    {translate("wechsel alle 10s", "rotates every 10s")}
-                  </Badge>
-                </div>
-                {bonusDetail ? (
-                  <>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {bonusDetail.actionHint[language]}
-                    </p>
-                    <Button
-                      variant={bonusButtonVariant}
-                      size="sm"
-                      disabled={bonusDisabled}
-                      onClick={handleActiveBonusClick}
-                      className="flex w-full items-center justify-center gap-2 text-base font-semibold"
-                    >
-                      {activeBonus && <BonusIcon type={activeBonus} />}
-                      <span>{bonusDetail.label[language]}</span>
-                    </Button>
-                    <p className="text-sm text-muted-foreground text-center">
-                      {translate("Nächste Belohnung in", "Next bonus in")}
-                      {" "}
-                      {randomState.bonusCountdown}s
-                    </p>
-                    {!randomState.bonusReady && (
-                      <p className="text-sm text-muted-foreground tracking-wide uppercase text-center">
-                        {translate("Belohnung verbraucht, neue Belohnung erscheint gleich.", "Reward spent, new reward arrives soon.")}
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {translate("Belohnung wird vorbereitet...", "Preparing next bonus...")}
-                  </p>
-                )}
-              </Card>
-            )}
-
-            {/* An empty leaderboard is just a box saying "nothing here", so it only appears with entries. */}
-            {activeLeaderboardEntries.length > 0 && (
-            <Card className="rounded-lg bg-secondary/40 p-3 space-y-3">
-              <div
-                className="flex items-center justify-between cursor-pointer"
-                onClick={() => setShowLeaderboard(!showLeaderboard)}
-              >
-                <h3 className="text-sm font-bold text-foreground">
-                  {leaderboardTitle}
-                </h3>
-                <div className="flex items-center gap-2">
-                  <Badge variant="secondary" className="bg-foreground/10 text-foreground border-foreground/15 font-semibold">
-                    {activeLeaderboardEntries.length}
-                  </Badge>
-                  {showLeaderboard ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                </div>
-              </div>
-              {showLeaderboard && (activeLeaderboardEntries.length === 0 ? (
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {leaderboardEmptyText}
-                </p>
-              ) : (
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                  {activeLeaderboardEntries.map((entry, index) => {
-                    const detailText = entry.mode === "speedrun"
-                      ? translate(
-                          `${entry.steps} Züge • ${numberFormatter.format(entry.reward)} Punkte • ${entry.timeUsed ?? entry.timeLimit ?? 0}s`,
-                          `${entry.steps} moves • ${numberFormatter.format(entry.reward)} reward • ${entry.timeUsed ?? entry.timeLimit ?? 0}s`,
-                        )
-                      : translate(
-                          `${entry.steps} Züge • ${numberFormatter.format(entry.reward)} Punkte`,
-                          `${entry.steps} moves • ${numberFormatter.format(entry.reward)} reward`,
-                        );
-                    return (
-                      <div
-                        key={`leaderboard-left-${entry.episode}-${entry.steps}-${entry.mode}`}
-                        className="flex items-center justify-between rounded-xl border border-border bg-background/60 px-3 py-2 text-sm"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="text-base font-bold text-primary min-w-[1.5rem] text-center">
-                            #{index + 1}
-                          </span>
-                          <div className="flex flex-col gap-1">
-                            <span className="font-semibold">{getEpisodeTitle(entry.episode, language)}</span>
-                            <span className="text-sm text-muted-foreground">
-                              {detailText}
-                            </span>
-                            {!entry.success && (
-                              <span className="text-xs uppercase tracking-wide text-red-400">
-                                {translate("Fehlversuch", "Failed attempt")}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {entry.mode === "speedrun" && (
-                            <Badge variant="outline" className="px-3 py-1 text-xs font-semibold">
-                              ⏱ {entry.timeUsed ?? entry.timeLimit ?? 0}s
-                            </Badge>
-                          )}
-                          {entry.mode === "speedrun" && (
-                            <Badge variant="outline" className="px-3 py-1 text-xs font-semibold">
-                              {translate("Stufe", "Stage")} {(entry.stage ?? 0) + 1}
-                            </Badge>
-                          )}
-                          <Badge
-                            variant="secondary"
-                            className={cn(
-                              "px-4 py-2 text-sm font-semibold",
-                              entry.reward >= 0 && entry.success ? "bg-green-500/10 text-green-400" : entry.success ? "bg-foreground/10 text-foreground" : "bg-red-500/10 text-red-400",
-                            )}
-                          >
-                            {numberFormatter.format(entry.reward)}
-                          </Badge>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </Card>
-            )}
-              </>
-              )}
-
-          </Card>
-          <ScrollIndicator containerRef={consoleScrollRef} />
           </div>
 
-          <div className="order-1 xl:order-2 w-full overflow-x-hidden">
-          <Card
-            style={{ ["--board-height" as string]: `${cardHeight}px` }}
-            className={cn(
-              "flex flex-col rounded-xl bg-card p-4 sm:p-6 text-foreground w-full h-auto xl:h-[var(--board-height)] xl:w-fit mx-auto overflow-x-hidden overflow-y-auto",
-              mode === "comparison" && "pointer-events-none opacity-75 grayscale",
-            )}
-          >
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-              <h2 className="text-2xl font-bold text-foreground">
-                {translate("Spielfeld", "Playground")}
-              </h2>
-              {mode === "playground" && (
-                <RoverSays
-                  history={playgroundState.episodeHistory}
-                  shortest={shortestPathLength(playgroundState.grid, playgroundState.spawn, playgroundState.goal)}
-                  translate={translate}
-                />
-              )}
-            </div>
-
+          <div className="rr-spiel-feld min-w-0" ref={layoutRef}>
             <div
               ref={gridRef}
               data-tutorial="board"
               tabIndex={0}
               role="application"
               aria-label={translate("Reward Rover Spielfeld", "Reward Rover playfield")}
-              className="rr-tisch p-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow w-full max-w-full mx-auto select-none"
-              style={{
-                maxWidth: gridPixelDimension + 40,
-              }}
+              className="rr-tisch rr-spieltisch focus:outline-none focus-visible:ring-2 focus-visible:ring-primary select-none"
               onMouseDown={() => gridRef.current?.focus()}
             >
-              <div className="relative">
+              <div className="relative" style={{ width: gridPixelDimension }}>
                 <div className="grid" style={{ ...gridStyle, gap: TILE_GAP }}>
                 {(() => {
                   // Berechne maxVisits für Heatmap
@@ -3859,45 +3402,38 @@ const handleActiveBonusClick = useCallback(() => {
             </div>
             </div>
 
-            {mode === "playground" && !levelMode && (
-              <div className="mt-4 space-y-4 hidden xl:block">
-                <div className="space-y-2">
-                  <Label className="text-sm font-semibold text-foreground">
-                    {translate("Umgebung speichern", "Save environment")}
-                  </Label>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Input
-                      value={environmentName}
-                      onChange={(event) => setEnvironmentName(event.target.value)}
-                      placeholder={translate("Name eingeben…", "Enter name…")}
-                      className="flex-1"
-                    />
-                    <Button
-                      onClick={handleSaveEnvironment}
-                      disabled={isSavingEnv}
-                      variant="secondary"
-                      className="font-semibold"
-                    >
-                      {isSavingEnv ? translate("Speichert…", "Saving…") : translate("Speichern", "Save")}
-                    </Button>
-                  </div>
-                  {saveEnvError && <p className="text-xs text-red-500">{saveEnvError}</p>}
-                  {!authUser && (
-                    <p className="text-xs text-muted-foreground">
-                      {translate(
-                        "Zum Speichern bitte einloggen.",
-                        "Please log in to save environments.",
-                      )}
-                    </p>
-                  )}
-                </div>
 
-              </div>
+            <div className="rr-regler">
+            {mode === "playground" ? (
+              <PlaygroundControls
+                state={playgroundState}
+                onStart={handlePlaygroundStart}
+                onPause={handlePlaygroundPause}
+                onStep={handlePlaygroundStep}
+                onReset={handlePlaygroundReset}
+                onUndo={handleUndo}
+                canUndo={undoStack.length > 0}
+                onReplay={handleReplayBest}
+                isReplaying={isReplaying}
+                onStopReplay={handleStopReplay}
+                simulationSpeed={simulationSpeed}
+                onSimulationSpeedChange={setSimulationSpeed}
+                translate={translate}
+              />
+            ) : (
+              <RandomControls
+                state={randomState}
+                onStart={handleRandomStart}
+                onPause={handleRandomPause}
+                onStep={handleRandomStep}
+                onReset={handleRandomReset}
+                translate={translate}
+              />
             )}
-          </Card>
-
+              {dials}
+            </div>
           {/* Mobile action bar: pinned to the bottom of the screen, so Start is always in reach (phones and tablets, below xl) */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-background p-3 xl:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t-2 border-foreground bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] xl:hidden">
             {(() => {
               const playground = mode === "playground";
               const running = playground ? playgroundState.isRunning : randomState.isRunning;
@@ -3905,7 +3441,7 @@ const handleActiveBonusClick = useCallback(() => {
                 <>
                   <Button
                     data-tutorial="start"
-                    className="flex-1 font-semibold shadow-lg"
+                    className="flex-1 px-4"
                     size="lg"
                     onClick={
                       playground
@@ -3916,52 +3452,219 @@ const handleActiveBonusClick = useCallback(() => {
                     {running ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
                     {running ? translate("Pause", "Pause") : translate("Start", "Start")}
                   </Button>
-                  <Button variant="secondary" size="lg" className="font-semibold" onClick={playground ? handlePlaygroundStep : handleRandomStep}>
+                  <Button variant="outline" size="lg" className="px-5" onClick={playground ? handlePlaygroundStep : handleRandomStep}>
                     {translate("Schritt", "Step")}
                   </Button>
-                  <Button variant="outline" size="lg" aria-label={translate("Zurück", "Reset")} onClick={playground ? handlePlaygroundReset : handleRandomReset}>
+                  <Button variant="outline" size="lg" className="px-4" aria-label={translate("Zurück", "Reset")} onClick={playground ? handlePlaygroundReset : handleRandomReset}>
                     <RotateCcw className="h-4 w-4" />
                   </Button>
                 </>
               );
             })()}
           </div>
+
+            {mode === "playground" && (
+              <CollapsibleTile
+                id="stats"
+                title={translate("Statistik", "Statistics")}
+                defaultOpen={false}
+                className="mt-4"
+                aside={
+                  <span className="text-sm tabular-nums text-muted-foreground">
+                    {translate("Episode", "Episode")} {playgroundState.episode} · {translate("Schritte", "Steps")} {playgroundState.currentSteps} · {translate("Reward", "Reward")} {numberFormatter.format(playgroundState.totalReward)}
+                  </span>
+                }
+              >
+              <div className="grid gap-2 text-sm text-muted-foreground">
+                {playgroundStatsSummary.count === 0 ? (
+                  <p>{translate("Noch keine Daten, starte eine Episode, um Statistiken zu sehen.", "No data yet, run an episode to gather statistics.")}</p>
+                ) : (
+                  <>
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
+                      {[
+                        [translate("Episoden", "Episodes"), String(playgroundStatsSummary.count)],
+                        [translate("Ø Schritte", "Avg. steps"), formatStepsValue(playgroundStatsSummary.avgSteps)],
+                        [translate("Ø Reward", "Avg. reward"), formatRewardValue(playgroundStatsSummary.avgReward)],
+                        [translate("Bester Reward", "Best reward"), formatRewardValue(playgroundStatsSummary.bestReward)],
+                        [translate("Schnellste Episode", "Fastest episode"), formatStepsValue(playgroundStatsSummary.bestSteps)],
+                      ].map(([label, value]) => (
+                        <div key={label}>
+                          <dt className="text-sm">{label}</dt>
+                          <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="mt-3 grid gap-6 lg:grid-cols-2">
+                      <RewardHistoryChart history={playgroundState.episodeHistory} translate={translate} />
+                      <TrainingInsights history={playgroundState.episodeHistory} translate={translate} />
+                    </div>
+                  </>
+                )}
+              </div>
+              </CollapsibleTile>
+            )}
+            {/* Verlaufsdiagramm (im Playground sitzt es in der Statistik-Kachel) */}
+            {mode !== "playground" && randomState.episodeHistory.length > 0 && (
+              <Collapsible open={showRewardHistory} onOpenChange={setShowRewardHistory}>
+                <Card className="bg-transparent space-y-3 border-t-[1.5px] border-foreground/30 py-4">
+                  <CollapsibleTrigger className="w-full">
+                    <div className="flex items-center justify-between cursor-pointer">
+                      <h3 className="text-base font-bold text-foreground">
+                        {translate("Reward-Verlauf", "Reward History")}
+                      </h3>
+                      {showRewardHistory ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </div>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+                    <div className="mt-3">
+                      <RewardHistoryChart history={randomState.episodeHistory} translate={translate} />
+                    </div>
+                    <div className="mt-4">
+                      <TrainingInsights history={randomState.episodeHistory} translate={translate} />
+                    </div>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
+            )}
+
+            {mode === "random" && (
+              <Card className="bg-transparent space-y-3 border-t-[1.5px] border-foreground/30 py-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-foreground">
+                    {translate("Live-Challenge", "Live challenge")}
+                  </h3>
+                  <Badge variant="outline" className="text-sm font-semibold">
+                    {translate("Wechsel alle 10 s", "rotates every 10s")}
+                  </Badge>
+                </div>
+                {bonusDetail ? (
+                  <>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {bonusDetail.actionHint[language]}
+                    </p>
+                    <Button
+                      variant={bonusButtonVariant}
+                      size="sm"
+                      disabled={bonusDisabled}
+                      onClick={handleActiveBonusClick}
+                      className="flex w-full items-center justify-center gap-2 text-base font-semibold"
+                    >
+                      {activeBonus && <BonusIcon type={activeBonus} />}
+                      <span>{bonusDetail.label[language]}</span>
+                    </Button>
+                    <p className="text-sm text-muted-foreground text-center">
+                      {translate("Nächste Belohnung in", "Next bonus in")}
+                      {" "}
+                      {randomState.bonusCountdown}s
+                    </p>
+                    {!randomState.bonusReady && (
+                      <p className="text-sm text-muted-foreground text-center">
+                        {translate("Belohnung verbraucht, neue Belohnung erscheint gleich.", "Reward spent, new reward arrives soon.")}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {translate("Belohnung wird vorbereitet...", "Preparing next bonus...")}
+                  </p>
+                )}
+              </Card>
+            )}
+
+            {/* An empty leaderboard is just a box saying "nothing here", so it only appears with entries. */}
+            {activeLeaderboardEntries.length > 0 && (
+            <Card className="bg-transparent space-y-3 border-t-[1.5px] border-foreground/30 py-4">
+              <div
+                className="flex items-center justify-between cursor-pointer"
+                onClick={() => setShowLeaderboard(!showLeaderboard)}
+              >
+                <h3 className="text-base font-semibold text-foreground">
+                  {leaderboardTitle}
+                </h3>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="bg-foreground/10 text-foreground border-foreground/15 font-semibold">
+                    {activeLeaderboardEntries.length}
+                  </Badge>
+                  {showLeaderboard ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </div>
+              </div>
+              {showLeaderboard && (activeLeaderboardEntries.length === 0 ? (
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {leaderboardEmptyText}
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                  {activeLeaderboardEntries.map((entry, index) => {
+                    const detailText = entry.mode === "speedrun"
+                      ? translate(
+                          `${entry.steps} Züge • ${numberFormatter.format(entry.reward)} Punkte • ${entry.timeUsed ?? entry.timeLimit ?? 0}s`,
+                          `${entry.steps} moves • ${numberFormatter.format(entry.reward)} reward • ${entry.timeUsed ?? entry.timeLimit ?? 0}s`,
+                        )
+                      : translate(
+                          `${entry.steps} Züge • ${numberFormatter.format(entry.reward)} Punkte`,
+                          `${entry.steps} moves • ${numberFormatter.format(entry.reward)} reward`,
+                        );
+                    return (
+                      <div
+                        key={`leaderboard-left-${entry.episode}-${entry.steps}-${entry.mode}`}
+                        className="flex items-center justify-between border-t border-border py-2 text-sm"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-base font-bold text-primary min-w-[1.5rem] text-center">
+                            #{index + 1}
+                          </span>
+                          <div className="flex flex-col gap-1">
+                            <span className="font-semibold">{getEpisodeTitle(entry.episode, language)}</span>
+                            <span className="text-sm text-muted-foreground">
+                              {detailText}
+                            </span>
+                            {!entry.success && (
+                              <span className="text-xs font-semibold text-foreground">
+                                {translate("Fehlversuch", "Failed attempt")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {entry.mode === "speedrun" && (
+                            <Badge variant="outline" className="px-3 py-1 text-xs font-semibold">
+                              ⏱ {entry.timeUsed ?? entry.timeLimit ?? 0}s
+                            </Badge>
+                          )}
+                          {entry.mode === "speedrun" && (
+                            <Badge variant="outline" className="px-3 py-1 text-xs font-semibold">
+                              {translate("Stufe", "Stage")} {(entry.stage ?? 0) + 1}
+                            </Badge>
+                          )}
+                          <Badge
+                            variant="secondary"
+                            className={cn(
+                              "px-4 py-2 text-sm font-semibold",
+                              entry.reward >= 0 && entry.success ? "bg-foreground/10 text-foreground" : entry.success ? "bg-foreground/10 text-foreground" : "bg-foreground/10 text-foreground",
+                            )}
+                          >
+                            {numberFormatter.format(entry.reward)}
+                          </Badge>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </Card>
+            )}
           </div>
 
-          <div className="relative order-3 xl:order-3">
-            <Card
-              ref={settingsScrollRef}
-              data-tutorial="settings"
-              className={cn(
-                "flex flex-col gap-4 rounded-xl bg-card p-6 text-foreground overflow-y-auto",
-                "h-auto", showSettingsPanel && "xl:min-h-[var(--settings-height)]"
-              )}
-              style={{
-                ["--settings-height" as string]: `${cardHeight}px`,
-              }}
-            >
-              <button
-                onClick={() => setShowSettingsPanel(!showSettingsPanel)}
-                className="flex items-center justify-between w-full text-left"
-              >
-                <h2 className="text-xl font-bold gradient-text">
-                  {translate("Einstellungen", "Settings")}
-                </h2>
-                <ChevronDown className={cn("h-5 w-5 transition-transform", showSettingsPanel && "rotate-180")} />
-              </button>
-              {showSettingsPanel && (
-                <div className="flex gap-2 text-xs">
-                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={() => setAllTiles("collapse")}>
-                    {translate("Alle zuklappen", "Collapse all")}
-                  </Button>
-                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2" onClick={() => setAllTiles("expand")}>
-                    {translate("Alle aufklappen", "Expand all")}
-                  </Button>
-                </div>
-              )}
-
-            {showSettingsPanel && (
-            <>
+          <div className="rr-spiel-seite" data-tutorial="settings">
+            {mode === "playground" && (
+              <BuildTools
+                placementMode={placementMode}
+                onPlacementModeChange={changePlacementMode}
+                translate={translate}
+                levelMode={levelMode}
+                unlockedFeatures={unlockedFeatures}
+              />
+            )}
             {mode === "playground" && !levelMode && (
               <CollapsibleTile id="presets-worlds" title={translate("Fertige Welten", "Ready-made worlds")} defaultOpen={true}>
                 <p className="text-xs text-muted-foreground">
@@ -3991,13 +3694,13 @@ const handleActiveBonusClick = useCallback(() => {
               </CollapsibleTile>
             )}
 
-            <CollapsibleTile id="display" title={translate("Anzeige & Auto-Restart", "Display & auto-restart")} defaultOpen={true}>
-              <div className="flex flex-wrap items-start justify-end gap-4">
-                <div className="flex flex-col items-end gap-3">
+            <CollapsibleTile id="display" title={translate("Anzeige und Auto-Restart", "Display and auto-restart")} defaultOpen={false}>
+              <div>
+                <div className="flex flex-col gap-3">
                   <div data-tutorial="policy" className="space-y-1 rounded-md">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
-                        <Label htmlFor="show-actions-settings" className="text-xs font-semibold leading-tight">
+                        <Label htmlFor="show-actions-settings" className="text-sm font-medium leading-tight">
                           {translate("Policy-Pfeile anzeigen", "Show policy arrows")}
                         </Label>
                         <button
@@ -4027,7 +3730,7 @@ const handleActiveBonusClick = useCallback(() => {
                   <div className="space-y-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
-                        <Label htmlFor="show-values-settings" className="text-xs font-semibold leading-tight">
+                        <Label htmlFor="show-values-settings" className="text-sm font-medium leading-tight">
                           {translate("Q-Werte anzeigen", "Show Q-values")}
                         </Label>
                         <button
@@ -4057,7 +3760,7 @@ const handleActiveBonusClick = useCallback(() => {
                   <div className="space-y-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
-                        <Label htmlFor="show-heatmap-settings" className="text-xs font-semibold leading-tight">
+                        <Label htmlFor="show-heatmap-settings" className="text-sm font-medium leading-tight">
                           {translate("Heatmap anzeigen", "Show heatmap")}
                         </Label>
                         <button
@@ -4088,17 +3791,17 @@ const handleActiveBonusClick = useCallback(() => {
                     type="button"
                     onClick={() => setShowMoreDisplay((v) => !v)}
                     aria-expanded={showMoreDisplay}
-                    className="flex items-center gap-1 self-end text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="flex items-center gap-1 self-start text-sm font-medium text-muted-foreground hover:text-foreground"
                   >
                     {translate("Weitere Optionen", "More options")}
                     <ChevronDown className={cn("h-3 w-3 transition-transform", showMoreDisplay && "rotate-180")} />
                   </button>
                   {showMoreDisplay && (
-                    <div className="flex flex-col items-end gap-3">
+                    <div className="flex flex-col gap-3">
                   <div className="space-y-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
-                        <Label htmlFor="show-planner-settings" className="text-xs font-semibold leading-tight">
+                        <Label htmlFor="show-planner-settings" className="text-sm font-medium leading-tight">
                           {translate("Planer-Werte (Value Iteration)", "Planner values (value iteration)")}
                         </Label>
                         <button
@@ -4129,7 +3832,7 @@ const handleActiveBonusClick = useCallback(() => {
                   <div className="space-y-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
-                        <Label htmlFor="consume-rewards-settings" className="text-xs font-semibold leading-tight">
+                        <Label htmlFor="consume-rewards-settings" className="text-sm font-medium leading-tight">
                           {translate("Belohnungen verschwinden", "Consume rewards")}
                         </Label>
                         <button
@@ -4164,7 +3867,7 @@ const handleActiveBonusClick = useCallback(() => {
                   </div>
                   <div data-tutorial="autorestart" className="space-y-1 rounded-md">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                      <Label htmlFor="auto-restart-settings" className="text-xs font-semibold leading-tight">
+                      <Label htmlFor="auto-restart-settings" className="text-sm font-medium leading-tight">
                         {translate("Auto-Restart bei Ziel", "Auto-restart at goal")}
                       </Label>
                       <Switch
@@ -4214,12 +3917,12 @@ const handleActiveBonusClick = useCallback(() => {
                 ))}
               </div>
               {levelMode && !unlockedFeatures?.canChangeGridSize && (
-                <p className="text-xs text-muted-foreground italic mt-3">
+                <p className="text-xs text-muted-foreground mt-3">
                   <LockIcon /> {translate("Schalte Level 5 frei, um das Feld auf Mittel zu stellen.", "Reach level 5 to switch to the medium board.")}
                 </p>
               )}
               {levelMode && unlockedFeatures?.canChangeGridSize && !unlockedFeatures?.canUseLargeGrid && (
-                <p className="text-xs text-muted-foreground italic mt-3">
+                <p className="text-xs text-muted-foreground mt-3">
                   <LockIcon /> {translate("Schalte Level 7 frei, um das große Feld zu nutzen.", "Reach level 7 to use the large board.")}
                 </p>
               )}
@@ -4227,21 +3930,48 @@ const handleActiveBonusClick = useCallback(() => {
 
             {/* Saved environments are Free Mode only: loading one in a level would replace the level world. */}
             {!levelMode && (
-              <CollapsibleTile id="environments" title={translate("Meine Umgebungen", "My environments")} defaultOpen={false} className="hidden xl:block" aside={authUser ? (
+              <CollapsibleTile id="environments" title={translate("Meine Umgebungen", "My environments")} defaultOpen={false} aside={authUser ? (
                   <Badge variant="secondary" className="bg-foreground/10 text-foreground border-foreground/15">
                     {savedEnvironments.length}
                   </Badge>
                 ) : undefined}>
+                                <div className="space-y-2">
+                  <Label className="text-sm font-semibold text-foreground">
+                    {translate("Umgebung speichern", "Save environment")}
+                  </Label>
+                  <div className="flex flex-col gap-2 ">
+                    <Input
+                      value={environmentName}
+                      onChange={(event) => setEnvironmentName(event.target.value)}
+                      placeholder={translate("Name eingeben…", "Enter name…")}
+                      className="flex-1"
+                    />
+                    <Button
+                      onClick={handleSaveEnvironment}
+                      disabled={isSavingEnv}
+                      variant="secondary"
+                      className="font-semibold"
+                    >
+                      {isSavingEnv ? translate("Speichert…", "Saving…") : translate("Speichern", "Save")}
+                    </Button>
+                  </div>
+                  {saveEnvError && <p className="text-xs font-semibold text-foreground">{saveEnvError}</p>}
+                  {!authUser && (
+                    <p className="text-xs text-muted-foreground">
+                      {translate(
+                        "Zum Speichern bitte einloggen.",
+                        "Please log in to save environments.",
+                      )}
+                    </p>
+                  )}
+                </div>
                 {isLoadingEnvs ? (
                   <p className="text-xs text-muted-foreground">
                     {translate("Umgebungen werden geladen…", "Loading environments…")}
                   </p>
                 ) : !authUser ? (
                   <p className="text-xs text-muted-foreground">
-                    {translate(
-                      "Zum Anzeigen deiner Umgebungen bitte einloggen.",
-                      "Log in to see your environments.",
-                    )}
+                    {translate("Deine gespeicherten Umgebungen stehen dann hier.", "Your saved environments will show up here.")}
                   </p>
                 ) : savedEnvironments.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
@@ -4327,7 +4057,7 @@ const handleActiveBonusClick = useCallback(() => {
                   </p>
 
                   <div className="space-y-2">
-                    <Label className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                    <Label className="text-sm font-semibold text-muted-foreground">
                       {translate("Level wählen", "Select level")}
                     </Label>
                     <div className="flex flex-col gap-2">
@@ -4359,7 +4089,7 @@ const handleActiveBonusClick = useCallback(() => {
             )}
 
             {mode === "random" && (
-              <Card className="rounded-lg bg-card p-4">
+              <div className="py-3">
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Level:</strong>{" "}
                   {translate(
@@ -4367,28 +4097,83 @@ const handleActiveBonusClick = useCallback(() => {
                     "Higher levels expand the grid and increase the density of walls, rewards, and penalties, a serious challenge!",
                   )}
                 </p>
-              </Card>
+              </div>
             )}
-            </>
-            )}
-
-          </Card>
-          <ScrollIndicator containerRef={settingsScrollRef} />
+            <CollapsibleTile id="intro" title={translate("Was ist das?", "What is this?")} defaultOpen={false}>
+              <div className="space-y-5">
+                <div>
+                  <h3 className="mb-1 font-bold text-foreground">
+                    {translate(
+                      "Entdecken oder ausnutzen?",
+                      "Exploration vs. Exploitation",
+                    )}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {isEnglish ? (
+                      <>
+                        Imagine visiting a restaurant: exploitation means
+                        <strong className="text-foreground"> ordering your favourite dish </strong>
+                        every time, safe and familiar. Exploration means
+                        <strong className="text-foreground"> trying something new </strong>
+                       maybe you discover something even better! The rover has to strike the same balance:
+                        rely on learned strategies or explore unknown territory.
+                      </>
+                    ) : (
+                      <>
+                        Stell dir vor, du gehst in ein Restaurant: Ausbeuten (Exploitation) bedeutet,
+                        <strong className="text-foreground"> immer dein Lieblingsgericht </strong>
+                        zu bestellen, sicher und vertraut. Entdecken (Exploration) heißt,
+                        <strong className="text-foreground"> mutig etwas Neues zu probieren </strong>
+                       vielleicht entdeckst du etwas noch Besseres! Der Rover muss genau diese Balance finden:
+                        Nutzt er, was er schon weiß, oder wagt er neue Wege?
+                      </>
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <h3 className="mb-1 font-bold text-foreground">
+                    {translate("Drei Arten zu spielen", "Three modes to explore")}
+                  </h3>
+                  <div className="text-sm text-muted-foreground leading-relaxed space-y-2">
+                    <p>
+                      <strong className="text-foreground">
+                        {translate("Playground:", "Playground:")}
+                      </strong>{" "}
+                      {translate(
+                        "Baue deine eigene Welt und platziere Mauern, Belohnungen oder Strafen ganz nach deinen Regeln.",
+                        "Build your own world and place walls, rewards, or penalties however you like.",
+                      )}
+                    </p>
+                    <p>
+                      <strong className="text-foreground">
+                        {translate("Zufallsmodus:", "Random mode:")}
+                      </strong>{" "}
+                      {translate(
+                        "Lass den Rover in prozedural erzeugten Labyrinthen trainieren, jede Episode ist anders.",
+                        "Let the rover train inside procedurally generated mazes, every episode is different.",
+                      )}
+                    </p>
+                    <p>
+                      <strong className="text-foreground">
+                        {translate("Vergleichsmodus:", "Comparison mode:")}
+                      </strong>{" "}
+                      {translate(
+                        "Starte zwei Rover mit unterschiedlichen Hyperparametern und beobachte ihre Fortschritte im direkten Vergleich.",
+                        "Launch two rovers with different hyperparameters and watch their progress side by side.",
+                      )}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => setRlDialogOpen(true)}>
+                {translate("Wie lernt der Rover?", "How does the rover learn?")}
+              </Button>
+            </CollapsibleTile>
+            {extras}
           </div>
         </div>
-          {mode === "comparison" && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4">
-              <div className="max-w-xl rounded-xl border border-dashed border-border/70 bg-background/90 px-6 py-4 text-center text-sm font-semibold text-muted-foreground shadow-inner">
-                {translate(
-                  "Vergleichsmodus aktiv: Platzierungen wirken auf beide Spielfelder.",
-                  "Comparison mode active: placements sync across both boards.",
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+        )}
+      </main>
     </>
   );
 }

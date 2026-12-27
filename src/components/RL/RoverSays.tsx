@@ -38,8 +38,9 @@ export function RoverSays({ history, shortest, translate: t }: Props) {
   }
 
   return (
-    <p className="max-w-xs text-sm text-foreground/80" aria-live="polite">
-      {line}
-    </p>
+    <div className="rr-sagt">
+      <span className="rr-rover" aria-hidden />
+      <p aria-live="polite">{line}</p>
+    </div>
   );
 }

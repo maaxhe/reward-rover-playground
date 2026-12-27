@@ -58,8 +58,8 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
       en: "Tip: Press 'R' to reset the playfield and start fresh.",
     },
     {
-      de: "Schalte in den Einstellungen die Policy-Pfeile ein. Dann siehst du, in welche Richtung der Rover auf jedem Feld gehen würde.",
-      en: "Enable policy arrows in settings to see which direction the rover prefers!",
+      de: "Schalte unter „Anzeige“ die Policy-Pfeile ein. Dann siehst du, in welche Richtung der Rover auf jedem Feld gehen würde.",
+      en: "Turn on policy arrows under “Display” to see which direction the rover prefers!",
     },
     {
       de: "Die Q-Werte zeigen, wie viel der Rover von einem Feld hält. Je höher, desto besser.",
@@ -122,8 +122,8 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
       en: "After several episodes, the rover recognizes patterns and finds more efficient routes!",
     },
     {
-      de: "In den Einstellungen kannst du das Feld größer machen. Dann wird es schwieriger.",
-      en: "Tip: Change the field size in settings for new challenges!",
+      de: "Unter „Feld-Größe“ kannst du das Feld größer machen. Dann wird es schwieriger.",
+      en: "Tip: Change the board under “Grid size” for new challenges!",
     },
     {
       de: "Im freien Spiel baust du eigene Welten mit Mauern und Belohnungen.",
@@ -174,8 +174,8 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
       en: "The tutorial feature explains all the basics, perfect for beginners!",
     },
     {
-      de: "In den Einstellungen findest du die Formel, mit der der Rover rechnet.",
-      en: "Tip: Check out the RL formula in settings to understand the math!",
+      de: "In der Erklärung findest du die Formel, mit der der Rover rechnet.",
+      en: "Tip: Check out the RL formula in the guide to understand the math!",
     },
     {
       de: "Die Legende zeigt, was die Felder bedeuten.",

@@ -135,14 +135,14 @@ export const RankBadge = ({ rank, suffix = "" }: { rank: number; suffix?: string
       className="inline-block shrink-0 align-[-0.2em]"
     >
       <path d="M7 2h4l2 6H9zM13 2h4l-2 6h-4z" fill="currentColor" opacity="0.850" />
-      <circle cx="12" cy="14.500" r="7.500" fill={MEDAL_FILL[rank - 1]} stroke="#12352a" strokeWidth="1.600" />
+      <circle cx="12" cy="14.500" r="7.500" fill={MEDAL_FILL[rank - 1]} stroke="#132940" strokeWidth="1.600" />
       <text
         x="12"
         y="18.300"
         textAnchor="middle"
         fontSize="10.500"
         fontWeight="800"
-        fill="#12352a"
+        fill="#132940"
         fontFamily="inherit"
       >
         {rank}
