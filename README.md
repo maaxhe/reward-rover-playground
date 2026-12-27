@@ -33,6 +33,9 @@ Und wenn man versteht, wie dieser Prozess funktioniert, versteht man auch ein St
 - **Level-Modus**  
   Zehn Level führen Schritt für Schritt durch die Ideen: erst das Ziel finden, dann Strafen meiden, Neugier und Weitsicht einstellen. Ein Level gilt als geschafft, wenn seine Aufgaben erfüllt sind. Danach ist das freie Spiel offen.
 
+- **Erst selbst programmieren (`src/components/landing/stufen/ErstProgrammieren.tsx`)**  
+  Ganz oben auf der Startseite bringt man den Mähroboter Mähwin mit Blöcken zur Ladestation. Dasselbe Programm scheitert nebenan, ein besseres schafft zwei Gärten, im dritten schläft ein Igel. Danach übt der Rover in denselben Gärten nur mit Punkten. Gärten in `src/lib/rl/gaerten.json` (danach `npm run bilder`), Regeln in `src/lib/rl/maehen.ts`; der Test prüft, dass kein erlaubtes Programm alle drei Gärten schafft. Bei Links mit fester Klasse (`?k=…`) ist der Teil zugeklappt, damit die Kursfolien passen; mit `?k=f#maehwin` ist er gleich offen.
+
 - **Drei Einstiege auf der Startseite (`src/components/landing/stufen/`)**  
   Klasse 5/6: selbst der Rover sein und eine zugedeckte Welt erkunden. 7 bis 10: Punkte vergeben und sehen, was der Rover daraus macht. Oberstufe: Versuchsreihe zur Neugier mit 1 oder 200 Rovern. Gerechnet wird mit `src/lib/rl/mini.ts` im Browser, gespeichert wird nur die Stufe (`coxilab-stufe`, `?stufe=unter|mittel|ober`). Links für Schüler:innen nutzen `?k=f|w|s`: `public/klasse.js` sperrt dann Klassenwahl und Wege zu anderen Werkzeugen (gleiche Datei in allen Werkzeugen, erklärt in der README von coxilab).
 

@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "bilder": "node scripts/papierschnitt/zeichnen.mjs",
+    "bilder": "node scripts/papierschnitt/zeichnen.mjs && node scripts/papierschnitt/gaerten.mjs",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage"

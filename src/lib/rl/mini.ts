@@ -1,6 +1,6 @@
 /** Kleines Q-Learning für die drei Einstiege auf der Startseite. Unabhängig vom Spiel, rechnet hunderte Rover in Millisekunden. */
 export interface MiniWelt {
-  /** Eine Zeile je Zeichenkette: . leer, # Mauer, S Start, Z Ziel, K kleiner Schatz (beendet die Runde auch), B Bonbon, F Falle */
+  /** Eine Zeile je Zeichenkette: . leer, # Mauer, S Start, Z Ziel, K kleiner Schatz (beendet die Runde auch), B Bonbon, I Igel (beendet die Runde auch) */
   karte: string[];
 }
 export interface Lohn {
@@ -9,6 +9,8 @@ export interface Lohn {
   schritt: number;
   /** Punkte für den kleinen Schatz */
   klein?: number;
+  /** Minuspunkte, wenn er den Igel weckt */
+  igel?: number;
 }
 export type Zufall = () => number;
 
@@ -76,22 +78,24 @@ export class MiniRover {
     }
     return wahl;
   }
-  /** Eine Runde lernen: Schritte bis zum Ende (höchstens `max`) und wo er angekommen ist. */
-  lerne(max: number): { schritte: number; ende: "Z" | "K" | null } {
+  /** Eine Runde lernen: Schritte bis zum Ende (höchstens `max`) und wo er angekommen ist. `spur` sammelt auf Wunsch die Felder. */
+  lerne(max: number, spur?: [number, number][]): { schritte: number; ende: "Z" | "K" | "I" | null } {
     let [x, y] = finde(this.w, "S");
+    spur?.push([x, y]);
     for (let n = 1; n <= max; n++) {
       const r = this.zufall() < this.p.neugier ? Math.floor(this.zufall() * 4) : this.beste(x, y);
       const [nx, ny] = schritt(this.w, x, y, r);
       const f = feld(this.w, nx, ny);
       const neu = nx !== x || ny !== y;
-      const ende = f === "Z" || f === "K";
-      const lohn = (f === "Z" ? this.lohn.ziel : f === "K" ? (this.lohn.klein ?? 0) : f === "B" && neu ? this.lohn.bonbon : 0) - this.lohn.schritt;
+      const ende = f === "Z" || f === "K" || f === "I";
+      const lohn = (f === "Z" ? this.lohn.ziel : f === "K" ? (this.lohn.klein ?? 0) : f === "I" ? -(this.lohn.igel ?? 0) : f === "B" && neu ? this.lohn.bonbon : 0) - this.lohn.schritt;
       const j = this.index(nx, ny);
       const zukunft = ende ? 0 : Math.max(this.q[j], this.q[j + 1], this.q[j + 2], this.q[j + 3]);
       const i = this.index(x, y) + r;
       this.q[i] += this.p.lernrate * (lohn + this.p.weitsicht * zukunft - this.q[i]);
       [x, y] = [nx, ny];
-      if (ende) return { schritte: n, ende: f as "Z" | "K" };
+      spur?.push([x, y]);
+      if (ende) return { schritte: n, ende: f as "Z" | "K" | "I" };
     }
     return { schritte: max, ende: null };
   }

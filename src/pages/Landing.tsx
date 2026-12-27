@@ -5,6 +5,7 @@ import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { RLGuideButton } from "@/components/RL/RLGuideDialog";
 import { LiveRover } from "@/components/landing/LiveRover";
 import { Stufen } from "@/components/landing/stufen/Stufen";
+import { ErstProgrammieren } from "@/components/landing/stufen/ErstProgrammieren";
 import { LevelStrecke } from "@/components/landing/LevelStrecke";
 import kopfTag from "@/assets/schnitt/kopf-tag.svg";
 import kopfNacht from "@/assets/schnitt/kopf-nacht.svg";
@@ -77,6 +78,8 @@ const LandingContent = () => {
       </div>
 
       <div className="wrap">
+        <ErstProgrammieren translate={translate} />
+
         <Stufen translate={translate} />
 
         <section className="section" aria-labelledby="ways">
@@ -173,6 +176,7 @@ const LandingContent = () => {
           <h2 id="umsteigen">{translate("Umsteigen", "Switch tools")}</h2>
           <ul>
             <li><a href="https://coxilab.de/dilemma/"><i style={{ background: "#e3b23c" }} aria-hidden="true">D</i><b>Dilemma</b><span className="t">{translate("Wer entscheidet, wenn eine KI entscheidet?", "Who decides when an AI decides?")}</span></a></li>
+            <li><a href="https://coxilab.de/maehwin/"><i style={{ background: "#7fae52" }} aria-hidden="true">C</i><b>Mähwin</b><span className="t">{translate("Einen Mähroboter programmieren, von Blöcken bis Python.", "Program a robot mower, from blocks to Python.")}</span></a></li>
             <li><a href="https://coxilab.de/jobs/"><i style={{ background: "#9a86dc" }} aria-hidden="true">P</i><b>{translate("KI-Berufs-Puzzle", "AI job puzzle")}</b><span className="t">{translate("Was kann KI in welchem Beruf wirklich übernehmen?", "What can AI really take over in which job?")}</span></a></li>
             <li><a href="https://handzeichen.com/lehrkraefte"><i style={{ background: "#ea425b" }} aria-hidden="true">H</i><b>Handzeichen</b><span className="t">{translate("Live-Umfragen und Quiz am Handy.", "Live polls and quizzes on the phone.")}</span></a></li>
           </ul>
