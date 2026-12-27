@@ -34,7 +34,7 @@ Und wenn man versteht, wie dieser Prozess funktioniert, versteht man auch ein St
   Zehn Level führen Schritt für Schritt durch die Ideen: erst das Ziel finden, dann Strafen meiden, Neugier und Weitsicht einstellen. Ein Level gilt als geschafft, wenn seine Aufgaben erfüllt sind. Danach ist das freie Spiel offen.
 
 - **Drei Einstiege auf der Startseite (`src/components/landing/stufen/`)**  
-  Klasse 5/6: selbst der Rover sein und eine zugedeckte Welt erkunden. 7 bis 10: Punkte vergeben und sehen, was der Rover daraus macht. Oberstufe: Versuchsreihe zur Neugier mit 1 oder 200 Rovern. Gerechnet wird mit `src/lib/rl/mini.ts` im Browser, gespeichert wird nur die Stufe (`coxilab-stufe`, `?stufe=unter|mittel|ober`).
+  Klasse 5/6: selbst der Rover sein und eine zugedeckte Welt erkunden. 7 bis 10: Punkte vergeben und sehen, was der Rover daraus macht. Oberstufe: Versuchsreihe zur Neugier mit 1 oder 200 Rovern. Gerechnet wird mit `src/lib/rl/mini.ts` im Browser, gespeichert wird nur die Stufe (`coxilab-stufe`, `?stufe=unter|mittel|ober`). Links für Schüler:innen nutzen `?k=f|w|s`: `public/klasse.js` sperrt dann Klassenwahl und Wege zu anderen Werkzeugen (gleiche Datei in allen Werkzeugen, erklärt in der README von coxilab).
 
 - **Klassen-Challenge (`/klasse`)**  
   Für den Unterricht: Die Lehrkraft öffnet einen Raum, die Klasse tritt per Code oder QR-Code bei, ganz ohne Account und ohne eigenen Namen: Der Server vergibt Tiernamen. Alle trainieren ihren Rover in derselben Welt mit begrenzter Zeit und begrenzten Episoden. Am Ende lässt der Server jeden Rover ohne Zufall laufen und zeigt die Rangliste, optional auf dem Beamer.

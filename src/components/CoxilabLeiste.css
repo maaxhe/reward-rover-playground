@@ -30,3 +30,7 @@ html[data-theme="dark"] .cx-leiste{--cx-bg:#0c1a2b;--cx-ink:#e6f0fa;--cx-line:rg
 @media (max-width:1240px){.cx-leiste li a span,.cx-theme button span,.cx-zurueck span{display:none}.cx-leiste li a,.cx-zurueck{padding:0 4px}.cx-theme button{padding:0 9px}}
 @media (max-width:480px){.cx-leiste{padding:0 10px;gap:8px 6px}.cx-leiste ul{gap:4px}.cx-leiste li:nth-child(n+7){display:none}}
 @media print{.cx-leiste{display:none}}
+
+/* Schülermodus (klasse.js): Wer per QR-Code oder geteiltem Link kommt, sieht keine anderen Werkzeuge und keine Klassenwahl */
+html[data-schueler] :is(.cx-zurueck,.cx-info,.cx-leiste ul,[data-lehrkraft],nav a[data-zu]),html[data-fest] :is(.stufen,.st-schalter,.stufen-zeile){display:none!important}
+html[data-schueler] a[data-zu]{color:inherit;font-weight:inherit;text-decoration:none;pointer-events:none;cursor:text}

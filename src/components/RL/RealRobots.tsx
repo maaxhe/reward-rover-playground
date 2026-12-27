@@ -134,7 +134,7 @@ export function RealRobots({ className }: { className?: string }) {
       </div>
 
 
-      <div className="mt-6 rounded-lg border border-border bg-muted/30 p-4">
+      <div className="mt-6 rounded-lg border border-border bg-muted/30 p-4" data-lehrkraft="">
         <p className="font-semibold">{t("Was heißt das für deinen Beruf?", "What does this mean for your job?")}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(

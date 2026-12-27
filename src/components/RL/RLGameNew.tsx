@@ -285,7 +285,7 @@ export function RLGameNew() {
             </Button>
           </div>
           <div className="ml-auto flex items-center gap-1">
-            <Button asChild size="sm" variant="ghost" className="font-medium">
+            <Button asChild size="sm" variant="ghost" className="font-medium" data-lehrkraft="">
               <Link to="/klasse">{translate("Klassen-Modus", "Classroom")}</Link>
             </Button>
             <RLGuideButton compact size="sm" variant="ghost" className="font-medium" />
