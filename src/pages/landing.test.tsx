@@ -52,6 +52,23 @@ describe("landing page", () => {
     expect(screen.getByText("Impressum").getAttribute("href")).toBe("/impressum");
   });
 
+  it("lets you program the mower first, and keeps it folded for class links", () => {
+    renderLanding();
+    expect(screen.getByRole("heading", { name: "Erst programmierst du selbst" })).toBeTruthy();
+    fireEvent.click(screen.getByText("Fahr vor"));
+    fireEvent.click(screen.getByText("Dreh dich rechts"));
+    expect(screen.getByLabelText("2. Dreh dich rechts")).toBeTruthy();
+    fireEvent.click(screen.getByText("Letzten Block weg"));
+    expect(screen.queryByLabelText("2. Dreh dich rechts")).toBeNull();
+    cleanup();
+    window.coxStufe = "unter";
+    renderLanding();
+    expect(screen.queryByText("Fahr vor")).toBeNull();
+    fireEvent.click(screen.getByText("Mähwin programmieren"));
+    expect(screen.getByText("Fahr vor")).toBeTruthy();
+    delete window.coxStufe;
+  });
+
   it("runs a live rover that starts learning", async () => {
     renderLanding();
     await act(async () => { await new Promise((r) => setTimeout(r, 600)); });
