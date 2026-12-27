@@ -14,9 +14,16 @@ export const zf = () => {
 };
 export const saeen = (n) => (saat = n);
 
+/** Fester Zufall aus einer Stelle im Bild. Verbraucht nichts von zf(), damit Szenen beim Umbau der Schere nicht verrutschen. */
+const ort = (x, y, k = 0) => {
+  const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453;
+  return v - Math.floor(v);
+};
+
 const attr = (a) => Object.entries(a).map(([k, v]) => ` ${k}="${v}"`).join("");
 
 /** Die Feder rechnet Pfade selbst in Ecken um. Das ist viel schneller, als den Browser nach jedem Punkt zu fragen. */
+const frei = (x, y, k) => (ort(x, y, k) - 0.5) * 0.56; // niemand schneidet gleich lange Stücke
 const ZAHL = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, T: 2, A: 7, Z: 0 };
 function bogen(e, x0, y0, [rx, ry, , gross, dreh, x, y], grob) {
   // Kreisbogen ohne Drehung (SVG-Norm, Anhang B.2.4)
@@ -34,7 +41,10 @@ function bogen(e, x0, y0, [rx, ry, , gross, dreh, x, y], grob) {
   if (dreh && um < 0) um += 2 * Math.PI;
   if (!dreh && um > 0) um -= 2 * Math.PI;
   const n = grob ? Math.max(4, Math.min(16, Math.round((Math.abs(um) * (3 + Math.sqrt(Math.max(a, b)))) / 4))) : Math.max(6, Math.ceil((Math.abs(um) * Math.max(a, b)) / 4));
-  for (let i = 1; i <= n; i += 1) e.push([cx + (x0 + x) / 2 + a * Math.cos(von + (um * i) / n), cy + (y0 + y) / 2 + b * Math.sin(von + (um * i) / n)]);
+  for (let i = 1; i <= n; i += 1) {
+    const w = von + (um * (grob && i < n ? i + frei(x0 + a, y0 + b, i) : i)) / n;
+    e.push([cx + (x0 + x) / 2 + a * Math.cos(w), cy + (y0 + y) / 2 + b * Math.sin(w), grob]);
+  }
 }
 function ecken(d, grob = false) {
   const e = [];
@@ -64,9 +74,11 @@ function ecken(d, grob = false) {
         const weit = Math.hypot(v[0] - x0, v[1] - y0) + Math.hypot(x - v[0], y - v[1]);
         const m = grob ? Math.min(9, Math.max(2, Math.round(Math.sqrt(weit) / 1.7))) : Math.min(40, Math.max(6, Math.ceil(weit / 5)));
         for (let k = 1; k <= m; k += 1) {
-          const t = k / m;
+          const t = (grob && k < m ? k + frei(x0 + x, y0 + y, k) : k) / m;
           const u = 1 - t;
-          e.push([0, 1].map((o) => (B !== "C" ? u * u * [x0, y0][o] + 2 * u * t * v[o] + t * t * v[2 + o] : u ** 3 * [x0, y0][o] + 3 * u * u * t * v[o] + 3 * u * t * t * v[2 + o] + t ** 3 * v[4 + o])));
+          const q = [0, 1].map((o) => (B !== "C" ? u * u * [x0, y0][o] + 2 * u * t * v[o] + t * t * v[2 + o] : u ** 3 * [x0, y0][o] + 3 * u * u * t * v[o] + 3 * u * t * t * v[2 + o] + t ** 3 * v[4 + o]));
+          q.push(grob && k < m);
+          e.push(q);
         }
       } else if (B === "A") {
         if (v[2]) return null;
@@ -119,8 +131,9 @@ function punkte(d, s = 4) {
 }
 
 // ─── Papierschnitt ────────────────────────────────────────────────────────────
-// Alles Flächige ist aus Papier geschnitten: Die Schere macht aus Bögen kurze gerade Schnitte, und kein Rechteck
-// wird ganz rechtwinklig. Jedes Stück wirft einen kleinen Schatten. Dünne Linien sind Buntstift.
+// Alles Flächige ist aus Papier geschnitten: Die Schere gleitet durch Bögen und setzt nur ab und zu neu an, dort bleibt
+// eine Ecke. Kein Rechteck wird ganz rechtwinklig. Jedes Stück klebt anders auf, also ist jeder Schatten ein wenig anders.
+// Dünne Linien sind Buntstift.
 const z1 = (v) => v.toFixed(1);
 function schnitt(d) {
   const teile = [];
@@ -128,10 +141,23 @@ function schnitt(d) {
     const e = ecken(t, true);
     if (!e) return null;
     const p = e.filter((q, i) => !i || Math.hypot(q[0] - e[i - 1][0], q[1] - e[i - 1][1]) > 0.05);
-    if (p.length > 2 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.05) p.pop();
+    if (p.length > 2 && Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < 0.05) p[0] = [p[0][0], p[0][1], p.pop()[2]];
     teile.push(p);
   }
   return teile;
+}
+/** Punkte zum Umriss. Punkte aus Bögen werden meist rund durchgeschnitten, echte Ecken bleiben Ecken. */
+function umriss(p) {
+  const n = p.length;
+  const rund = p.map((q) => q[2] && ort(q[0], q[1], 5) > 0.22);
+  const zu = (a, b, t) => `${z1(a[0] + (b[0] - a[0]) * t)} ${z1(a[1] + (b[1] - a[1]) * t)}`;
+  let d = "";
+  p.forEach((q, i) => {
+    const b = i ? "L" : "M";
+    if (!rund[i]) d += `${b}${z1(q[0])} ${z1(q[1])}`;
+    else d += `${b}${zu(q, p[(i + n - 1) % n], 0.42)}Q${z1(q[0])} ${z1(q[1])} ${zu(q, p[(i + 1) % n], 0.42)}`;
+  });
+  return `${d}Z`;
 }
 function mass(teile) {
   const alle = teile.flat();
@@ -141,15 +167,19 @@ function mass(teile) {
 }
 function stueck(d, farbe, op, schatten) {
   const teile = schnitt(d);
-  if (!teile) return aus.push(`<path d="${d}" fill="${farbe}"${op < 1 ? ` opacity="${op}"` : ""}/>`);
+  if (!teile) {
+    aus.push(`<path d="${d}" fill="${farbe}"${op < 1 ? ` opacity="${op}"` : ""}/>`);
+    return d;
+  }
   const m = mass(teile);
   const schief = Math.min(1.5, m * 0.022); // je größer das Stück, desto freier der Schnitt
-  const f = teile.map((p) => `M${p.map(([x, y]) => `${z1(x + (zf() - 0.5) * 2 * schief)} ${z1(y + (zf() - 0.5) * 2 * schief)}`).join("L")}Z`).join("");
+  const f = teile.map((p) => umriss(p.map(([x, y, weich]) => [x + (zf() - 0.5) * 2 * schief, y + (zf() - 0.5) * 2 * schief, weich]))).join("");
   if (schatten && op === 1 && m > 3) {
-    const v = Math.min(3, 0.5 + m * 0.03);
+    const v = Math.min(3, 0.5 + m * 0.03) * (0.6 + 0.9 * ort(teile[0][0][0], teile[0][0][1]));
     aus.push(`<path d="${f}" fill="#132940" opacity=".17" transform="translate(${z1(v * 0.7)} ${z1(v)})"/>`);
   }
-  return aus.push(`<path d="${f}" fill="${farbe}"${op < 1 ? ` opacity="${op}"` : ""}/>`);
+  aus.push(`<path d="${f}" fill="${farbe}"${op < 1 ? ` opacity="${op}"` : ""}/>`);
+  return f;
 }
 /** Dünn: ein Strich mit dem Buntstift. Dick: ein Streifen Papier. Der vierte Wert steuerte früher das Wackeln und bleibt für alte Aufrufe. */
 export function T(d, w = 1.8, farbe = INK, amp = 0, op = 1) {
@@ -161,6 +191,22 @@ export function T(d, w = 1.8, farbe = INK, amp = 0, op = 1) {
 export const F = (d, farbe, op = 1) => stueck(d, farbe, op, false);
 /** Ein aufgeklebtes Stück Papier mit Schatten. */
 export const A = (d, farbe) => stueck(d, farbe, 1, true);
+/** Ein aufgeklebtes Stück aus bedrucktem Papier, wie es in einer Klasse herumliegt. Sparsam nehmen: höchstens zwei je Bild.
+ *  sorte: karo, linie, streifen, punkte, zeitung. weite: Abstand des Musters. dreh: Lage des Blatts, nie genau gerade. */
+export function muster(d, farbe, sorte = "karo", { tinte = "#7fa3bd", weite = 8, dreh = 4 } = {}) {
+  const f = stueck(d, farbe, 1, true);
+  const g = weite;
+  const strich = (p, w, o = 1) => `<path d="${p}" stroke="${tinte}" stroke-width="${z1(w)}" opacity="${o}" fill="none"/>`;
+  const [b, h, innen] = {
+    karo: () => [g, g, strich(`M0 0H${g}M0 0V${g}`, g * 0.11)],
+    linie: () => [g * 4, g, strich(`M0 ${g / 2}H${g * 4}`, g * 0.09)],
+    streifen: () => [g, g, strich(`M${g / 4} 0V${g}`, g / 2)],
+    punkte: () => [g, g, `<circle cx="${g * 0.3}" cy="${g * 0.35}" r="${z1(g * 0.17)}" fill="${tinte}"/><circle cx="${g * 0.8}" cy="${g * 0.85}" r="${z1(g * 0.17)}" fill="${tinte}"/>`],
+    zeitung: () => [g * 9, g * 4, strich(`M0 ${g * 0.5}h${g * 2.2}m${g * 0.4} 0h${g * 1.3}m${g * 0.4} 0h${g * 3.6}M0 ${g * 1.5}h${g * 1.1}m${g * 0.4} 0h${g * 3.4}m${g * 0.4} 0h${g * 2.6}M0 ${g * 2.5}h${g * 3.3}m${g * 0.4} 0h${g * 1.8}m${g * 0.4} 0h${g * 2}M0 ${g * 3.5}h${g * 2.4}m${g * 0.4} 0h${g * 2.2}`, g * 0.36, 0.55)],
+  }[sorte]();
+  const id = `papier-${(clipNr += 1)}`;
+  aus.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${z1(b)}" height="${z1(h)}" patternTransform="rotate(${dreh})">${innen}</pattern><path d="${f}" fill="url(#${id})"/>`);
+}
 /** Fertiges SVG (Figuren, Schrift) an dieser Stelle einfügen. */
 export const roh = (svg) => aus.push(svg);
 export function gruppe(a, f) {
@@ -185,12 +231,14 @@ export const R = (x, y, w, h, r = 0) =>
     : `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
 export const P = (...q) => `M${q.map((v) => v.join(" ")).join("L")}Z`;
 
-/** Papierkorn über das ganze Bild (b × h). Gehört als Letztes ins SVG. */
+/** Papierkorn über das ganze Bild (b × h). Gehört als Letztes ins SVG. Es liegt ungleich dicht, wie auf echtem Papier. */
 const KORN = new URL("/bilder/papierkorn.webp", import.meta.url).href;
 export function korn(b, h) {
   let bilder = "";
   for (let x = 0; x < b; x += 320) for (let y = 0; y < h; y += 320) bilder += `<image href="${KORN}" x="${x}" y="${y}" width="320" height="320"/>`;
-  return `<g class="korn" pointer-events="none" aria-hidden="true">${bilder}</g>`;
+  const id = `korn-${(clipNr += 1)}`;
+  const o = [0, 1, 2, 3].map((k) => z1(0.3 + 0.7 * ort(b + clipNr * 3.1, h, k)));
+  return `<linearGradient id="${id}f" x2="1" y2=".6">${o.map((v, k) => `<stop offset="${z1(k / 3)}" stop-color="#fff" stop-opacity="${v}"/>`).join("")}</linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${b}" height="${h}"><rect width="${b}" height="${h}" fill="url(#${id}f)"/></mask><g class="korn" pointer-events="none" aria-hidden="true" mask="url(#${id})">${bilder}</g>`;
 }
 
 export function zeichne(fn, s = 11) {

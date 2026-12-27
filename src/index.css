@@ -408,11 +408,21 @@ All colors MUST be HSL.
 .rr-schatz-klein { width: 74%; height: 74%; background-image: url("./assets/schnitt/schatz-klein.svg"); }
 .rr-schatz-gross { width: 88%; height: 88%; background-image: url("./assets/schnitt/schatz-gross.svg"); }
 .rr-rover { position: absolute; width: 84%; height: 84%; background-image: url("./assets/schnitt/rover.svg"); z-index: 2; }
-/* Gelernte Richtung: ein geschnittener Pfeil, eingefärbt über die Maske */
-.rr-pfeil { width: 56%; height: 56%; background: var(--rr-glass); -webkit-mask: url("./assets/schnitt/pfeil.svg") center / contain no-repeat; mask: url("./assets/schnitt/pfeil.svg") center / contain no-repeat; }
-.rr-pfeil[data-r="down"] { transform: rotate(90deg); }
-.rr-pfeil[data-r="left"] { transform: rotate(180deg); }
-.rr-pfeil[data-r="up"] { transform: rotate(-90deg); }
+/* Gelernte Richtung: drei geschnittene Pfeile, eingefärbt über die Maske, jeder etwas anders aufgeklebt (--w) */
+.rr-pfeil { --p: url("./assets/schnitt/pfeil-1.svg"); --r: 0deg; width: 56%; height: 56%; background: var(--rr-glass); -webkit-mask: var(--p) center / contain no-repeat; mask: var(--p) center / contain no-repeat; transform: rotate(calc(var(--r) + var(--w))); }
+.rr-pfeil[data-r="down"] { --r: 90deg; }
+.rr-pfeil[data-r="left"] { --r: 180deg; }
+.rr-pfeil[data-r="up"] { --r: -90deg; }
+.rr-cell { --w: 0deg; }
+.rr-cell:nth-child(3n + 1) .rr-pfeil { --p: url("./assets/schnitt/pfeil-2.svg"); }
+.rr-cell:nth-child(4n) .rr-pfeil { --p: url("./assets/schnitt/pfeil-3.svg"); }
+.rr-cell:nth-child(5n + 2) { --w: 4deg; }
+.rr-cell:nth-child(6n + 1) { --w: -5deg; }
+.rr-cell:nth-child(8n + 3) { --w: 2.5deg; }
+.rr-candy, .rr-trap, .rr-portal { transform: rotate(calc(var(--w, 0deg) * 2)); }
+/* Nicht jedes Stück klebt gleich fest */
+.rr-cell:nth-child(4n + 2)::after { transform: translate(1.5px, 2.5px); }
+.rr-cell:nth-child(5n)::after { transform: translate(0.5px, 1px); }
 
 .tile-value-badge {
   position: absolute;
