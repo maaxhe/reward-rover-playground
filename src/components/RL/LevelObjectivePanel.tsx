@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getLevelConfig } from "@/lib/levelProgression";
-import { LEVEL_OBJECTIVES, type ObjectiveStatus } from "@/lib/levelObjectives";
-import type { LevelNumber } from "@/lib/levelProgression";
+import type { CourseLevel } from "@/lib/courses";
+import type { ObjectiveStatus } from "@/lib/levelObjectives";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  level: LevelNumber;
+  level: number;
+  config: CourseLevel;
   status: ObjectiveStatus;
   translate: (de: string, en: string) => string;
   /** Number of finished episodes; used to notice when the player makes no progress. */
@@ -19,11 +19,10 @@ interface Props {
 /** After this long without a new finished episode the tip button starts nudging. */
 const STUCK_AFTER_MS = 60_000;
 
-export function LevelObjectivePanel({ level, status, translate, episodes, onShowHelp }: Props) {
-  const config = getLevelConfig(level);
+export function LevelObjectivePanel({ level, config, status, translate, episodes, onShowHelp }: Props) {
   // The Greek letter is not in the headline font; it stands next to the dial anyway.
   const title = translate(config.name, config.nameEn).replace(/ \([αγε]\)/, "");
-  const hint = LEVEL_OBJECTIVES[level].hint;
+  const hint = config.objective.hint;
   const [hintOpen, setHintOpen] = useState(false);
   const [stuck, setStuck] = useState(false);
 

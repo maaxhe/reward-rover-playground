@@ -163,6 +163,8 @@ type ControlBarProps = {
   translate: (de: string, en: string) => string;
   /** Level Mode only ever shows Playground — Random/Comparison would bypass level gating. */
   levelMode?: boolean;
+  /** Years 5 and 6: no Comparison Mode, it is all about learning rate and foresight. */
+  plain?: boolean;
 };
 
 export const ControlBar = ({
@@ -170,6 +172,7 @@ export const ControlBar = ({
   onModeChange,
   translate,
   levelMode = false,
+  plain = false,
 }: ControlBarProps) => {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -184,10 +187,10 @@ export const ControlBar = ({
 
   if (levelMode) return null;
 
-  const modes = [
+  const modes: { key: Mode; label: string }[] = [
     { key: "playground", label: translate("Spielfeld", "Playground") },
     { key: "random", label: translate("Zufallsmodus", "Random Mode") },
-    { key: "comparison", label: translate("Vergleichsmodus", "Comparison Mode") },
+    ...(plain ? [] : [{ key: "comparison" as const, label: translate("Vergleichsmodus", "Comparison Mode") }]),
   ] as const;
 
   return (

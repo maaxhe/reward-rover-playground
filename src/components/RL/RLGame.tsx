@@ -3,19 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ToWorkerMsg, FromWorkerMsg, SnapshotPayload } from "../../workers/rlWorker";
 import type { CSSProperties, ReactNode } from "react";
 import { useLevel } from "@/contexts/LevelContext";
-import { getUnlockedFeatures } from "@/lib/levelProgression";
+import { COURSES, getCourseLevel, getUnlockLevel, levelCount } from "@/lib/courses";
+import { stufeKey } from "@/lib/stufe";
 import { SIMULATION_SPEEDS, type SimulationSpeed } from "@/lib/rl/simulation";
-import { CELEBRATION_FACTS } from "@/lib/rl/celebrationFacts";
+import { pickFact } from "@/lib/rl/celebrationFacts";
 import { PRESET_LEVELS, type GridConfig, type PresetLevel } from "@/lib/rl/presets";
 import { evaluateObjective, shortestPathLength } from "@/lib/levelObjectives";
 import { RoverSays } from "./RoverSays";
 import { LevelObjectivePanel } from "./LevelObjectivePanel";
-import { DEMO_COUNT, readProgress, RLGuideDialog } from "./RLGuideDialog";
-import { FirstVisitGuide } from "./FirstVisitGuide";
-import { isFirstVisit } from "@/lib/firstVisit";
+import { examplesPlayed, RLGuideDialog } from "./RLGuideDialog";
+import { FirstVisitGuide, introPending } from "./FirstVisitGuide";
 import { BuildTools, ControlBar, PlaygroundControls, RandomControls } from "./RLGameControls";
-import type { LevelNumber } from "@/lib/levelProgression";
-import { LEVEL_COACH } from "@/lib/levelCoach";
 import { RewardHistoryChart } from "./RewardHistoryChart";
 import { TrainingInsights } from "./TrainingInsights";
 import { CollapsibleTile, openTile } from "./CollapsibleTile";
@@ -113,7 +111,11 @@ const boardHeightFor = () =>
 const stripLeadingEmoji = (name: string) => name.replace(/^[^\p{L}\p{N}]+/u, "");
 
 export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAuthTokenChange, onComparisonActiveChange, header, headerLinks, dials, extras }: RLGameProps = {}) {
-  const { levelMode, currentLevel, onLevelSolved, onNextLevel } = useLevel();
+  const { levelMode, currentLevel, stufe, onLevelSolved, onNextLevel } = useLevel();
+  const level = getCourseLevel(stufe, currentLevel);
+  const lastLevel = levelCount(stufe);
+  const { plain } = COURSES[stufe];
+  const coachKey = stufeKey(LEVEL_COACH_STORAGE_KEY, stufe);
   const [levelSolvedDialog, setLevelSolvedDialog] = useState<number | null>(null);
   // Breite der Spalte und freie Höhe des Bildschirms bestimmen, wie groß das Feld wird.
   const layoutRef = useRef<HTMLDivElement | null>(null);
@@ -135,7 +137,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     return () => ro.disconnect();
   }, [boardShown]);
   const [goalFlash, setGoalFlash] = useState<{ x: number; y: number; key: number } | null>(null);
-  const unlockedFeatures = levelMode ? getUnlockedFeatures(currentLevel as LevelNumber) : null;
+  const unlockedFeatures = levelMode ? level.unlockedFeatures : null;
   const unlockedFeaturesRef = useRef(unlockedFeatures);
   unlockedFeaturesRef.current = unlockedFeatures;
 
@@ -151,6 +153,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   const challengeModeRef = useRef<ChallengeTile | null>(null);
   // Web Worker for the playground training loop
   const rlWorkerRef = useRef<Worker | null>(null);
+  /** Goes up whenever the board is stopped or replaced; snapshots the worker sent before that are ignored. */
+  const workerEpochRef = useRef(0);
   // True while we are applying a snapshot from the worker (to avoid re-syncing it back)
   const workerSnapshotRef = useRef(false);
   const { language, setLanguage, isEnglish, translate } = useLanguage();
@@ -204,8 +208,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
   const [undoStack, setUndoStack] = useState<TileState[][][]>([]);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   // Whoever played the examples through already knows the rover, so the welcome starts at the Start button.
-  const [tutorialStep, setTutorialStep] = useState(() => (readProgress() >= DEMO_COUNT ? 1 : 0));
-  const [introOpen, setIntroOpen] = useState(() => isFirstVisit() && !window.location.hash);
+  const [tutorialStep, setTutorialStep] = useState(() => (examplesPlayed(stufe) ? 1 : 0));
+  const [introOpen, setIntroOpen] = useState(introPending);
   const [rewardAnimation, setRewardAnimation] = useState<{ x: number; y: number; type: "reward" | "punishment" } | null>(null);
   const [leftRewardAnimation, setLeftRewardAnimation] = useState<{ x: number; y: number; type: "reward" | "punishment" } | null>(null);
   const [rightRewardAnimation, setRightRewardAnimation] = useState<{ x: number; y: number; type: "reward" | "punishment" } | null>(null);
@@ -398,8 +402,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
       target: "board",
       title: translate("Willkommen bei Reward Rover", "Welcome to Reward Rover"),
       content: translate(
-        "Hier lernt ein kleiner Roboter von ganz allein, wie er zum Ziel kommt. Du siehst zu und drehst an den Reglern.",
-        "A little robot learns on its own how to reach the goal. You watch and turn the dials."
+        "Hier lernt ein kleiner Roboter von ganz allein, wie er zum Ziel kommt. Du siehst zu und stellst ein, wie er übt.",
+        "A little robot learns on its own how to reach the goal. You watch and set how it practises."
       ),
     },
     {
@@ -418,12 +422,12 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     try {
       localStorage.setItem(TUTORIAL_STORAGE_KEY, "true");
       // The welcome tour already covers what the level 1 hints say, so do not show them on top of it.
-      const seen: number[] = JSON.parse(localStorage.getItem(LEVEL_COACH_STORAGE_KEY) ?? "[]");
-      if (!seen.includes(1)) localStorage.setItem(LEVEL_COACH_STORAGE_KEY, JSON.stringify([...seen, 1]));
+      const seen: number[] = JSON.parse(localStorage.getItem(coachKey) ?? "[]");
+      if (!seen.includes(1)) localStorage.setItem(coachKey, JSON.stringify([...seen, 1]));
     } catch (e) {
       console.warn("Could not save tutorial status", e);
     }
-  }, []);
+  }, [coachKey]);
 
   const nextTutorialStep = useCallback(() => {
     if (tutorialStep < tutorialSlides.length - 1) {
@@ -441,16 +445,16 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
 
   // Level coach: short popups per level that point at what to click. Shown once per level, replayable via the help button.
   const [coachStep, setCoachStep] = useState<number | null>(null);
-  const coachSlides = levelMode ? LEVEL_COACH[currentLevel as LevelNumber] ?? [] : [];
+  const coachSlides = levelMode ? level.coach : [];
   const closeCoach = useCallback(() => {
     setCoachStep(null);
     try {
-      const seen: number[] = JSON.parse(localStorage.getItem(LEVEL_COACH_STORAGE_KEY) ?? "[]");
-      if (!seen.includes(currentLevel)) localStorage.setItem(LEVEL_COACH_STORAGE_KEY, JSON.stringify([...seen, currentLevel]));
+      const seen: number[] = JSON.parse(localStorage.getItem(coachKey) ?? "[]");
+      if (!seen.includes(currentLevel)) localStorage.setItem(coachKey, JSON.stringify([...seen, currentLevel]));
     } catch (e) {
       console.warn("Could not save coach status", e);
     }
-  }, [currentLevel]);
+  }, [currentLevel, coachKey]);
   // Hint popups open once, on the first visit of a level. The long guide never opens by itself.
   useEffect(() => {
     if (!levelMode || introOpen || tutorialOpen || rlDialogOpen || mode !== "playground") {
@@ -458,12 +462,12 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
       return;
     }
     try {
-      const seen: number[] = JSON.parse(localStorage.getItem(LEVEL_COACH_STORAGE_KEY) ?? "[]");
+      const seen: number[] = JSON.parse(localStorage.getItem(coachKey) ?? "[]");
       setCoachStep(seen.includes(currentLevel) ? null : 0);
     } catch {
       setCoachStep(0);
     }
-  }, [levelMode, currentLevel, introOpen, tutorialOpen, rlDialogOpen, mode]);
+  }, [levelMode, currentLevel, coachKey, introOpen, tutorialOpen, rlDialogOpen, mode]);
   // The coach is part of the level UI, close it when the rover is started on purpose.
   const activeCoachSlide = coachStep !== null ? coachSlides[coachStep] : undefined;
 
@@ -544,7 +548,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
 
   const [playgroundState, setPlaygroundState] = useState<PlaygroundState>(() =>
     levelMode
-      ? createLevelPlaygroundState(currentLevel as LevelNumber)
+      ? createLevelPlaygroundState(level.world)
       : createInitialPlaygroundState(baseFieldSize, true)
   );
   const [randomState, setRandomState] = useState<RandomModeState>(() =>
@@ -891,7 +895,8 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     worker.onmessage = (event: MessageEvent<FromWorkerMsg>) => {
       const msg = event.data;
       if (msg.type !== "SNAPSHOT") return;
-      const { state: workerState, rewardTileMoved } = msg.payload as SnapshotPayload;
+      const { state: workerState, rewardTileMoved, epoch } = msg.payload as SnapshotPayload;
+      if (epoch !== workerEpochRef.current) return;
 
       workerSnapshotRef.current = true;
       setPlaygroundState(workerState);
@@ -960,7 +965,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
     }
     const worker = rlWorkerRef.current;
     if (!worker) return;
-    const msg: ToWorkerMsg = { type: "SYNC_STATE", state: playgroundState };
+    const msg: ToWorkerMsg = { type: "SYNC_STATE", state: playgroundState, epoch: workerEpochRef.current };
     worker.postMessage(msg);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playgroundState.grid]);
@@ -986,6 +991,7 @@ export function RLGame({ explorationRate = 0.2, alpha = 0.1, gamma = 0.85, onAut
           directionBias,
         },
         delayMs: isReplaying ? 400 : simulationDelayMs,
+        epoch: workerEpochRef.current,
       };
       worker.postMessage(initMsg);
       worker.postMessage({ type: "START" } as ToWorkerMsg);
@@ -1366,7 +1372,7 @@ const handleActiveBonusClick = useCallback(() => {
     });
     const rankIndex = sortedHistory.findIndex((entry) => entry.episode === latest.episode);
     const rank = rankIndex === -1 ? sortedHistory.length : rankIndex + 1;
-    const fact = CELEBRATION_FACTS[Math.floor(Math.random() * CELEBRATION_FACTS.length)][language];
+    const fact = pickFact(plain)[language];
     toast({
       title: translate("Im Ziel", "Mission Complete"),
       description: translate(
@@ -1400,7 +1406,7 @@ const handleActiveBonusClick = useCallback(() => {
     });
     const rankIndex = sortedHistory.findIndex((entry) => entry.episode === latest.episode);
     const rank = rankIndex === -1 ? sortedHistory.length : rankIndex + 1;
-    const fact = CELEBRATION_FACTS[Math.floor(Math.random() * CELEBRATION_FACTS.length)][language];
+    const fact = pickFact(plain)[language];
     toast({
       title: translate("Im Ziel", "Mission Complete"),
       description: translate(
@@ -1419,7 +1425,8 @@ const handleActiveBonusClick = useCallback(() => {
     () =>
       levelMode
         ? evaluateObjective({
-            level: currentLevel as LevelNumber,
+            objective: level.objective,
+            world: level.world,
             grid: playgroundState.grid,
             spawn: playgroundState.spawn,
             goal: playgroundState.goal,
@@ -1428,7 +1435,7 @@ const handleActiveBonusClick = useCallback(() => {
             gamma,
           })
         : null,
-    [levelMode, currentLevel, playgroundState.grid, playgroundState.spawn, playgroundState.goal, playgroundState.episodeHistory, alpha, gamma],
+    [levelMode, level, playgroundState.grid, playgroundState.spawn, playgroundState.goal, playgroundState.episodeHistory, alpha, gamma],
   );
   useEffect(() => {
     if (!goalFlash) return;
@@ -1436,11 +1443,17 @@ const handleActiveBonusClick = useCallback(() => {
     return () => window.clearTimeout(id);
   }, [goalFlash]);
   const solvedLevelRef = useRef<number | null>(null);
+  // The level whose world is on the board; it lags one render behind while the next one loads.
+  const prevLevelRef = useRef<number>(currentLevel);
+  const wasLevelModeRef = useRef<boolean>(levelMode);
   useEffect(() => {
     if (!objectiveStatus?.solved || solvedLevelRef.current === currentLevel) return;
+    // Right after a level change the runs of the level before are still there and must not solve the new one.
+    if (prevLevelRef.current !== currentLevel || !wasLevelModeRef.current) return;
     solvedLevelRef.current = currentLevel;
     onLevelSolved?.();
     // Pause and show a clear call to action instead of a toast that is easy to miss.
+    workerEpochRef.current++;
     setPlaygroundState((prev) => ({ ...prev, isRunning: false }));
     setLevelSolvedDialog(currentLevel);
   }, [objectiveStatus?.solved, currentLevel, onLevelSolved, translate]);
@@ -1448,8 +1461,10 @@ const handleActiveBonusClick = useCallback(() => {
   const handlePlaygroundStart = () =>
     setPlaygroundState((prev) => ({ ...prev, isRunning: true }));
 
-  const handlePlaygroundPause = () =>
+  const handlePlaygroundPause = () => {
+    workerEpochRef.current++;
     setPlaygroundState((prev) => ({ ...prev, isRunning: false }));
+  };
 
   const handlePlaygroundStep = () => {
     const worker = rlWorkerRef.current;
@@ -1460,6 +1475,7 @@ const handleActiveBonusClick = useCallback(() => {
         state: { ...playgroundState, isRunning: false },
         params: { explorationRate, alpha, gamma, consumeRewards, rewardDecay: levelMode, autoRestart: false, directionBias },
         delayMs: simulationDelayMs,
+        epoch: workerEpochRef.current,
       };
       worker.postMessage(initMsg);
       worker.postMessage({ type: "STEP_ONCE" } as ToWorkerMsg);
@@ -1474,6 +1490,7 @@ const handleActiveBonusClick = useCallback(() => {
 
   const handlePlaygroundReset = useCallback(() => {
     const nextSize = TILE_SIZE_MAP[tileSize];
+    workerEpochRef.current++;
     setCelebration(null);
     setUndoStack([]);
     setIsReplaying(false);
@@ -1481,16 +1498,14 @@ const handleActiveBonusClick = useCallback(() => {
     lastCelebratedEpisodeRef.current.playground = 0;
     setPlaygroundState(
       levelMode
-        ? createLevelPlaygroundState(currentLevel as LevelNumber)
+        ? createLevelPlaygroundState(level.world)
         : createInitialPlaygroundState(nextSize, false),
     );
-  }, [tileSize, levelMode, currentLevel]);
+  }, [tileSize, levelMode, level]);
 
   // Level Mode: switching to another level (or (re-)entering Level Mode at all,
   // e.g. coming back from Free Mode) loads that level's own small world, so
   // each level is a genuine, populated challenge instead of a blank grid.
-  const prevLevelRef = useRef<number>(currentLevel);
-  const wasLevelModeRef = useRef<boolean>(levelMode);
   useEffect(() => {
     if (!levelMode) {
       prevLevelRef.current = currentLevel;
@@ -1556,6 +1571,7 @@ const handleActiveBonusClick = useCallback(() => {
   const handleStopReplay = useCallback(() => {
     setIsReplaying(false);
     setReplayEpisode(null);
+    workerEpochRef.current++;
     setPlaygroundState(prev => ({ ...prev, isRunning: false }));
   }, []);
 
@@ -1609,6 +1625,7 @@ const handleActiveBonusClick = useCallback(() => {
     // Save initial grid state so undo returns to loaded environment instead of clearing it
     setUndoStack([cloneGrid(grid)]);
 
+    workerEpochRef.current++;
     setPlaygroundState({
       agent,
       goal,
@@ -1788,6 +1805,7 @@ const handleActiveBonusClick = useCallback(() => {
       const nextSize = TILE_SIZE_MAP[size];
       setTileSize(size);
       setCelebration(null);
+      workerEpochRef.current++;
       setPlaygroundState(createInitialPlaygroundState(nextSize, false));
       setComparisonState(createComparisonState(nextSize));
       if (speedrunEnabled) {
@@ -1814,6 +1832,7 @@ const handleActiveBonusClick = useCallback(() => {
     lastCelebratedEpisodeRef.current.random = 0;
 
     // Stop all running modes
+    workerEpochRef.current++;
     setPlaygroundState((prev) => ({ ...prev, isRunning: false }));
     setRandomState((prev) => ({ ...prev, isRunning: false }));
     setComparisonState((prev) => ({
@@ -2388,8 +2407,12 @@ const handleActiveBonusClick = useCallback(() => {
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               {translate(
-                "Nur Nutzername und Passwort. Dein Level-Fortschritt wird gespeichert und folgt dir auf jedes Gerät.",
-                "Just a username and password. Your level progress is saved and follows you to any device.",
+                stufe === "mittel"
+                  ? "Nur Nutzername und Passwort. Dein Level-Fortschritt wird gespeichert und folgt dir auf jedes Gerät."
+                  : "Nur Nutzername und Passwort. Damit speicherst du eigene Felder. Dein Level-Fortschritt bleibt auf diesem Gerät.",
+                stufe === "mittel"
+                  ? "Just a username and password. Your level progress is saved and follows you to any device."
+                  : "Just a username and password. It lets you save your own boards. Your level progress stays on this device.",
               )}
             </DialogDescription>
           </DialogHeader>
@@ -2474,11 +2497,11 @@ const handleActiveBonusClick = useCallback(() => {
       </Dialog>
 
       <header className="border-b-2 border-foreground bg-background">
-        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 lg:flex-nowrap lg:gap-x-5">
+        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 xl:flex-nowrap xl:gap-x-5">
           {header}
-          <div className="contents lg:ml-auto lg:flex lg:items-center lg:gap-1">
-            <div className="order-4 ml-auto flex items-center max-[359px]:order-2 lg:order-none lg:ml-0">{headerLinks}</div>
-            <div className="order-2 ml-auto flex items-center lg:order-none lg:ml-0">
+          <div className="contents xl:ml-auto xl:flex xl:items-center xl:gap-1">
+            <div className="order-4 ml-auto flex items-center max-[359px]:order-2 xl:order-none xl:ml-0">{headerLinks}</div>
+            <div className="order-2 ml-auto flex items-center xl:order-none xl:ml-0">
             {authUser ? (
               <>
                 <span className="px-2 text-sm font-medium text-foreground">{authUser.username}</span>
@@ -2511,14 +2534,14 @@ const handleActiveBonusClick = useCallback(() => {
       </header>
       <FirstVisitGuide
         onClose={() => {
-          setTutorialStep(readProgress() >= DEMO_COUNT ? 1 : 0);
+          setTutorialStep(examplesPlayed(stufe) ? 1 : 0);
           setIntroOpen(false);
         }}
       />
       <RLGuideDialog open={rlDialogOpen} onOpenChange={setRlDialogOpen} translate={translate} />
 
       <main className="mx-auto w-full max-w-[72rem] flex-1 px-4 pb-8 pt-3">
-        <ControlBar mode={mode} onModeChange={handleModeChange} translate={translate} levelMode={levelMode} />
+        <ControlBar mode={mode} onModeChange={handleModeChange} translate={translate} levelMode={levelMode} plain={plain} />
 
         {mode === "comparison" && (
             <div className="space-y-4">
@@ -3201,14 +3224,14 @@ const handleActiveBonusClick = useCallback(() => {
                         : "";
                     return (
                       facts +
-                      (levelSolvedDialog >= 10
+                      (levelSolvedDialog >= lastLevel
                         ? translate("Das war das letzte Level. Das freie Spiel ist offen.", "That was the last level. Free Mode is open.")
                         : translate(`Level ${levelSolvedDialog + 1} ist jetzt offen.`, `Level ${levelSolvedDialog + 1} is open now.`))
                     );
                   })()}
                 </p>
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
-                  {levelSolvedDialog < 10 && (
+                  {levelSolvedDialog < lastLevel && (
                     <Button
                       onClick={() => {
                         setLevelSolvedDialog(null);
@@ -3293,7 +3316,8 @@ const handleActiveBonusClick = useCallback(() => {
             {randomHud}
             {levelMode && objectiveStatus && (
               <LevelObjectivePanel
-                level={currentLevel as LevelNumber}
+                level={currentLevel}
+                config={level}
                 status={objectiveStatus}
                 translate={translate}
                 episodes={playgroundState.episodeHistory.length}
@@ -3483,22 +3507,22 @@ const handleActiveBonusClick = useCallback(() => {
                 className="mt-4"
                 aside={
                   <span className="text-sm tabular-nums text-muted-foreground">
-                    {translate("Episode", "Episode")} {playgroundState.episode} · {translate("Schritte", "Steps")} {playgroundState.currentSteps} · {translate("Reward", "Reward")} {numberFormatter.format(playgroundState.totalReward)}
+                    {plain ? translate("Runde", "Run") : translate("Episode", "Episode")} {playgroundState.episode} · {translate("Schritte", "Steps")} {playgroundState.currentSteps} · {plain ? translate("Punkte", "Points") : translate("Reward", "Reward")} {numberFormatter.format(playgroundState.totalReward)}
                   </span>
                 }
               >
               <div className="grid gap-2 text-sm text-muted-foreground">
                 {playgroundStatsSummary.count === 0 ? (
-                  <p>{translate("Noch keine Daten, starte eine Episode, um Statistiken zu sehen.", "No data yet, run an episode to gather statistics.")}</p>
+                  <p>{translate("Noch keine Daten. Lass den Rover einmal ins Ziel fahren.", "No data yet. Let the rover reach the goal once.")}</p>
                 ) : (
                   <>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
                       {[
-                        [translate("Episoden", "Episodes"), String(playgroundStatsSummary.count)],
+                        [plain ? translate("Runden", "Runs") : translate("Episoden", "Episodes"), String(playgroundStatsSummary.count)],
                         [translate("Ø Schritte", "Avg. steps"), formatStepsValue(playgroundStatsSummary.avgSteps)],
-                        [translate("Ø Reward", "Avg. reward"), formatRewardValue(playgroundStatsSummary.avgReward)],
-                        [translate("Bester Reward", "Best reward"), formatRewardValue(playgroundStatsSummary.bestReward)],
-                        [translate("Schnellste Episode", "Fastest episode"), formatStepsValue(playgroundStatsSummary.bestSteps)],
+                        [plain ? translate("Ø Punkte", "Avg. points") : translate("Ø Reward", "Avg. reward"), formatRewardValue(playgroundStatsSummary.avgReward)],
+                        [plain ? translate("Meiste Punkte", "Most points") : translate("Bester Reward", "Best reward"), formatRewardValue(playgroundStatsSummary.bestReward)],
+                        [plain ? translate("Schnellste Runde", "Fastest run") : translate("Schnellste Episode", "Fastest episode"), formatStepsValue(playgroundStatsSummary.bestSteps)],
                       ].map(([label, value]) => (
                         <div key={label}>
                           <dt className="text-sm">{label}</dt>
@@ -3508,7 +3532,7 @@ const handleActiveBonusClick = useCallback(() => {
                     </dl>
                     <div className="mt-3 grid gap-6 lg:grid-cols-2">
                       <RewardHistoryChart history={playgroundState.episodeHistory} translate={translate} />
-                      <TrainingInsights history={playgroundState.episodeHistory} translate={translate} />
+                      {!plain && <TrainingInsights history={playgroundState.episodeHistory} translate={translate} />}
                     </div>
                   </>
                 )}
@@ -3713,7 +3737,7 @@ const handleActiveBonusClick = useCallback(() => {
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
                         <Label htmlFor="show-actions-settings" className="text-sm font-medium leading-tight">
-                          {translate("Policy-Pfeile anzeigen", "Show policy arrows")}
+                          {plain ? translate("Pfeile anzeigen", "Show arrows") : translate("Policy-Pfeile anzeigen", "Show policy arrows")}
                         </Label>
                         <button
                           onClick={() => setShowActionsInfo(!showActionsInfo)}
@@ -3727,12 +3751,15 @@ const handleActiveBonusClick = useCallback(() => {
                         id="show-actions-settings"
                         checked={showActions}
                         onCheckedChange={setShowActions}
-                        aria-label={translate("Policy-Pfeile umschalten", "Toggle policy arrows")}
+                        aria-label={plain ? translate("Pfeile umschalten", "Toggle arrows") : translate("Policy-Pfeile umschalten", "Toggle policy arrows")}
                       />
                     </div>
                     {showActionsInfo && (
                       <p className="text-xs text-muted-foreground leading-relaxed pl-1 animate-in fade-in duration-200">
-                        {translate(
+                        {plain ? translate(
+                          "Jeder Pfeil zeigt, wohin der Rover auf diesem Feld gehen würde. Mit der Zeit zeigen die Pfeile den Weg zum Ziel.",
+                          "Each arrow shows where the rover would go from that tile. Over time the arrows trace the way to the goal.",
+                        ) : translate(
                           "Die „Policy“ ist die Strategie des Rovers. Jeder Pfeil zeigt, in welche Richtung er auf diesem Feld nach seinem bisherigen Wissen gehen würde. Mit der Zeit zeigen die Pfeile den Weg zum Ziel.",
                           "The “policy” is the rover's strategy. Each arrow shows which way it would go from that tile based on what it has learned so far. Over time the arrows trace the way to the goal.",
                         )}
@@ -3743,7 +3770,7 @@ const handleActiveBonusClick = useCallback(() => {
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
                         <Label htmlFor="show-values-settings" className="text-sm font-medium leading-tight">
-                          {translate("Q-Werte anzeigen", "Show Q-values")}
+                          {plain ? translate("Zahlen anzeigen", "Show numbers") : translate("Q-Werte anzeigen", "Show Q-values")}
                         </Label>
                         <button
                           onClick={() => setShowQValuesInfo(!showQValuesInfo)}
@@ -3757,12 +3784,15 @@ const handleActiveBonusClick = useCallback(() => {
                         id="show-values-settings"
                         checked={showValues}
                         onCheckedChange={setShowValues}
-                        aria-label={translate("Q-Werte umschalten", "Toggle Q-values")}
+                        aria-label={plain ? translate("Zahlen umschalten", "Toggle numbers") : translate("Q-Werte umschalten", "Toggle Q-values")}
                       />
                     </div>
                     {showQValuesInfo && (
                       <p className="text-xs text-muted-foreground leading-relaxed pl-1 animate-in fade-in duration-200">
-                        {translate(
+                        {plain ? translate(
+                          "Die Zahl sagt, wie gut der Rover ein Feld findet. Je höher, desto besser.",
+                          "The number says how good the rover thinks a tile is. Higher is better.",
+                        ) : translate(
                           "Blendet die gelernten Werte direkt auf den Feldern ein.",
                           "Overlays the learned Q-values directly on the grid.",
                         )}
@@ -3773,7 +3803,7 @@ const handleActiveBonusClick = useCallback(() => {
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
                         <Label htmlFor="show-heatmap-settings" className="text-sm font-medium leading-tight">
-                          {translate("Heatmap anzeigen", "Show heatmap")}
+                          {plain ? translate("Zeigen, wo er oft war", "Show where it often was") : translate("Heatmap anzeigen", "Show heatmap")}
                         </Label>
                         <button
                           onClick={() => setShowHeatmapInfo(!showHeatmapInfo)}
@@ -3787,7 +3817,7 @@ const handleActiveBonusClick = useCallback(() => {
                         id="show-heatmap-settings"
                         checked={showHeatmap}
                         onCheckedChange={setShowHeatmap}
-                        aria-label={translate("Heatmap umschalten", "Toggle heatmap")}
+                        aria-label={plain ? translate("Häufige Felder umschalten", "Toggle frequent tiles") : translate("Heatmap umschalten", "Toggle heatmap")}
                       />
                     </div>
                     {showHeatmapInfo && (
@@ -3810,6 +3840,7 @@ const handleActiveBonusClick = useCallback(() => {
                   </button>
                   {showMoreDisplay && (
                     <div className="flex flex-col gap-3">
+                  {!plain && (
                   <div className="space-y-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
@@ -3835,12 +3866,13 @@ const handleActiveBonusClick = useCallback(() => {
                     {showPlannerInfo && (
                       <p className="text-xs text-muted-foreground leading-relaxed pl-1 animate-in fade-in duration-200">
                         {translate(
-                          "Zeigt die „wahren“ Werte, die ein Planer mit Kartenwissen sofort berechnen würde (blaue Zahl unten links, goldene Felder gut, blaue schlecht). Vergleiche sie mit den Q-Werten des Rovers: Mit jeder Runde nähert er sich ihnen an. Ändere γ und sieh, wie weit das Ziel zu spüren ist. Mit Portalen nicht verfügbar; ab Level 3.",
-                          "Shows the “true” values a planner with the map would compute right away (blue number bottom left, gold tiles good, blue ones bad). Compare them with the rover's Q-values: with every run it gets closer. Change γ and see how far the goal can be felt. Not available with portals; from level 3.",
+                          "Zeigt die „wahren“ Werte, die ein Planer mit Kartenwissen sofort berechnen würde (blaue Zahl unten links, goldene Felder gut, blaue schlecht). Vergleiche sie mit den Q-Werten des Rovers: Mit jeder Runde nähert er sich ihnen an. Ändere γ und sieh, wie weit das Ziel zu spüren ist. Mit Portalen nicht verfügbar.",
+                          "Shows the “true” values a planner with the map would compute right away (blue number bottom left, gold tiles good, blue ones bad). Compare them with the rover's Q-values: with every run it gets closer. Change γ and see how far the goal can be felt. Not available with portals.",
                         )}
                       </p>
                     )}
                   </div>
+                  )}
                   <div className="space-y-1">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                       <div className="flex items-center gap-1.5">
@@ -3930,12 +3962,12 @@ const handleActiveBonusClick = useCallback(() => {
               </div>
               {levelMode && !unlockedFeatures?.canChangeGridSize && (
                 <p className="text-xs text-muted-foreground mt-3">
-                  <LockIcon /> {translate("Schalte Level 5 frei, um das Feld auf Mittel zu stellen.", "Reach level 5 to switch to the medium board.")}
+                  <LockIcon /> {translate(`Schalte Level ${getUnlockLevel(stufe, "canChangeGridSize")} frei, um das Feld auf Mittel zu stellen.`, `Reach level ${getUnlockLevel(stufe, "canChangeGridSize")} to switch to the medium board.`)}
                 </p>
               )}
               {levelMode && unlockedFeatures?.canChangeGridSize && !unlockedFeatures?.canUseLargeGrid && (
                 <p className="text-xs text-muted-foreground mt-3">
-                  <LockIcon /> {translate("Schalte Level 7 frei, um das große Feld zu nutzen.", "Reach level 7 to use the large board.")}
+                  <LockIcon /> {translate(`Schalte Level ${getUnlockLevel(stufe, "canUseLargeGrid")} frei, um das große Feld zu nutzen.`, `Reach level ${getUnlockLevel(stufe, "canUseLargeGrid")} to use the large board.`)}
                 </p>
               )}
             </CollapsibleTile>
@@ -4111,6 +4143,8 @@ const handleActiveBonusClick = useCallback(() => {
                 </p>
               </div>
             )}
+            {/* Technical terms and the modes of Free Mode; years 5 and 6 have the guide for this. */}
+            {!plain && (
             <CollapsibleTile id="intro" title={translate("Was ist das?", "What is this?")} defaultOpen={false}>
               <div className="space-y-5">
                 <div>
@@ -4181,6 +4215,7 @@ const handleActiveBonusClick = useCallback(() => {
                 {translate("Wie lernt der Rover?", "How does the rover learn?")}
               </Button>
             </CollapsibleTile>
+            )}
             {extras}
           </div>
         </div>

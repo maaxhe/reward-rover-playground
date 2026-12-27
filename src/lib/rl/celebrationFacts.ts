@@ -1,6 +1,6 @@
 import type { Language } from "@/lib/rl/types";
 
-export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
+const CELEBRATION_FACTS: Array<Record<Language, string>> = [
     {
       de: "Q-Learning gehört zu den Temporal-Difference-Methoden. Der Rover lernt also aus dem Unterschied zwischen dem, was er erwartet hat, und dem, was passiert ist.",
       en: "Did you know? Q-learning is part of the temporal-difference family of methods.",
@@ -202,3 +202,12 @@ export const CELEBRATION_FACTS: Array<Record<Language, string>> = [
       en: "The more episodes the rover completes, the better its strategy becomes!",
     },
   ];
+
+const TECHNICAL = /[αγε]|Q-|Policy|Heatmap|Reinforcement|Temporal|Lernrate|Weitsicht|Vergleichsmodus|Formel/;
+const PLAIN_FACTS = CELEBRATION_FACTS.filter((fact) => !TECHNICAL.test(fact.de));
+
+/** A random fact; `plain` leaves out everything with a technical term. */
+export const pickFact = (plain: boolean) => {
+  const facts = plain ? PLAIN_FACTS : CELEBRATION_FACTS;
+  return facts[Math.floor(Math.random() * facts.length)];
+};

@@ -16,7 +16,7 @@ export const ClassroomShell = ({ children, wide = false }: { children: ReactNode
             Reward Rover · Klassen-Challenge
           </Link>
           <nav className="flex items-center gap-4 text-sm text-muted-foreground">
-            <RLGuideButton compact />
+            <RLGuideButton compact full />
             <Link to="/" className="hover:text-foreground">Startseite</Link>
             <Link to="/spiel" className="hover:text-foreground">Zum Spiel</Link>
           </nav>

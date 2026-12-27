@@ -1,5 +1,5 @@
 import type { LevelNumber } from "@/lib/levelProgression";
-import { LEVEL_WORLDS } from "@/lib/levelWorlds";
+import type { LevelWorld } from "@/lib/levelWorlds";
 import type { EpisodeStats, Position, TileState } from "@/lib/rl/types";
 
 type BuildTile = "reward" | "punishment" | "obstacle" | "portal";
@@ -12,9 +12,11 @@ export interface LevelObjective {
   minAlpha?: number;
   minGamma?: number;
   /** The player must place at least `extra` more tiles of this type than the pre-built world has. */
-  build?: { tile: BuildTile; extra: number };
+  build?: { tile: BuildTile; extra: number }[];
   /** The player must change the grid size away from the level's default. */
   resizeGrid?: boolean;
+  /** The streak has to be complete within this many episodes; after that only a reset helps. */
+  maxEpisodes?: number;
   hint: { de: string; en: string };
 }
 
@@ -48,7 +50,7 @@ export const LEVEL_OBJECTIVES: Record<LevelNumber, LevelObjective> = {
   4: {
     efficientEpisodes: 3,
     stepFactor: 2,
-    build: { tile: "reward", extra: 1 },
+    build: [{ tile: "reward", extra: 1 }],
     hint: {
       de: "Setz mindestens eine eigene Belohnung. Der Rover wird davon angezogen. Schau in die Q-Werte: Wo leuchtet der Weg hell?",
       en: "Place at least one reward of your own. The rover is drawn to it. Look at the Q-values: where does the path light up?",
@@ -57,7 +59,7 @@ export const LEVEL_OBJECTIVES: Record<LevelNumber, LevelObjective> = {
   5: {
     efficientEpisodes: 3,
     stepFactor: 2,
-    build: { tile: "punishment", extra: 1 },
+    build: [{ tile: "punishment", extra: 1 }],
     hint: {
       de: "Setz mindestens eine eigene Strafe, am besten mitten auf den kürzesten Weg. Dann muss der Rover einen Umweg lernen.",
       en: "Place at least one penalty of your own, ideally right on the shortest path. Then the rover has to learn a detour.",
@@ -66,7 +68,7 @@ export const LEVEL_OBJECTIVES: Record<LevelNumber, LevelObjective> = {
   6: {
     efficientEpisodes: 3,
     stepFactor: 2,
-    build: { tile: "obstacle", extra: 2 },
+    build: [{ tile: "obstacle", extra: 2 }],
     hint: {
       de: "Bau mindestens zwei Mauern dazu. Einen Weg zum Ziel musst du offen lassen, sonst kommt der Rover nie an.",
       en: "Build at least two more walls. Leave one path to the goal open, or the rover can never get there.",
@@ -84,7 +86,7 @@ export const LEVEL_OBJECTIVES: Record<LevelNumber, LevelObjective> = {
   8: {
     efficientEpisodes: 3,
     stepFactor: 2.5,
-    build: { tile: "portal", extra: 2 },
+    build: [{ tile: "portal", extra: 2 }],
     hint: {
       de: "Setz ein weiteres Portalpaar. Portale sind Abkürzungen, die der Rover nur durch Ausprobieren findet.",
       en: "Place another portal pair. Portals are shortcuts the rover only finds by trying.",
@@ -170,7 +172,8 @@ const countTiles = (grid: TileState[][], type: string) =>
   grid.reduce((sum, row) => sum + row.filter((cell) => cell.type === type).length, 0);
 
 export function evaluateObjective(args: {
-  level: LevelNumber;
+  objective: LevelObjective;
+  world: LevelWorld;
   grid: TileState[][];
   spawn: Position;
   goal: Position;
@@ -178,16 +181,16 @@ export function evaluateObjective(args: {
   alpha: number;
   gamma: number;
 }): ObjectiveStatus {
-  const { level, grid, spawn, goal, history, alpha, gamma } = args;
-  const objective = LEVEL_OBJECTIVES[level];
-  const world = LEVEL_WORLDS[level];
+  const { objective, world, grid, spawn, goal, history, alpha, gamma } = args;
   const shortest = shortestPathLength(grid, spawn, goal);
   const stepLimit = Number.isFinite(shortest) ? Math.ceil(shortest * objective.stepFactor) : 0;
 
+  const used = history.length ? history[history.length - 1].episode : 0;
+  const counted = objective.maxEpisodes === undefined ? history : history.filter((ep) => ep.episode <= objective.maxEpisodes);
   let efficientStreak = 0;
   if (stepLimit > 0) {
-    for (let i = history.length - 1; i >= 0; i--) {
-      const ep = history[i];
+    for (let i = counted.length - 1; i >= 0; i--) {
+      const ep = counted[i];
       if (!ep.success || ep.steps > stepLimit) break;
       efficientStreak++;
     }
@@ -210,13 +213,12 @@ export function evaluateObjective(args: {
       en: `Set foresight γ (discount factor) to at least ${objective.minGamma}`,
     });
   }
-  if (objective.build) {
-    const { tile, extra } = objective.build;
+  for (const { tile, extra } of objective.build ?? []) {
     const baseline = world.tiles.filter((t) => t.type === tile).length;
     const placed = Math.max(0, countTiles(grid, tile) - baseline);
     const label = TILE_LABEL[tile];
     requirements.push({
-      id: "build",
+      id: `build-${tile}`,
       done: placed >= extra,
       de: `${extra} ${label.de[extra === 1 ? 0 : 1]} zusätzlich setzen (${Math.min(placed, extra)}/${extra})`,
       en: `Place ${extra} extra ${label.en[extra === 1 ? 0 : 1]} (${Math.min(placed, extra)}/${extra})`,
@@ -228,6 +230,16 @@ export function evaluateObjective(args: {
       done: grid.length !== world.size,
       de: "Die Feldgröße ändern",
       en: "Change the grid size",
+    });
+  }
+  const max = objective.maxEpisodes;
+  if (max !== undefined) {
+    const over = used > max && efficientStreak < objective.efficientEpisodes;
+    requirements.push({
+      id: "episodes",
+      done: efficientStreak >= objective.efficientEpisodes,
+      de: over ? `Mehr als ${max} Episoden gebraucht. Setz den Rover zurück und ändere etwas.` : `In höchstens ${max} Episoden (${Math.min(used, max)}/${max})`,
+      en: over ? `More than ${max} episodes used. Reset the rover and change something.` : `Within ${max} episodes (${Math.min(used, max)}/${max})`,
     });
   }
   requirements.push({

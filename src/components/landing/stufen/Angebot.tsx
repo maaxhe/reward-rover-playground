@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useStrecke } from "@/hooks/useStrecke";
-import type { Stufe } from "./stufe";
+import type { Stufe } from "@/lib/stufe";
 import "../Strecke.css";
 
 type T = (de: string, en: string) => string;
@@ -44,10 +44,22 @@ function allein(stufe: Stufe, t: T): Eintrag[] {
     titel: t("Mähwin programmieren", "Program Mähwin"),
     text: t("Bring einen Mähroboter mit Blöcken nach Hause. 10 Minuten.", "Bring a robot mower home with blocks. 10 minutes."),
   };
-  const level: Eintrag = {
-    zu: "/spiel",
-    titel: t("Die zehn Level", "The ten levels"),
-    text: t("Stell die Regler, bis der Rover den Weg kennt. Die ersten zwei dauern 12 Minuten.", "Set the dials until the rover knows the way. The first two take 12 minutes."),
+  const level: Record<Stufe, Eintrag> = {
+    unter: {
+      zu: "/spiel",
+      titel: t("Die acht Level", "The eight levels"),
+      text: t("Stell die Neugier ein und bau dem Rover eigene Felder. Die ersten zwei dauern 12 Minuten.", "Set the curiosity and build boards for the rover. The first two take 12 minutes."),
+    },
+    mittel: {
+      zu: "/spiel",
+      titel: t("Die zehn Level", "The ten levels"),
+      text: t("Stell die Regler, bis der Rover den Weg kennt. Die ersten zwei dauern 12 Minuten.", "Set the dials until the rover knows the way. The first two take 12 minutes."),
+    },
+    ober: {
+      zu: "/spiel",
+      titel: t("Acht Versuche im Spiel", "Eight experiments in the game"),
+      text: t("Stell alle drei Regler selbst ein und erklär, warum es klappt.", "Set all three dials yourself and explain why it works."),
+    },
   };
   const versuch: Record<Stufe, Eintrag> = {
     unter: {
@@ -66,7 +78,7 @@ function allein(stufe: Stufe, t: T): Eintrag[] {
       text: t("Vergleich fünf Einstellungen mit je 200 Rovern. 20 Minuten.", "Compare five settings with 200 rovers each. 20 minutes."),
     },
   };
-  return stufe === "ober" ? [versuch.ober, level] : [versuch[stufe], maehwin, level];
+  return stufe === "ober" ? [versuch.ober, level.ober] : [versuch[stufe], maehwin, level[stufe]];
 }
 
 function halte(eintraege: Eintrag[], lehrkraft?: true) {
@@ -97,7 +109,7 @@ export function Angebot({ stufe, waehle, translate: t }: { stufe: Stufe; waehle:
   return (
     <section className="section angebot" aria-label={t("Aufgaben", "Activities")}>
       <div className="st-kopf" data-lehrkraft="">
-        <h2 id="klasse-titel">{t("Welche Klasse?", "Which year?")}</h2>
+        <h2 id="klasse-titel">{t("Für welche Klasse?", "For which year?")}</h2>
         <div className="st-schalter" role="group" aria-labelledby="klasse-titel">
           {wahl.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={stufe === id} onClick={() => waehle(id)}>

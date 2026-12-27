@@ -1,22 +1,39 @@
 import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isFirstVisit, markIntroSeen } from "@/lib/firstVisit";
+import { knownStufe, useKnownStufe } from "@/lib/stufe";
 import { RLGuideDialog } from "./RLGuideDialog";
+import { StufenFrage } from "./StufenFrage";
 
-/** Opens the four playable examples by itself on the very first visit. Links to a certain spot (#…) go straight there. */
-export function FirstVisitGuide({ onClose }: { onClose?: () => void }) {
+/** Whether something comes before the game: the question for the year group, the examples or both. Links to a certain spot (#…) go straight there. */
+export const introPending = () => !window.location.hash && (isFirstVisit() || !knownStufe());
+
+interface Props {
+  onClose?: () => void;
+  /** On the start page the year group can be picked on the page itself, so known visitors are not stopped there. */
+  onlyFirst?: boolean;
+}
+
+/** First the year group, then its playable examples. Whoever has seen the examples is only asked for the year group. */
+export function FirstVisitGuide({ onClose, onlyFirst = false }: Props) {
   const { translate, isEnglish, setLanguage } = useLanguage();
-  const [open, setOpen] = useState(() => isFirstVisit() && !window.location.hash);
+  const stufe = useKnownStufe();
+  const [open, setOpen] = useState(() => introPending() && (isFirstVisit() || !onlyFirst));
   if (!open) return null;
+  const close = () => {
+    setOpen(false);
+    onClose?.();
+  };
+  const toggleLanguage = () => setLanguage(isEnglish ? "de" : "en");
+  if (!stufe) return <StufenFrage translate={translate} toggleLanguage={toggleLanguage} onDone={() => !isFirstVisit() && close()} />;
   return (
     <RLGuideDialog
       open
-      intro={{ toggleLanguage: () => setLanguage(isEnglish ? "de" : "en") }}
+      intro={{ toggleLanguage }}
       onOpenChange={(next) => {
         if (next) return;
         markIntroSeen();
-        setOpen(false);
-        onClose?.();
+        close();
       }}
       translate={translate}
     />

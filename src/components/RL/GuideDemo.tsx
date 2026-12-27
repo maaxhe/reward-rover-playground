@@ -33,6 +33,8 @@ interface Props {
   alreadyDone?: boolean;
   /** First visit: fewer runs and a faster rover, so nobody waits a minute per example. */
   quick?: boolean;
+  /** No Greek letters next to the dials. */
+  plain?: boolean;
 }
 
 /** Runs the rover must finish before the demo counts as played. */
@@ -63,7 +65,7 @@ const Nudge = ({ text }: { text: string }) => (
  * A live Q-learning rover for the explainer: the real learning step from the game, a few dials,
  * and numbers that show what the dials do. Pauses itself while scrolled out of view.
  */
-export function GuideDemo({ world, initial, dials = [], consumeRewards = true, translate: t, nudge, caption, onComplete, alreadyDone = false, quick = false }: Props) {
+export function GuideDemo({ world, initial, dials = [], consumeRewards = true, translate: t, nudge, caption, onComplete, alreadyDone = false, quick = false, plain = false }: Props) {
   const runsNeeded = quick ? QUICK_RUNS_NEEDED : DEMO_RUNS_NEEDED;
   const [touched, setTouched] = useState(false);
   const fresh = useCallback((): PlaygroundState => ({ ...worldToState(world), isRunning: true }), [world]);
@@ -181,7 +183,7 @@ export function GuideDemo({ world, initial, dials = [], consumeRewards = true, t
               <div key={d} className="space-y-2">
                 <div className="flex items-baseline justify-between gap-3">
                   <label className="text-base font-semibold">
-                    <span className="mr-2 text-2xl font-extrabold text-primary">{meta.symbol}</span>
+                    {!plain && <span className="mr-2 text-2xl font-extrabold text-primary">{meta.symbol}</span>}
                     {t(meta.de, meta.en)}
                   </label>
                   <span className="text-lg font-bold tabular-nums text-primary">{settings[d].toFixed(2)}</span>

@@ -1,7 +1,7 @@
 import { SelbstRover } from "./SelbstRover";
 import { WasZaehlt } from "./WasZaehlt";
 import { Versuchsreihe } from "./Versuchsreihe";
-import type { Stufe } from "./stufe";
+import type { Stufe } from "@/lib/stufe";
 import "./Stufen.css";
 
 /** Der Versuch zur Klasse, die oben auf der Seite gewählt ist (Angebot.tsx). */

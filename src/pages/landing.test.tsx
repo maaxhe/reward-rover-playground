@@ -105,20 +105,51 @@ describe("landing page", () => {
 describe("first visit", () => {
   beforeEach(() => localStorage.clear());
 
-  it("opens the examples first and lets you on only after playing", () => {
+  it("asks for the year group, then opens its examples and lets you on only after playing", () => {
     renderLanding();
+    expect(screen.queryByText(/Beispiel 1/)).toBeNull();
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Klasse 7 bis 10"));
     expect(screen.getByText(/Beispiel 1 von 4/)).toBeTruthy();
     expect((screen.getByText("Nächstes Beispiel") as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("goes on where you stopped and ends with the start button", () => {
+  it("shows years 5 and 6 two examples without Greek letters", () => {
+    renderLanding();
+    fireEvent.click(within(screen.getByRole("dialog")).getByText("Klasse 5 und 6"));
+    expect(screen.getByText(/Beispiel 1 von 2/)).toBeTruthy();
+    expect(screen.getByRole("dialog").textContent).not.toMatch(/[αγε]|Q-Tabelle/);
+    cleanup();
+    localStorage.setItem("rr:guide:done", "1");
+    renderLanding();
+    expect(screen.getByText(/Beispiel 2 von 2/)).toBeTruthy();
+    expect(screen.getByRole("dialog").textContent).not.toMatch(/[αγε]|Epsilon/);
+  });
+
+  it("does not ask again when the link names the year group, and remembers it", () => {
+    window.history.replaceState(null, "", "/?stufe=ober");
+    renderLanding();
+    expect(screen.getByText(/Beispiel 1 von 4/)).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+    expect(localStorage.getItem("coxilab-stufe")).toBe("ober");
+  });
+
+  it("goes on where you stopped and ends with the start button, for the sixth form after the rule", () => {
+    localStorage.setItem("coxilab-stufe", "mittel");
     localStorage.setItem("rr:guide:done", "3");
     renderLanding();
     expect(screen.getByText(/Beispiel 4 von 4/)).toBeTruthy();
     expect((screen.getByText("Jetzt anfangen") as HTMLButtonElement).disabled).toBe(true);
+    cleanup();
+    localStorage.setItem("coxilab-stufe", "ober");
+    localStorage.setItem("rr:guide:done", "4");
+    renderLanding();
+    fireEvent.click(screen.getByText("Weiter"));
+    expect(screen.getByText(/die Regel dahinter/)).toBeTruthy();
+    expect((screen.getByText("Jetzt anfangen") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("can be skipped and stays away afterwards", () => {
+    localStorage.setItem("coxilab-stufe", "mittel");
     renderLanding();
     fireEvent.click(within(screen.getByRole("dialog")).getByText("Überspringen"));
     expect(screen.queryByText(/Beispiel 1 von 4/)).toBeNull();
@@ -130,7 +161,7 @@ describe("first visit", () => {
   it("does not bother people who already played", () => {
     localStorage.setItem("rr-max-unlocked-level", "3");
     renderLanding();
-    expect(screen.queryByText(/Beispiel 1 von 4/)).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 
