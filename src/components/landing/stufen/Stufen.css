@@ -1,6 +1,6 @@
 .st-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 2rem; margin-bottom: 1.6rem; }
 .landing .st-kopf h2 { margin: 0; }
-.st-schalter { display: inline-flex; border: 2px solid var(--tinte); border-radius: 99px; overflow: hidden; background: var(--karte); }
+.st-schalter { display: inline-flex; border: 2px solid var(--tinte); border-radius: 7px; overflow: hidden; background: var(--karte); }
 .st-schalter button { min-height: 2.9rem; padding: 0.35rem 1.2rem; border: 0; background: none; color: var(--tinte); font: 600 1.05rem/1.1 "Barlow", sans-serif; cursor: pointer; transition: background 0.15s ease-out, color 0.15s ease-out; }
 .st-schalter button + button { border-left: 2px solid var(--tinte); }
 .st-schalter button[aria-pressed="true"] { background: var(--tinte); color: var(--papier); }
@@ -16,19 +16,20 @@
 .st-zwei { display: grid; gap: 1.4rem 3rem; margin-top: 1.4rem; align-items: start; }
 @media (min-width: 50rem) { .st-zwei { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .st-zwei.st-labor { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
 
-.st-brett { position: relative; display: grid; width: 100%; user-select: none; }
-.st-feld { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid transparent; background-clip: padding-box; border-radius: 12px; color: var(--grau); font: 800 1.2rem/1 var(--display); }
-.st-feld.zu { background: var(--flaeche-tief); background-clip: padding-box; color: color-mix(in srgb, var(--tinte) 55%, transparent); box-shadow: none; }
-.st-feld.rr-wall { background-clip: padding-box; }
-.st-feld.spur { background: var(--flaeche); background-clip: padding-box; }
+.st-brett { position: relative; display: grid; width: 100%; user-select: none; border: 10px solid var(--tisch); }
+.st-feld { display: grid; place-items: center; aspect-ratio: 1; color: var(--grau); font: 800 1.2rem/1 var(--display); }
+.st-feld.zu { --k: #4f8a6d; color: #d9edd9; font-size: 1.35rem; }
+.st-feld.spur:not(:has(span)) { --k: var(--spur); }
+.stufen-feld { --spur: #cfe6c9; }
+[data-theme="dark"] .stufen-feld { --spur: #3f7a66; }
 .st-rover { position: absolute; left: 0; top: 0; display: grid; place-items: center; pointer-events: none; transition: transform 0.18s ease-out; }
-.st-spiel { border-radius: 14px; max-width: 24.6rem; }
+.st-spiel { max-width: 24.6rem; }
 
 .st-lauf { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.4rem; }
 .st-zahl { margin: 0; min-width: 7rem; font-size: 1.1rem; }
 .st-zahl b { display: block; font: 800 4rem/0.9 var(--display); }
 .st-kreuz { display: grid; grid-template-columns: repeat(3, 3.3rem); grid-template-rows: repeat(2, 3.3rem); gap: 0.35rem; }
-.st-kreuz button { display: grid; place-items: center; border: 2px solid var(--tinte); border-radius: 12px; background: var(--karte); color: var(--tinte); cursor: pointer; touch-action: manipulation; transition: transform 0.1s ease-out; }
+.st-kreuz button { display: grid; place-items: center; border: 2px solid var(--tinte); border-radius: 7px; background: var(--karte); color: var(--tinte); cursor: pointer; touch-action: manipulation; transition: transform 0.1s ease-out; }
 .st-kreuz button:active { transform: scale(0.95); background: var(--flaeche); }
 .st-kreuz button:disabled { opacity: 0.4; cursor: default; }
 .st-kreuz svg { width: 1.6rem; }
@@ -37,14 +38,14 @@
 .st-kreuz [data-r="2"] { grid-area: 2 / 2; }
 .st-kreuz [data-r="3"] { grid-area: 2 / 1; }
 
-.st-vergleich { margin-top: 1.6rem; padding: 0 1.3rem 1.3rem; border: 2px solid var(--tinte); border-radius: var(--r); background: var(--karte); }
+.st-vergleich { margin-top: 1.6rem; padding: 0.3rem 1.6rem 1.6rem; background: var(--karte); clip-path: polygon(0.3% 5px, 99.6% 0, 100% calc(100% - 4px), 38% 100%, 0 calc(100% - 6px)); }
 .st-vergleich p { max-width: 44rem; margin: 0.8rem 0 0; }
 .st-vergleich table { width: 100%; max-width: 44rem; border-collapse: collapse; text-align: left; table-layout: fixed; }
 .st-vergleich th:first-child { width: 4.2rem; }
 .st-vergleich td { padding: 0.3rem 0.8rem 0.3rem 0; white-space: nowrap; }
-.st-vergleich td i { display: inline-block; height: 1.1rem; max-width: calc(100% - 2.8rem); min-width: 5px; border-radius: 4px; vertical-align: middle; }
+.st-vergleich td i { display: inline-block; height: 1.1rem; max-width: calc(100% - 2.8rem); min-width: 5px; clip-path: polygon(0 6%, 100% 0, 99% 100%, 1% 92%); vertical-align: middle; }
 .st-vergleich td i[data-wer="du"] { background: var(--violet); }
-.st-vergleich td i[data-wer="rover"] { background: #f5c518; box-shadow: inset 0 0 0 1.5px var(--tinte); }
+.st-vergleich td i[data-wer="rover"] { background: #e2a91c; }
 .st-vergleich td span { margin-left: 0.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .st-regler { display: block; margin-bottom: 0.5rem; }
@@ -53,7 +54,7 @@
 .st-regler input { display: block; width: 100%; height: 2.75rem; accent-color: var(--tinte); cursor: pointer; }
 .st-auftraege { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .st-auftraege li { display: grid; grid-template-columns: 1.7rem 1fr; gap: 0.7rem; }
-.st-auftraege i { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--tinte); border-radius: 8px; font: 800 1.05rem/1 "Barlow", sans-serif; color: #12352a; }
+.st-auftraege i { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--tinte); border-radius: 4px; font: 800 1.05rem/1 "Barlow", sans-serif; color: #12352a; }
 .st-auftraege [data-ok] i { background: #5cb68e; }
 
 .stufen-feld { --k-a: #7a4fb5; --k-b: #b4531b; --k-c: #1f6fae; --k-d: #63706a; --k-e: #12352a; }
@@ -64,7 +65,7 @@
 .stufen-feld [data-art="d"] { --k: var(--k-d); }
 .stufen-feld [data-art="e"] { --k: var(--k-e); }
 .st-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.st-chips button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.3rem 0.9rem; border: 2px solid var(--tinte); border-radius: 12px; background: transparent; color: var(--tinte); font: 600 1rem/1.1 "Barlow", sans-serif; cursor: pointer; }
+.st-chips button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.3rem 0.9rem; border: 2px solid var(--tinte); border-radius: 7px; background: transparent; color: var(--tinte); font: 600 1rem/1.1 "Barlow", sans-serif; cursor: pointer; }
 .st-chips button svg { width: 26px; opacity: 0.35; }
 .st-chips button path { stroke: var(--k); stroke-width: 4; stroke-dashoffset: 0; }
 .st-chips button[aria-pressed="true"] { background: var(--flaeche); }

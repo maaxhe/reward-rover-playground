@@ -53,7 +53,7 @@ export function Versuchsreihe({ translate: t }: { translate: T }) {
       </p>
       <div className="st-zwei st-labor">
         <div>
-          <Brett welt={LABOR} rover={[0, 2]} label={t("Start unten links, kleiner Schatz zwei Felder daneben, großer Schatz oben rechts.", "Start bottom left, small treasure two tiles away, big treasure top right.")} />
+          <Brett welt={LABOR} rover={[0, 2]} schatz label={t("Start unten links, kleiner Schatz zwei Felder daneben, großer Schatz oben rechts.", "Start bottom left, small treasure two tiles away, big treasure top right.")} />
           <h4>{t("Neugier", "Curiosity")}</h4>
           <div className="st-chips" role="group" aria-label={t("Neugier", "Curiosity")}>
             {ARTEN.map((a) => (

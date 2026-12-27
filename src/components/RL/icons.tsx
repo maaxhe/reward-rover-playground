@@ -25,25 +25,25 @@ const Svg = ({ className, children, filled = false }: IconProps & { children: Re
   </svg>
 );
 
-/** Reward: the diamond from the board. */
+/** Reward: a sweet, as on the board. */
 export const RewardIcon = ({ className }: IconProps) => (
   <Svg className={className} filled>
-    <rect x="6" y="6" width="12" height="12" rx="1.6" transform="rotate(45 12 12)" />
+    <path d="M7.500 8.500 12 7l4.500 1.500L21.500 5l-1 7 1 7-5-3.500L12 17l-4.500-1.500L2.500 19l1-7-1-7z" />
   </Svg>
 );
 
-/** Penalty: the cross from the board. */
+/** Penalty: a plain cross. */
 export const PenaltyIcon = ({ className }: IconProps) => (
   <Svg className={className}>
     <path d="M6 6l12 12M18 6L6 18" strokeWidth={4.2} strokeLinecap="butt" />
   </Svg>
 );
 
-/** Wall: a hatched block. */
+/** Wall: stones. */
 export const WallIcon = ({ className }: IconProps) => (
   <Svg className={className}>
     <rect x="4" y="4" width="16" height="16" rx="2" />
-    <path d="M4.500 11.500l7-7M6 18l12-12M12.500 19.500l7-7" strokeWidth={1.8} />
+    <path d="M4 9.500h16M4 14.500h16M11 4v5.500M15 9.500v5M9 14.500V20" strokeWidth={1.8} />
   </Svg>
 );
 

@@ -2119,10 +2119,10 @@ const handleActiveBonusClick = useCallback(() => {
 
   // Grid-Layout: Bei größeren Feldern wird die Playground-Spalte breiter
   const gridCols = tileSize === 's'
-    ? 'xl:grid-cols-[minmax(260px,1fr)_auto_minmax(260px,1fr)]'
+    ? 'xl:grid-cols-[minmax(232px,1fr)_auto_minmax(232px,1fr)]'
     : tileSize === 'm'
-    ? 'xl:grid-cols-[minmax(260px,0.7fr)_auto_minmax(260px,0.7fr)]'
-    : 'xl:grid-cols-[minmax(260px,0.5fr)_auto_minmax(260px,0.5fr)]';
+    ? 'xl:grid-cols-[minmax(232px,0.7fr)_auto_minmax(232px,0.7fr)]'
+    : 'xl:grid-cols-[minmax(232px,0.5fr)_auto_minmax(232px,0.5fr)]';
 
   const leftComparisonGridSize = comparisonState.left.grid.length;
   const rightComparisonGridSize = comparisonState.right.grid.length;
@@ -2206,7 +2206,7 @@ const handleActiveBonusClick = useCallback(() => {
   };
 
   const randomHud = mode === "random" && (
-    <Card className="rounded-xl border border-border bg-card/95 p-6 text-foreground">
+    <Card className="rounded-xl bg-card/95 p-6 text-foreground">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-3">
           <h3 className="text-lg font-bold gradient-text">
@@ -2335,7 +2335,7 @@ const handleActiveBonusClick = useCallback(() => {
           <DialogHeader>
             <div className="flex items-center justify-between">
               <DialogTitle className="text-2xl font-bold">{currentSlide?.title}</DialogTitle>
-              <div className="flex items-center gap-2 rounded-full border border-border/60 bg-card px-3 py-1.5">
+              <div className="flex items-center gap-2 rounded-md bg-card px-3 py-1.5">
                 <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {translate("English", "English")}
                 </span>
@@ -2531,7 +2531,7 @@ const handleActiveBonusClick = useCallback(() => {
       <div className="bg-[var(--gradient-main)] pb-12">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pt-6">
         {/* Kopfzeile: nur Titel und leise Links; Erklärung und Konto bleiben einen Klick entfernt */}
-        <div className="rounded-xl border border-border bg-card/95 p-4 sm:px-5">
+        <div className="rounded-xl bg-card p-4 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex items-center gap-3">
               <Target className="h-6 w-6 text-primary" />
@@ -2582,7 +2582,7 @@ const handleActiveBonusClick = useCallback(() => {
           <Collapsible open={showIntro} onOpenChange={setShowIntro}>
             <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
               <div className="grid md:grid-cols-2 gap-6 pt-3">
-                <Card className="rounded-2xl border-2 border-border bg-secondary p-5 shadow-soft ">
+                <Card className="rounded-2xl bg-secondary p-5 ">
                   <h3 className="text-lg font-bold text-foreground mb-2 flex items-center gap-2">
                     {translate(
                       "Exploration vs. Exploitation",
@@ -2611,7 +2611,7 @@ const handleActiveBonusClick = useCallback(() => {
                     )}
                   </p>
                 </Card>
-                <Card className="rounded-2xl border-2 border-border bg-secondary p-5 shadow-soft ">
+                <Card className="rounded-2xl bg-secondary p-5 ">
                   <h3 className="text-lg font-bold text-foreground mb-2 flex items-center gap-2">
                     {translate("Three Modes to Explore", "Three modes to explore")}
                   </h3>
@@ -2725,7 +2725,7 @@ const handleActiveBonusClick = useCallback(() => {
               </Button>
             </div>
             <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
-              <Card className="rounded-lg border border-border bg-secondary/20 p-4">
+              <Card className="rounded-lg bg-secondary/40 p-4">
                 <Collapsible open={comparisonPresetsOpen} onOpenChange={setComparisonPresetsOpen} className="space-y-2">
                   <CollapsibleTrigger asChild>
                     <Button
@@ -2764,7 +2764,7 @@ const handleActiveBonusClick = useCallback(() => {
                   </CollapsibleContent>
                 </Collapsible>
               </Card>
-              <Card className="rounded-lg border border-border bg-secondary/20 p-4">
+              <Card className="rounded-lg bg-secondary/40 p-4">
                 <Label className="text-base font-semibold text-foreground">
                   {translate("Geschwindigkeit", "Speed")}
                 </Label>
@@ -2785,7 +2785,7 @@ const handleActiveBonusClick = useCallback(() => {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
             {/* Left Rover */}
-            <Card className="rounded-xl border border-border bg-card/95 p-4 text-foreground max-h-[calc(100vh-12rem)] overflow-y-auto">
+            <Card className="rounded-xl bg-card/95 p-4 text-foreground max-h-[calc(100vh-12rem)] overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-primary">{comparisonState.left.name}</h2>
                 <Button
@@ -3040,7 +3040,7 @@ const handleActiveBonusClick = useCallback(() => {
             </Card>
 
             {/* Right Rover */}
-            <Card className="rounded-xl border border-border bg-card/95 p-4 text-foreground max-h-[calc(100vh-12rem)] overflow-y-auto">
+            <Card className="rounded-xl bg-card/95 p-4 text-foreground max-h-[calc(100vh-12rem)] overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-primary">{comparisonState.right.name}</h2>
                 <Button
@@ -3293,7 +3293,7 @@ const handleActiveBonusClick = useCallback(() => {
                 </div>
               </div>
             </Card>
-            <Card className="md:col-span-2 rounded-xl border border-border bg-card/95 p-6 text-foreground">
+            <Card className="md:col-span-2 rounded-xl bg-card/95 p-6 text-foreground">
               <div className="flex flex-col gap-4">
                 <div>
                   <h3 className="text-lg font-semibold text-foreground">
@@ -3453,7 +3453,7 @@ const handleActiveBonusClick = useCallback(() => {
 
         {randomHud}
         {mode === "playground" && (
-          <Card className="rounded-xl border border-border bg-card/95 p-6 text-foreground">
+          <Card className="rounded-xl bg-card/95 p-6 text-foreground">
             <button
               type="button"
               onClick={() => setShowPlaygroundStatsCard((prev) => !prev)}
@@ -3512,7 +3512,7 @@ const handleActiveBonusClick = useCallback(() => {
             <Card
               ref={consoleScrollRef}
               className={cn(
-                "flex flex-col gap-4 rounded-xl border border-border bg-card/95 p-6 text-foreground overflow-y-auto",
+                "flex flex-col gap-4 rounded-xl bg-card p-5 text-foreground overflow-y-auto",
                 "h-auto", showConsolePanel && "xl:min-h-[var(--console-height)]",
                 mode === "comparison" && "pointer-events-none opacity-75 grayscale",
               )}
@@ -3577,7 +3577,7 @@ const handleActiveBonusClick = useCallback(() => {
             {/* Verlaufsdiagramm (im Playground sitzt es in der Statistik-Kachel) */}
             {mode !== "playground" && randomState.episodeHistory.length > 0 && (
               <Collapsible open={showRewardHistory} onOpenChange={setShowRewardHistory}>
-                <Card className="rounded-lg border border-border bg-card p-4">
+                <Card className="rounded-lg bg-card p-4">
                   <CollapsibleTrigger className="w-full">
                     <div className="flex items-center justify-between cursor-pointer">
                       <h3 className="text-base font-bold text-foreground">
@@ -3599,7 +3599,7 @@ const handleActiveBonusClick = useCallback(() => {
             )}
 
             {mode === "random" && (
-              <Card className="rounded-lg border border-border bg-card p-4 space-y-3">
+              <Card className="rounded-lg bg-card p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-foreground">
                     {translate("Live-Challenge", "Live challenge")}
@@ -3644,7 +3644,7 @@ const handleActiveBonusClick = useCallback(() => {
 
             {/* An empty leaderboard is just a box saying "nothing here", so it only appears with entries. */}
             {activeLeaderboardEntries.length > 0 && (
-            <Card className="rounded-lg border border-border bg-secondary/20 p-3 space-y-3">
+            <Card className="rounded-lg bg-secondary/40 p-3 space-y-3">
               <div
                 className="flex items-center justify-between cursor-pointer"
                 onClick={() => setShowLeaderboard(!showLeaderboard)}
@@ -3735,7 +3735,7 @@ const handleActiveBonusClick = useCallback(() => {
           <Card
             style={{ ["--board-height" as string]: `${cardHeight}px` }}
             className={cn(
-              "flex flex-col rounded-xl border border-border bg-card/95 p-4 sm:p-6 text-foreground w-full h-auto xl:h-[var(--board-height)] xl:w-fit mx-auto overflow-x-hidden overflow-y-auto",
+              "flex flex-col rounded-xl bg-card p-4 sm:p-6 text-foreground w-full h-auto xl:h-[var(--board-height)] xl:w-fit mx-auto overflow-x-hidden overflow-y-auto",
               mode === "comparison" && "pointer-events-none opacity-75 grayscale",
             )}
           >
@@ -3758,7 +3758,7 @@ const handleActiveBonusClick = useCallback(() => {
               tabIndex={0}
               role="application"
               aria-label={translate("Reward Rover Spielfeld", "Reward Rover playfield")}
-              className="rounded-lg border border-border bg-background/80 p-4 shadow-soft focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow w-full max-w-full mx-auto select-none"
+              className="rr-tisch p-4 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow w-full max-w-full mx-auto select-none"
               style={{
                 maxWidth: gridPixelDimension + 40,
               }}
@@ -3896,8 +3896,8 @@ const handleActiveBonusClick = useCallback(() => {
             )}
           </Card>
 
-          {/* Mobile action bar: pinned to the bottom of the screen, so Start is always in reach (phones only) */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-background/95 p-3 xl:hidden">
+          {/* Mobile action bar: pinned to the bottom of the screen, so Start is always in reach (phones and tablets, below xl) */}
+          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-background p-3 xl:hidden">
             {(() => {
               const playground = mode === "playground";
               const running = playground ? playgroundState.isRunning : randomState.isRunning;
@@ -3933,7 +3933,7 @@ const handleActiveBonusClick = useCallback(() => {
               ref={settingsScrollRef}
               data-tutorial="settings"
               className={cn(
-                "flex flex-col gap-4 rounded-xl border border-border bg-card/95 p-6 text-foreground overflow-y-auto",
+                "flex flex-col gap-4 rounded-xl bg-card p-6 text-foreground overflow-y-auto",
                 "h-auto", showSettingsPanel && "xl:min-h-[var(--settings-height)]"
               )}
               style={{
@@ -4359,7 +4359,7 @@ const handleActiveBonusClick = useCallback(() => {
             )}
 
             {mode === "random" && (
-              <Card className="rounded-lg border border-border bg-card p-4">
+              <Card className="rounded-lg bg-card p-4">
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   <strong className="text-foreground">Level:</strong>{" "}
                   {translate(

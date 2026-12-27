@@ -39,7 +39,7 @@ const HomeContent = () => {
           {/* Mode Selection Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {/* Levels Mode */}
-            <Card className="p-6 border-border bg-card hover:bg-card/80 transition-colors cursor-pointer group"
+            <Card className="p-6 bg-card hover:bg-card/80 transition-colors cursor-pointer group"
               onClick={() => navigate("/app?mode=levels")}>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -60,7 +60,7 @@ const HomeContent = () => {
             </Card>
 
             {/* Free Mode */}
-            <Card className="p-6 border-border bg-card hover:bg-card/80 transition-colors cursor-pointer group"
+            <Card className="p-6 bg-card hover:bg-card/80 transition-colors cursor-pointer group"
               onClick={() => navigate("/app?mode=free")}>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">

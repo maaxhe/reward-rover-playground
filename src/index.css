@@ -9,7 +9,7 @@ All colors MUST be HSL.
 @layer base {
   /* Haltestelle: Aushangfahrplan-Stil von coxilab. Hellgrüne Fläche (die Rover-Linie), dunkelgrüne Tinte, dicke Rahmen, runde Ecken. */
   :root {
-    --background: 150 43% 97%;
+    --background: 146 34% 93%;
     --foreground: 161 49% 14%;
 
     --card: 0 0% 100%;
@@ -41,15 +41,14 @@ All colors MUST be HSL.
     --rr-oil: #f5c518;
     --rr-buoy: #12352a;
     --rr-glass: #12352a;
-    --rr-violet: #4a3a99;
-    --rr-candy: #ee9a5a;
     --ink: #12352a;
-    --tile-bg: #e4f3ea;
-    --tile-reward: #ee9a5a;
-    --tile-punishment: #e88080;
-    --tile-obstacle: #12352a;
+    --tile-bg: #fbf8ec;
+    --tisch: #8cc3a4;
+    --tile-reward: #e8633f;
+    --tile-punishment: #e5736d;
+    --tile-obstacle: #5f6e7b;
     --tile-agent: #f5c518;
-    --tile-goal: #cdeedc;
+    --tile-goal: #3b8a66;
     --tile-portal: #9a86dc;
     --tile-outline: rgba(18, 53, 42, 0.28);
     --tile-text-on-light: #12352a;
@@ -57,7 +56,7 @@ All colors MUST be HSL.
     --grid-line: 150 23% 78%;
     --visited: 153 38% 54%;
 
-    --gradient-main: linear-gradient(180deg, #f5fbf8, #f5fbf8);
+    --gradient-main: linear-gradient(180deg, #e8f3ec, #e8f3ec);
     --gradient-card: linear-gradient(135deg, #ffffff, #ffffff);
     --gradient-agent: linear-gradient(135deg, #f5c518, #f5c518);
 
@@ -68,18 +67,15 @@ All colors MUST be HSL.
     --shadow-medium: 0 4px 0 rgba(18, 53, 42, 0.14);
     --shadow-xl: 0 8px 0 rgba(18, 53, 42, 0.16);
 
-    --radius: 1rem;
+    --radius: 0.5rem;
 
     /* Seitenfarben für Landing und Umsteigeleiste (hell) */
-    --hz-papier: #f5fbf8;
+    --hz-papier: #e8f3ec;
     --hz-flaeche: #cdeedc;
     --hz-flaeche-tief: #b4e0c9;
     --hz-tinte: #12352a;
-    --hz-grau: #4d6a5f;
+    --hz-grau: #41604f;
     --hz-karte: #ffffff;
-    --wall-a: #12352a;
-    --wall-b: #ffffff;
-    --rover-ink: #12352a;
     color-scheme: light;
 
     --sidebar-background: 152 38% 92%;
@@ -116,8 +112,9 @@ All colors MUST be HSL.
 
     --ink: #e6f4ed;
     --rr-glass: #e6f4ed;
-    --tile-bg: #0b211b;
-    --tile-goal: #1d4a3f;
+    --tile-bg: #28584b;
+    --tisch: #0a1f19;
+    --tile-goal: #3b8a66;
     --tile-outline: rgba(230, 244, 237, 0.3);
     --tile-text-on-light: #e6f4ed;
     --tile-text-on-dark: #0f2a23;
@@ -136,8 +133,6 @@ All colors MUST be HSL.
     --hz-tinte: #e6f4ed;
     --hz-grau: #9bb8ac;
     --hz-karte: #153a31;
-    --wall-a: #e6f4ed;
-    --wall-b: #153a31;
     color-scheme: dark;
 
     --sidebar-background: #173d33;
@@ -183,7 +178,7 @@ All colors MUST be HSL.
   .bg-tile-empty { background-color: var(--tile-bg); }
   .bg-tile-reward { background-color: var(--tile-reward); }
   .bg-tile-punishment { background-color: var(--tile-punishment); }
-  .bg-tile-obstacle { background: repeating-linear-gradient(135deg, var(--wall-a) 0 3px, var(--wall-b) 3px 9px); }
+  .bg-tile-obstacle { background-color: var(--tile-obstacle); }
   .bg-tile-agent { background-color: var(--tile-agent); }
   .bg-tile-goal { background-color: var(--tile-goal); }
   .bg-tile-portal { background-color: var(--tile-portal); }
@@ -383,55 +378,51 @@ All colors MUST be HSL.
   }
 }
 
-/* Board shapes, shared by the playground, the classroom board and the legend.
-   They size themselves relative to their tile, so they work from 24px to 60px. */
-.rr-cell { background: var(--tile-bg); box-shadow: inset 0 0 0 1.5px var(--tile-outline); }
-/* Jede Kachelart hat eine eigene Farbe, damit man sie auf einen Blick unterscheidet. Die Formen darauf sind immer dunkel. */
-.rr-cell:has(.rr-goal) { background: #5cb68e; }
-.rr-cell:has(.rr-trap) { background: #e88080; }
-.rr-cell:has(.rr-candy) { background: #fbd9bb; }
-.rr-cell:has(.rr-portal) { background: #d9d0f5; }
-.rr-wall { background: repeating-linear-gradient(135deg, var(--wall-a) 0 3px, var(--wall-b) 3px 9px); }
-.rr-goal {
-  width: 70%;
-  height: 70%;
-  border-radius: 50%;
-  background: radial-gradient(circle, #12352a 0 16%, transparent 17% 36%, #12352a 37% 54%, transparent 55% 68%, #12352a 69% 100%);
-}
-.rr-candy { width: 38%; height: 38%; background: var(--rr-candy); border: 2px solid var(--rover-ink); transform: rotate(45deg); border-radius: 12%; }
-.rr-trap {
-  width: 44%;
-  height: 44%;
-  background: var(--rr-buoy);
-  clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
-}
-.rr-portal {
-  width: 66%;
-  height: 66%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--rr-violet) 0 14%, transparent 15% 32%, var(--rr-violet) 33% 48%, transparent 49% 62%, var(--rr-violet) 63% 80%, transparent 81%);
-}
-.rr-rover {
-  position: absolute;
-  width: 62%;
-  height: 62%;
-  background: var(--rr-oil);
-  border: 2px solid var(--rover-ink);
-  border-radius: 30% 30% 22% 22%;
-  z-index: 2;
-}
-.rr-rover::before,
-.rr-rover::after {
-  content: "";
-  position: absolute;
-  top: 30%;
-  width: 14%;
-  height: 14%;
-  background: var(--rover-ink);
-  border-radius: 50%;
-}
-.rr-rover::before { left: 27%; }
-.rr-rover::after { right: 27%; }
+/* Das Spielfeld ist aus Papier geschnitten (Bilder: npm run bilder, Regeln: scripts/papierschnitt/).
+   Gemeinsam für Spiel, Klassen-Challenge, Startseite und Legende. Alles richtet sich nach der Kachel, von 22 bis 70px. */
+.rr-tisch { background: var(--tisch); border: 0; border-radius: 3px; box-shadow: 2px 3px 0 rgba(19, 41, 64, 0.17); }
+.rr-cell, .rr-wall { --k: var(--tile-bg); --schnitt: polygon(1% 3%, 97% 0, 100% 97%, 3% 100%); position: relative; isolation: isolate; }
+.rr-cell::before, .rr-cell::after { content: ""; position: absolute; inset: 1.5px; background: var(--k); clip-path: var(--schnitt); z-index: -1; transition: background 0.2s; }
+.rr-cell::after { background: rgba(19, 41, 64, 0.2); transform: translate(1px, 1.5px); z-index: -2; }
+/* Jede Kachel anders geschnitten: sieben Schnitte, damit sich in keiner Feldgröße eine Spalte wiederholt */
+.rr-cell:nth-child(7n + 2) { --schnitt: polygon(0 0, 98% 3%, 97% 100%, 2% 97%); }
+.rr-cell:nth-child(7n + 3) { --schnitt: polygon(3% 1%, 100% 2%, 98% 98%, 0 100%); }
+.rr-cell:nth-child(7n + 4) { --schnitt: polygon(1% 2%, 58% 0, 99% 3%, 100% 99%, 2% 97%); }
+.rr-cell:nth-child(7n + 5) { --schnitt: polygon(2% 0, 97% 2%, 100% 100%, 42% 98%, 0 99%); }
+.rr-cell:nth-child(7n + 6) { --schnitt: polygon(0 4%, 100% 0, 97% 97%, 1% 100%); }
+.rr-cell:nth-child(7n) { --schnitt: polygon(2% 2%, 99% 0, 98% 62%, 100% 98%, 3% 100%); }
+.rr-cell:has(.rr-goal) { --k: #3b8a66; }
+.rr-cell:has(.rr-trap) { --k: #e5736d; }
+.rr-cell:has(.rr-candy) { --k: #f5c591; }
+.rr-cell:has(.rr-portal) { --k: #ddd3f7; }
+/* Mauern werfen keinen Kachelgrund, der Stein füllt das ganze Feld */
+.rr-wall::before, .rr-wall::after { display: none; }
+.rr-wall { background: url("./assets/schnitt/mauer-1.svg") center / 97% 97% no-repeat; }
+.rr-wall:nth-child(3n + 2) { background-image: url("./assets/schnitt/mauer-2.svg"); }
+.rr-wall:nth-child(3n) { background-image: url("./assets/schnitt/mauer-3.svg"); }
+.rr-goal, .rr-candy, .rr-trap, .rr-portal, .rr-rover, .rr-schatz-klein, .rr-schatz-gross { display: block; background: center / contain no-repeat; }
+.rr-goal { width: 86%; height: 86%; background-image: url("./assets/schnitt/ziel.svg"); }
+.rr-candy { width: 78%; height: 78%; background-image: url("./assets/schnitt/bonbon.svg"); }
+.rr-trap { width: 84%; height: 84%; background-image: url("./assets/schnitt/falle.svg"); }
+.rr-portal { width: 84%; height: 84%; background-image: url("./assets/schnitt/portal.svg"); }
+.rr-schatz-klein { width: 74%; height: 74%; background-image: url("./assets/schnitt/schatz-klein.svg"); }
+.rr-schatz-gross { width: 88%; height: 88%; background-image: url("./assets/schnitt/schatz-gross.svg"); }
+.rr-rover { position: absolute; width: 84%; height: 84%; background-image: url("./assets/schnitt/rover.svg"); z-index: 2; }
+/* Gelernte Richtung: drei geschnittene Pfeile, eingefärbt über die Maske, jeder etwas anders aufgeklebt (--w) */
+.rr-pfeil { --p: url("./assets/schnitt/pfeil-1.svg"); --r: 0deg; width: 56%; height: 56%; background: var(--rr-glass); -webkit-mask: var(--p) center / contain no-repeat; mask: var(--p) center / contain no-repeat; transform: rotate(calc(var(--r) + var(--w))); }
+.rr-pfeil[data-r="down"] { --r: 90deg; }
+.rr-pfeil[data-r="left"] { --r: 180deg; }
+.rr-pfeil[data-r="up"] { --r: -90deg; }
+.rr-cell { --w: 0deg; }
+.rr-cell:nth-child(3n + 1) .rr-pfeil { --p: url("./assets/schnitt/pfeil-2.svg"); }
+.rr-cell:nth-child(4n) .rr-pfeil { --p: url("./assets/schnitt/pfeil-3.svg"); }
+.rr-cell:nth-child(5n + 2) { --w: 4deg; }
+.rr-cell:nth-child(6n + 1) { --w: -5deg; }
+.rr-cell:nth-child(8n + 3) { --w: 2.5deg; }
+.rr-candy, .rr-trap, .rr-portal { transform: rotate(calc(var(--w, 0deg) * 2)); }
+/* Nicht jedes Stück klebt gleich fest */
+.rr-cell:nth-child(4n + 2)::after { transform: translate(1.5px, 2.5px); }
+.rr-cell:nth-child(5n)::after { transform: translate(0.5px, 1px); }
 
 .tile-value-badge {
   position: absolute;

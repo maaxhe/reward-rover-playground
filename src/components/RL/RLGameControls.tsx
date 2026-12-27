@@ -76,14 +76,15 @@ export const PlaygroundControls = ({
 }: PlaygroundControlsProps) => {
   const [moreOpen, setMoreOpen] = useState(false);
   return (
-    <div className="space-y-5">
-      <div className="hidden lg:block">
+    <div className="flex flex-col gap-5">
+      {/* Unter xl stehen Start, Schritt und Zurück schon in der festen Leiste am unteren Rand (RLGame) */}
+      <div className="hidden xl:block">
         <Button data-tutorial="start" className="w-full font-semibold" size="lg" onClick={state.isRunning ? onPause : onStart}>
           {state.isRunning ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
           {state.isRunning ? translate("Pause", "Pause") : translate("Start", "Start")}
         </Button>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="hidden grid-cols-2 gap-2 xl:grid">
         <Button variant="secondary" onClick={onStep} className="font-semibold">
           {translate("Schritt", "Step")}
         </Button>
@@ -193,14 +194,14 @@ export const RandomControls = ({
   numberFormatter,
   isSpeedrun,
 }: RandomControlsProps) => (
-  <div className="space-y-5">
-    <div className="hidden lg:block">
+  <div className="flex flex-col gap-5">
+    <div className="hidden xl:block">
       <Button className="w-full font-semibold" size="lg" onClick={state.isRunning ? onPause : onStart}>
         {state.isRunning ? <Pause className="mr-2 h-5 w-5" /> : <Play className="mr-2 h-5 w-5" />}
         {state.isRunning ? translate("Pause", "Pause") : translate("Start", "Start")}
       </Button>
     </div>
-    <div className="flex gap-2">
+    <div className="hidden gap-2 xl:flex">
       <Button variant="secondary" size="lg" onClick={onStep} className="flex-1 font-semibold">
         {translate("Schritt", "Step")}
       </Button>
@@ -336,7 +337,7 @@ export const ControlBar = ({
   if (levelMode) return null;
 
   return (
-    <div className="rounded-2xl border-2 border-border bg-card p-4 text-foreground">
+    <div className="rounded-2xl bg-card p-4 text-foreground">
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Button
           variant={mode === "playground" ? "default" : "outline"}

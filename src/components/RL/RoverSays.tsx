@@ -38,7 +38,7 @@ export function RoverSays({ history, shortest, translate: t }: Props) {
   }
 
   return (
-    <p className="max-w-xs border-l-2 border-primary pl-3 text-sm italic text-foreground/80" aria-live="polite">
+    <p className="max-w-xs text-sm text-foreground/80" aria-live="polite">
       {line}
     </p>
   );

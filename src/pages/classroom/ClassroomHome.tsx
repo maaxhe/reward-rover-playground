@@ -1,3 +1,4 @@
+import tiere from "@/assets/schnitt/tiere.svg";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,7 @@ const ClassroomHome = () => {
   return (
     <ClassroomShell>
       <div className="grid gap-6 md:grid-cols-2">
-        <Card className="space-y-4 rounded-2xl border-border bg-card p-5">
+        <Card className="flex flex-col space-y-4 rounded-2xl bg-card p-5 pb-0">
           <h2 className="text-xl font-bold">Mitspielen</h2>
           <p className="text-sm text-muted-foreground">
             Gib den Raum-Code deiner Lehrkraft ein. Im Raum bekommst du einen Tiernamen, einen Account brauchst du nicht.
@@ -105,9 +106,11 @@ const ClassroomHome = () => {
           <Button className="w-full" disabled={busy || code.length !== 4} onClick={join}>
             Beitreten
           </Button>
+          {/* Alle spielen unter Tiernamen, hier warten schon drei */}
+          <img src={tiere} alt="" width={420} height={130} className="!mt-auto block w-full max-w-sm self-center pt-6" />
         </Card>
 
-        <Card className="space-y-4 rounded-2xl border-border bg-card p-5">
+        <Card className="space-y-4 rounded-2xl bg-card p-5">
           <h2 className="text-xl font-bold">Raum erstellen (Lehrkraft)</h2>
           <p className="text-sm text-muted-foreground">
             Alle trainieren ihren Rover auf derselben Welt. Am Ende zählt ein fairer Test-Lauf, den der Server nachrechnet. Die Welt stellst du danach in der Lobby ein.
