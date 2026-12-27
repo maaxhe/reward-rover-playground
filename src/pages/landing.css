@@ -66,6 +66,8 @@
 .lr-controls button:hover { background: var(--flaeche); }
 .lr-best { margin-left: auto; font-size: 0.9rem; }
 
+.landing .guide-zeile { margin: 1.2rem 0 0; }
+
 /* Drei Einstiege: eine grüne Linie mit Haltestellen */
 .landing .section { padding: 3rem 0 0; }
 .landing h2 { font: 800 clamp(2rem, 5vw, 2.8rem)/1 var(--display); margin: 0 0 1.4rem; max-width: 22ch; text-wrap: balance; }

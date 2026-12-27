@@ -15,6 +15,13 @@ import tiere from "@/assets/schnitt/tiere.svg";
 
 const REPO_URL = "https://github.com/maaxhe/reward-rover-playground";
 
+/** The guide as a plain text link, twice on this page. */
+const GUIDE_LINK = {
+  size: "default",
+  variant: "outline",
+  className: "h-auto border-0 bg-transparent px-1 py-3 text-base font-bold text-inherit underline decoration-[3px] underline-offset-[5px] hover:bg-transparent hover:decoration-[5px]",
+} as const;
+
 const LandingContent = () => {
   const { translate, isEnglish, setLanguage } = useLanguage();
   const navigate = useNavigate();
@@ -65,7 +72,7 @@ const LandingContent = () => {
             <div className="cta-row">
               <Link to="/spiel" className="btn btn-primary">{translate("Mit Level 1 anfangen", "Start with level 1")}</Link>
               <Link to="/klasse" className="btn btn-ghost" data-lehrkraft="">{translate("Eine Klasse einladen", "Invite a class")}</Link>
-              <RLGuideButton size="default" variant="outline" className="h-auto border-0 bg-transparent px-1 py-3 text-base font-bold text-inherit underline decoration-[3px] underline-offset-[5px] hover:bg-transparent hover:decoration-[5px]" />
+              <RLGuideButton {...GUIDE_LINK} />
             </div>
           </div>
           <LiveRover translate={translate} />
@@ -81,6 +88,7 @@ const LandingContent = () => {
         <ErstProgrammieren translate={translate} />
 
         <Stufen translate={translate} />
+        <p className="guide-zeile"><RLGuideButton {...GUIDE_LINK} /></p>
 
         <section className="section" aria-labelledby="ways">
           <h2 id="ways">{translate("Wo möchtest du anfangen?", "Where do you want to start?")}</h2>

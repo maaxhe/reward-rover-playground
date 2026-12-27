@@ -35,3 +35,6 @@ server/public/robots.txt
 
 # Local Netlify folder
 .netlify
+
+# deploy.sh legt den Build hier ab
+/server/public/
