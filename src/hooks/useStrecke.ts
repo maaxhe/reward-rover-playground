@@ -16,17 +16,20 @@ const TEMPO = 150;
 
 /**
  * Eine kleine Bahn pendelt auf einer Haltestellen-Liste (<ul data-strecke> mit <li> als Haltestellen): Sie hält an jeder
- * Haltestelle, wendet am Ende und fährt zurück. Nicht bei "Bewegung reduzieren".
+ * Haltestelle, wendet am Ende und fährt zurück. Bei "Bewegung reduzieren" gibt es keine Bahn, nur das Gleis.
  * Maße aus der CSS: --sx = Mitte der Linie, --sy = Höhe des Rings ab Oberkante des Eintrags.
  * Sackgassen-Bahnhof (li.kat): Die Bahn biegt über den Gleisbogen in den Abzweig ein, hält am Prellbock und fährt über den
  * unteren Bogen der Gabel weiter nach unten auf die Linie. Maße: --gy = Mitte des waagerechten Gleises ab Oberkante, --lang = Länge des Abzweigs, --gleis = Gleisbreite.
+ * Unsichtbare Einträge (data-lehrkraft im Schülermodus) zählen nicht. Damit kein Gleis ins Leere führt, bekommt der erste sichtbare
+ * Eintrag data-anfang und der letzte data-ende, die CSS schneidet die Linie dort ab.
+ * Dieselbe Logik steht in strecke.js (ki-dilemma, coxilab, ki-bias) und im anderen React-Werkzeug. Änderungen in alle übernehmen.
  * `abhaengig` startet die Bahn neu, wenn sich die Haltestellen ändern.
  */
 export function useStrecke(ref: RefObject<HTMLUListElement | null>, abhaengig: unknown = 0) {
   useEffect(() => {
     const ul = ref.current;
     if (!ul || ul.children.length < 2) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const ruhig = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     const px = (wert: string, bezug: Element) => {
       const p = document.createElement("span");
@@ -41,18 +44,29 @@ export function useStrecke(ref: RefObject<HTMLUListElement | null>, abhaengig: u
     zug.className = "zug";
     zug.setAttribute("aria-hidden", "true");
     zug.innerHTML = '<div class="k"><span></span><span></span></div>';
-    ul.appendChild(zug);
+    if (!ruhig) ul.appendChild(zug);
 
     let weg: Punkt[] = [];
     let ort = { x: 0, y: 0, w: 0 };
     let idx = 0, warte = 0.5, letzte = 0, raf = 0, richtung = 1;
     let laeuft = false, sichtbar = false;
 
+    let bekannt: Element[] = []; // Halte bei der letzten Messung
+
+    const halte = () => Array.from(ul.children).filter((el) => el.tagName === "LI" && el.getClientRects().length > 0);
+    const raender = (liste: Element[]) => {
+      for (const el of Array.from(ul.children)) {
+        el.toggleAttribute("data-anfang", el === liste[0]);
+        el.toggleAttribute("data-ende", el === liste[liste.length - 1]);
+      }
+    };
     const messen = () => {
       const cs = getComputedStyle(ul), ur = ul.getBoundingClientRect();
-      const liste = Array.from(ul.children).filter((el) => el !== zug && el.tagName === "LI");
+      const liste = halte();
       weg = [];
+      bekannt = liste;
       if (!liste.length) return;
+      raender(liste);
       const x = liste[0].getBoundingClientRect().left - ur.left + px(cs.getPropertyValue("--sx").trim() || "15px", ul);
       const sy = px(cs.getPropertyValue("--sy").trim() || "1.3rem", ul);
       liste.forEach((el, nr) => {
@@ -150,17 +164,19 @@ export function useStrecke(ref: RefObject<HTMLUListElement | null>, abhaengig: u
     neustart();
 
     let groesse = ul.getBoundingClientRect();
+    // Neu messen, wenn sich die Größe ändert oder andere Halte zu sehen sind
     const ro = typeof ResizeObserver !== "undefined"
       ? new ResizeObserver(() => {
-          const r = ul.getBoundingClientRect();
-          if (Math.abs(r.width - groesse.width) < 1 && Math.abs(r.height - groesse.height) < 1) return;
+          const r = ul.getBoundingClientRect(), jetzt = halte();
+          const gleich = jetzt.length === bekannt.length && jetzt.every((el, i) => el === bekannt[i]);
+          if (gleich && Math.abs(r.width - groesse.width) < 1 && Math.abs(r.height - groesse.height) < 1) return;
           groesse = r;
           neustart();
         })
       : null;
     ro?.observe(ul);
     // Lange Listen (alle Berufe) sind nie zu 20 % im Bild: schon bei jedem sichtbaren Stück fahren.
-    const io = typeof IntersectionObserver !== "undefined"
+    const io = !ruhig && typeof IntersectionObserver !== "undefined"
       ? new IntersectionObserver((es) => { sichtbar = es[0].isIntersecting; anwerfen(); }, { threshold: 0 })
       : null;
     io?.observe(ul);

@@ -157,7 +157,6 @@ const LandingContent = () => {
         </section>
 
         <section className="section" aria-labelledby="strecke">
-          <h2 id="strecke">{translate("Die Strecke der Level", "The line of levels")}</h2>
           <LevelStrecke translate={translate} />
         </section>
 
