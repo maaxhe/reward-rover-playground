@@ -6,6 +6,11 @@ import { RLGuideButton } from "@/components/RL/RLGuideDialog";
 import { LiveRover } from "@/components/landing/LiveRover";
 import { Stufen } from "@/components/landing/stufen/Stufen";
 import { LevelStrecke } from "@/components/landing/LevelStrecke";
+import kopfTag from "@/assets/schnitt/kopf-tag.svg";
+import kopfNacht from "@/assets/schnitt/kopf-nacht.svg";
+import wegLevel from "@/assets/schnitt/weg-level.svg";
+import wegFrei from "@/assets/schnitt/weg-frei.svg";
+import tiere from "@/assets/schnitt/tiere.svg";
 
 const REPO_URL = "https://github.com/maaxhe/reward-rover-playground";
 
@@ -59,11 +64,15 @@ const LandingContent = () => {
             <div className="cta-row">
               <Link to="/spiel" className="btn btn-primary">{translate("Mit Level 1 anfangen", "Start with level 1")}</Link>
               <Link to="/klasse" className="btn btn-ghost">{translate("Eine Klasse einladen", "Invite a class")}</Link>
-              <RLGuideButton size="default" variant="outline" className="h-auto rounded-full border-[3px] border-foreground bg-transparent px-5 py-3 text-base font-extrabold text-inherit hover:bg-background" />
+              <RLGuideButton size="default" variant="outline" className="h-auto border-0 bg-transparent px-1 py-3 text-base font-bold text-inherit underline decoration-[3px] underline-offset-[5px] hover:bg-transparent hover:decoration-[5px]" />
             </div>
           </div>
           <LiveRover translate={translate} />
         </section>
+      </div>
+      <div className="landschaft" aria-hidden="true">
+        <i style={{ backgroundImage: `url("${kopfTag}")` }} />
+        <i className="nacht" style={{ backgroundImage: `url("${kopfNacht}")` }} />
       </div>
       </div>
 
@@ -74,6 +83,7 @@ const LandingContent = () => {
           <h2 id="ways">{translate("Wo möchtest du anfangen?", "Where do you want to start?")}</h2>
           <ul className="ways">
             <li className="way">
+              <img className="way-bild" src={wegLevel} alt="" width={420} height={260} />
               <h3>{translate("Level", "Levels")}</h3>
               <p>
                 {translate(
@@ -88,6 +98,7 @@ const LandingContent = () => {
             </li>
 
             <li className="way">
+              <img className="way-bild" src={wegFrei} alt="" width={420} height={260} />
               <h3>{translate("Freies Spiel", "Free play")}</h3>
               <p>
                 {translate(
@@ -109,6 +120,7 @@ const LandingContent = () => {
                 )}
                 <b>{translate("Es gewinnt, wer die meisten Punkte holt; bei Gleichstand der kürzere Weg.", "Most points win; on a tie, the shorter path.")}</b>
               </p>
+              <img className="way-tiere" src={tiere} alt="" width={420} height={130} />
               <div className="way-action">
                 <form className="join-form" onSubmit={join}>
                   <input

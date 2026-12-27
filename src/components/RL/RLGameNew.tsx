@@ -352,7 +352,7 @@ export function RLGameNew() {
           {isLevelMode && (
             <>
               {foldIntro && (
-                <p className="mb-3 border-l-2 border-primary pl-3 text-xs leading-relaxed text-foreground/90">
+                <p className="mb-3 rounded-md bg-card p-3 text-xs leading-relaxed text-foreground/90">
                   {translate(
                     "Hier links steht, in welchem Level du bist, was du schon benutzen darfst und was die Symbole auf dem Feld bedeuten. In ein paar Sekunden klappt das zusammen. Tipp auf den Titel, dann ist es wieder da.",
                     "On the left you see which level you're in, what you can already use and what the symbols on the board mean. This folds up in a few seconds. Tap a title to bring it back.",

@@ -55,18 +55,6 @@ const TileComponent = ({
   rewardAnimation,
   plannedValue,
 }: TileProps) => {
-  // Pfeil-Symbol basierend auf bester Aktion
-  const getArrowIcon = (action?: string) => {
-    if (!action) return null;
-    switch (action) {
-      case "up": return "↑";
-      case "down": return "↓";
-      case "left": return "←";
-      case "right": return "→";
-      default: return null;
-    }
-  };
-
   // Berechne Heatmap-Farbe basierend auf Besuchshäufigkeit
   const heatmapOverlay = useMemo(() => {
     if (!showHeatmap || visits === 0 || type === "obstacle") return undefined;
@@ -150,16 +138,8 @@ const TileComponent = ({
       {showValues && <span className={badgeClass}>{displayValue}</span>}
       {/* Aktions-Pfeil */}
       {showActions && bestAction && visits > 0 && !isAgent && type !== "obstacle" && type !== "portal" && type !== "goal" && (
-        <div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          style={{
-            fontSize: tileSize > 40 ? "2rem" : tileSize > 32 ? "1.5rem" : "1.25rem",
-            color: "var(--rr-glass)",
-            opacity: 0.92,
-            fontWeight: "900",
-          }}
-        >
-          {getArrowIcon(bestAction)}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span className="rr-pfeil" data-r={bestAction} />
         </div>
       )}
       {/* Reward/Punishment Animation */}

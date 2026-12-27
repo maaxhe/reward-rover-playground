@@ -11,20 +11,25 @@ interface Props {
   gleiten?: boolean;
   label: string;
   onFeld?: (x: number, y: number) => void;
+  /** Oberstufe: am Ziel liegt ein großer Schatz, daneben ein kleiner. */
+  schatz?: boolean;
 }
 
 const ZEICHEN: Record<string, ReactNode> = {
   Z: <span className="rr-goal" />,
   B: <span className="rr-candy" />,
-  K: <span className="rr-candy" />,
+};
+const SCHATZ: Record<string, ReactNode> = {
+  Z: <span className="rr-goal rr-schatz-gross" />,
+  K: <span className="rr-candy rr-schatz-klein" />,
 };
 
 /** Dasselbe Aussehen wie im Spiel, aber in der Breite flexibel und ohne Regler. */
-export function Brett({ welt, rover, offen, spur, gleiten = true, label, onFeld }: Props) {
+export function Brett({ welt, rover, offen, spur, gleiten = true, label, onFeld, schatz }: Props) {
   const breite = welt.karte[0].length;
   const hoehe = welt.karte.length;
   return (
-    <div className="st-brett" role="img" aria-label={label} style={{ gridTemplateColumns: `repeat(${breite}, minmax(0, 1fr))`, maxWidth: `${breite * 4.1}rem` }}>
+    <div className="st-brett rr-tisch" role="img" aria-label={label} style={{ gridTemplateColumns: `repeat(${breite}, minmax(0, 1fr))`, maxWidth: `${breite * 4.1}rem` }}>
       {welt.karte.flatMap((zeile, y) =>
         [...zeile].map((_, x) => {
           const f = feld(welt, x, y);
@@ -35,7 +40,7 @@ export function Brett({ welt, rover, offen, spur, gleiten = true, label, onFeld 
               className={`rr-cell st-feld${!auf ? " zu" : f === "#" ? " rr-wall" : ""}${auf && spur?.(x, y) ? " spur" : ""}`}
               onClick={onFeld ? () => onFeld(x, y) : undefined}
             >
-              {auf ? ZEICHEN[f] : "?"}
+              {auf ? (schatz ? SCHATZ : ZEICHEN)[f] : "?"}
             </div>
           );
         }),

@@ -41,7 +41,7 @@ export function LevelObjectivePanel({ level, status, translate, episodes, onShow
   return (
     <section
       data-tutorial="objective"
-      className={cn("space-y-3 border-l-4 py-1 pl-4", status.solved ? "border-emerald-500" : "border-primary")}
+      className={cn("space-y-3 rounded-md p-4", status.solved ? "bg-secondary" : "bg-card")}
     >
       <h3 className="font-semibold text-foreground">
         {translate(`Level ${level}: ${config.name}`, `Level ${level}: ${config.nameEn}`)}

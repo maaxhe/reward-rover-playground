@@ -2,7 +2,19 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { LEVEL_CONFIGS } from "@/lib/levelProgression";
 import { useStrecke } from "@/hooks/useStrecke";
+import neugier from "@/assets/schnitt/level-1.svg";
+import lernrate from "@/assets/schnitt/level-2.svg";
+import weitsicht from "@/assets/schnitt/level-3.svg";
+import bonbon from "@/assets/schnitt/bonbon.svg";
+import falle from "@/assets/schnitt/falle.svg";
+import mauer from "@/assets/schnitt/mauer-2.svg";
+import gitter from "@/assets/schnitt/level-7.svg";
+import portal from "@/assets/schnitt/portal.svg";
+import alles from "@/assets/schnitt/level-9.svg";
+import pokal from "@/assets/schnitt/level-10.svg";
 import "./LevelStrecke.css";
+
+const BILDER = [neugier, lernrate, weitsicht, bonbon, falle, mauer, gitter, portal, alles, pokal];
 
 interface Props {
   translate: (de: string, en: string) => string;
@@ -23,10 +35,13 @@ export function LevelStrecke({ translate }: Props) {
       {levels.map((l) => (
         <li key={l.level}>
           <Link className="halt" to="/spiel">
-            <span className="halt-titel">
-              {l.level}. {translate(l.name, l.nameEn)}
+            <img src={BILDER[l.level - 1]} alt="" width={76} height={76} />
+            <span>
+              <span className="halt-titel">
+                {l.level}. {translate(l.name, l.nameEn)}
+              </span>
+              <span className="halt-text">{translate(l.description, l.descriptionEn)}</span>
             </span>
-            <span className="halt-text">{translate(l.description, l.descriptionEn)}</span>
           </Link>
         </li>
       ))}

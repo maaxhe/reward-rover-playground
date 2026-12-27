@@ -99,7 +99,7 @@ export function LiveRover({ translate }: Props) {
           "Ein kleines Spielfeld, auf dem ein Rover live lernt, den Weg zum Ziel zu finden.",
           "A small board where a rover learns to find its way to the goal, live.",
         )}
-        className="rounded-lg border border-border bg-background/80 p-4 shadow-soft select-none"
+        className="rr-tisch p-4 select-none"
         style={{ maxWidth: DEMO_WORLD.size * (tileSize + TILE_GAP) + 32 }}
       >
         <div className="relative">

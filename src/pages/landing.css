@@ -27,23 +27,30 @@
 .landing .wrap { max-width: calc(62rem + 32px); margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)); }
 
 /* Kopf und Hero: eine Fläche */
-.landing .top-area { background: var(--flaeche); border-bottom: 3px solid var(--tinte); border-radius: 0 0 clamp(22px, 4vw, 40px) clamp(22px, 4vw, 40px); }
+.landing .top-area { background: var(--flaeche); position: relative; overflow: hidden; }
+/* Hügel aus Papier: Der Rover steht am Rand, seine Spur zeigt die Umwege */
+.landing .landschaft { position: relative; height: clamp(190px, 25vw, 400px); margin-top: 0; }
+.landing .landschaft i { position: absolute; inset: 0; background: 41% bottom / cover no-repeat; }
+.landing .landschaft::after { content: ""; position: absolute; inset: 0; background: url("../assets/schnitt/papierkorn.webp") 0 0 / 320px; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.landing .landschaft .nacht, [data-theme="dark"] .landing .landschaft i:not(.nacht) { display: none; }
+[data-theme="dark"] .landing .landschaft .nacht { display: block; }
+.landing .top-area .wrap { position: relative; z-index: 1; }
 .landing .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 0; flex-wrap: wrap; }
 .landing .wordmark { display: inline-flex; align-items: center; gap: 0.65rem; font: 800 1.7rem/1 var(--display); letter-spacing: 0.01em; text-decoration: none; white-space: nowrap; }
 .landing .wordmark i { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 0.55rem; background: var(--lk); color: #12352a; font-style: normal; font-size: 1.45rem; }
 .landing .topbar nav { display: flex; align-items: center; gap: 1.4rem; font-weight: 600; white-space: nowrap; }
 .landing .topbar nav a { text-decoration: none; border-bottom: 3px solid transparent; }
 .landing .topbar nav a:hover { border-color: var(--tinte); }
-.landing .lang { background: transparent; border: 2px solid var(--tinte); color: var(--tinte); border-radius: 999px; padding: 0.05rem 0.7rem; font: 700 0.9rem/1.4 "Barlow", sans-serif; cursor: pointer; }
+.landing .lang { background: transparent; border: 2px solid var(--tinte); color: var(--tinte); border-radius: 5px; padding: 0.05rem 0.7rem; font: 700 0.9rem/1.4 "Barlow", sans-serif; cursor: pointer; }
 .landing .lang:hover { background: var(--papier); }
 
-.landing .hero { display: grid; gap: 2.5rem; padding: 1.5rem 0 3.5rem; align-items: center; }
+.landing .hero { display: grid; gap: 2.5rem; padding: 1.5rem 0 1rem; align-items: center; }
 @media (min-width: 56rem) { .landing .hero { grid-template-columns: 1.1fr 0.9fr; gap: 3.5rem; padding-top: 2.5rem; } }
 .landing h1 { font: 800 clamp(2.6rem, 7vw, 5rem)/0.95 var(--display); letter-spacing: -0.01em; margin: 0 0 1.25rem; max-width: 13ch; text-wrap: balance; }
 .landing .lede { font-size: 1.25rem; line-height: 1.4; max-width: 34rem; margin: 0 0 1.75rem; }
 .landing .lede b { font-weight: 800; }
 
-.landing .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.25rem; border-radius: 999px; font: 800 1.1rem/1.2 "Barlow", sans-serif; text-decoration: none; cursor: pointer; border: 3px solid var(--tinte); transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.15s; }
+.landing .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.7rem 1.25rem; border-radius: 7px; font: 800 1.1rem/1.2 "Barlow", sans-serif; text-decoration: none; cursor: pointer; border: 3px solid var(--tinte); transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.15s; }
 .landing .btn-primary { background: var(--tinte); color: var(--papier); }
 .landing .btn-primary:hover { background: var(--papier); color: var(--tinte); }
 .landing .btn-ghost { background: transparent; color: var(--tinte); }
@@ -55,7 +62,7 @@
 .lr-caption { margin-top: 1rem; max-width: 22rem; color: var(--grau); font-size: 1rem; }
 .lr-caption p { margin: 0 0 0.6rem; min-height: 3.2em; }
 .lr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.lr-controls button { background: var(--papier); border: 2px solid var(--tinte); color: var(--tinte); border-radius: 999px; padding: 0.3rem 1rem; font: 600 0.95rem/1.2 "Barlow", sans-serif; cursor: pointer; }
+.lr-controls button { background: var(--papier); border: 2px solid var(--tinte); color: var(--tinte); border-radius: 6px; padding: 0.3rem 1rem; font: 600 0.95rem/1.2 "Barlow", sans-serif; cursor: pointer; }
 .lr-controls button:hover { background: var(--flaeche); }
 .lr-best { margin-left: auto; font-size: 0.9rem; }
 
@@ -72,30 +79,34 @@
 .landing .way p { margin: 0 0 0.8rem; max-width: 38rem; }
 .landing .way p b { font-weight: 800; }
 .landing .way-action { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
-.landing .way.is-class .way-action { flex-direction: column; align-items: stretch; max-width: 44rem; background: var(--karte); border: 2px solid var(--tinte); border-radius: var(--r); padding: 1rem 1.2rem 1.2rem; }
-.landing .join-form { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-.landing .join-form input { flex: 1 1 9rem; min-width: 0; height: 3.4rem; background: var(--karte); border: 2px solid var(--tinte); border-radius: 10px; color: var(--tinte); padding: 0 1rem; font: 800 1.8rem/1 var(--display); letter-spacing: 0.3em; text-align: center; }
+.landing .way.is-class .way-action { flex-direction: column; flex-wrap: nowrap; align-items: stretch; max-width: 44rem; background: var(--karte); padding: 1.3rem 1.5rem 1.4rem; clip-path: polygon(0 4px, 99.500% 0, 100% 99%, 45% 100%, 0.4% calc(100% - 5px)); }
+.landing .way-bild { display: block; width: min(100%, 19rem); height: auto; margin: 0 0 0.8rem; }
+.landing .way-tiere { display: block; width: min(86%, 21rem); height: auto; margin: 1.2rem 0 -2px 1.4rem; }
+@media (min-width: 52rem) { .landing .way:not(.is-class) { min-height: 15rem; padding-right: 24rem; } .landing .way-bild { position: absolute; right: 0; top: -0.6rem; width: 21.5rem; } .landing .way:nth-child(2) .way-bild { right: 1.8rem; transform: rotate(1.2deg); } }
+.landing .join-form { display: flex; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
+.landing .join-form input { flex: 1 1 9rem; min-width: 0; height: 3.4rem; background: var(--karte); border: 2px solid var(--tinte); border-radius: 7px; color: var(--tinte); padding: 0 1rem; font: 800 1.8rem/1 var(--display); letter-spacing: 0.3em; text-align: center; }
 .landing .join-form input::placeholder { color: color-mix(in srgb, var(--tinte) 35%, transparent); letter-spacing: 0.3em; }
 .landing .join-form .btn { flex: 1 1 9rem; height: 3.4rem; }
 .landing .way-note { font-size: 0.95rem; color: var(--grau); margin: 0; }
 
 /* Brief des Machers */
 .landing .note { display: block; }
-.landing .note-body { max-width: 42rem; background: var(--flaeche); border: 2px solid var(--tinte); border-radius: var(--r); padding: 1.4rem 1.6rem 1.5rem; font-size: 1.2rem; line-height: 1.55; }
+.landing .note-body { max-width: 42rem; background: var(--karte); clip-path: polygon(0 0, 99.4% 5px, 100% 100%, 0.6% calc(100% - 7px)); padding: 1.8rem 2.1rem 2rem; font-size: 1.2rem; line-height: 1.55; }
 .landing .note-body p { margin: 0 0 1rem; }
 .landing .sign { margin: 0; font: italic 600 1.5rem/1 "Barlow", sans-serif; color: var(--tinte); }
 
 /* Umsteigen */
-.landing .umsteigen { margin-top: 3.2rem; border-top: 3px solid var(--tinte); padding-top: 1.4rem; }
+.landing .umsteigen { margin-top: 3.2rem; padding-top: 1.4rem; }
 .landing .umsteigen h2 { font-size: 2rem; margin-bottom: 0.8rem; }
 .landing .umsteigen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-.landing .umsteigen a { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; align-items: center; padding: 0.9rem 1rem; border: 2px solid var(--tinte); border-radius: var(--r); background: var(--karte); text-decoration: none; height: 100%; }
+.landing .umsteigen a { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.8rem; align-items: center; padding: 1rem 1.2rem 1.1rem; background: var(--karte); clip-path: polygon(0 3px, 99% 0, 100% 98%, 1% 100%); text-decoration: none; height: 100%; }
 .landing .umsteigen a:hover { background: var(--flaeche); }
+.landing .umsteigen a:focus-visible { outline-offset: -7px; }
 .landing .umsteigen i { display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.6rem; font: 800 1.6rem/1 var(--display); font-style: normal; color: #12352a; }
 .landing .umsteigen b { font: 800 1.5rem/1.05 var(--display); }
 .landing .umsteigen .t { grid-column: 1 / -1; font-size: 1rem; color: var(--grau); }
 
-.landing footer { margin-top: 3.5rem; background: var(--flaeche-tief); border-top: 3px solid var(--tinte); border-radius: clamp(22px, 4vw, 40px) clamp(22px, 4vw, 40px) 0 0; padding: 2rem 0 3rem; color: var(--tinte); font-size: 1rem; }
+.landing footer { margin-top: 3.5rem; background: var(--flaeche-tief); clip-path: polygon(0 14px, 22% 3px, 51% 16px, 78% 0, 100% 11px, 100% 100%, 0 100%); padding: 2.8rem 0 3rem; color: var(--tinte); font-size: 1rem; }
 .landing footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
 .landing footer a { text-decoration: underline; text-underline-offset: 3px; }
 .landing footer a:hover { background: var(--papier); }

@@ -291,7 +291,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
         {replayError && <p className="text-sm text-destructive">{replayError}</p>}
 
         {phase === "lobby" && (
-          <Card className="rounded-2xl border-border bg-card p-4 text-sm">
+          <Card className="rounded-2xl bg-card p-4 text-sm">
             <p className="text-muted-foreground">Dein Tiername</p>
             <p className="mb-3 text-3xl font-extrabold text-primary">{meName}</p>
             Warte auf die Lehrkraft. {playerCount} {playerCount === 1 ? "Person ist" : "Personen sind"} im Raum. Sobald das Training startet, siehst du hier deine Regler.
@@ -303,7 +303,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
         {phase === "lobby" && vote?.open && <PlayerVoteCard code={code} session={session} vote={vote} />}
 
         {phase === "training" && (
-          <Card className="space-y-4 rounded-2xl border-border bg-card p-4">
+          <Card className="space-y-4 rounded-2xl bg-card p-4">
             <h2 className="text-sm font-semibold uppercase tracking-wide">Lernparameter</h2>
             <div id="tour-params" className="space-y-4">
             <ParamSlider id="eps" label="Neugier ε" hint="Wie oft probiert der Rover Neues?" value={params.explorationRate} min={0} max={1} step={0.05} onChange={setParam("explorationRate")} />
@@ -340,7 +340,7 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
         )}
 
         {phase !== "lobby" && (
-          <Card className="space-y-1 rounded-2xl border-border bg-card p-4 text-sm">
+          <Card className="space-y-1 rounded-2xl bg-card p-4 text-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wide">Test-Lauf</h2>
             <p>
               Dein Rover jetzt (ohne Zufall):{" "}
@@ -378,9 +378,9 @@ const Trainer = ({ code, round, session, world, phase, episodeBudget, remainingM
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const StatusBadge = ({ phase, remainingMs, paused }: { phase: string; remainingMs: number; paused: boolean }) => {
-  if (phase === "lobby") return <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold">Lobby</span>;
-  if (phase === "finished" || remainingMs <= 0) return <span className="rounded-full bg-secondary px-3 py-1 text-sm font-semibold">Beendet</span>;
-  return <span className="rounded-full bg-primary/15 px-3 py-1 text-sm font-bold tabular-nums text-primary">{paused ? "⏸ Pause" : "⏱"} {formatCountdown(remainingMs)}</span>;
+  if (phase === "lobby") return <span className="rounded-md bg-secondary px-3 py-1 text-sm font-semibold">Lobby</span>;
+  if (phase === "finished" || remainingMs <= 0) return <span className="rounded-md bg-secondary px-3 py-1 text-sm font-semibold">Beendet</span>;
+  return <span className="rounded-md bg-primary/15 px-3 py-1 text-sm font-bold tabular-nums text-primary">{paused ? "⏸ Pause" : "⏱"} {formatCountdown(remainingMs)}</span>;
 };
 
 interface ParamSliderProps {
