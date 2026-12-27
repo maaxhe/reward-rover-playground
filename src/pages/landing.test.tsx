@@ -60,12 +60,6 @@ describe("landing page", () => {
     expect(screen.getByTestId("where").textContent).toBe("/klasse?code=1234");
   });
 
-  it("switches to English", () => {
-    renderLanding();
-    fireEvent.click(screen.getByLabelText("Switch to English"));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/learns by trying/);
-  });
-
   it("links the imprint from the footer", () => {
     renderLanding();
     expect(screen.getByText("Impressum").getAttribute("href")).toBe("/impressum");

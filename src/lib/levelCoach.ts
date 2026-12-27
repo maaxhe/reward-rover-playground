@@ -46,7 +46,7 @@ const explore: CoachSlide = {
   title: { de: "Neugier ε (Exploration)", en: "Curiosity ε (exploration)" },
   text: {
     de: "Das ist die Neugier (Fachwort: Exploration). Wie im Restaurant: Nimmst du immer dein Lieblingsessen oder probierst du auch mal was Neues? Bei zu wenig Neugier bleibt der Rover auf seinem ersten Weg kleben. Bei zu viel läuft er nur noch rum. Such dir was in der Mitte.",
-    en: "This is curiosity (the technical word is exploration). Like in a restaurant: do you always order your favourite, or try something new now and then? With too little, the rover sticks to its first path. With too much, it just wanders. Pick something in the middle.",
+    en: "This is curiosity (the technical word is exploration). Like in a restaurant: do you always order your favorite, or try something new now and then? With too little, the rover sticks to its first path. With too much, it just wanders. Pick something in the middle.",
   },
 };
 
@@ -55,7 +55,7 @@ const policy: CoachSlide = {
   title: { de: "Policy-Pfeile", en: "Policy arrows" },
   text: {
     de: "Die Pfeile zeigen, wohin der Rover auf dem jeweiligen Feld gehen würde, so wie er es bisher gelernt hat. Je länger er übt, desto besser zeigen sie zum Ziel. Hier kannst du sie an- und ausmachen.",
-    en: "The arrows show where the rover would go from each tile, based on what it has learned so far. The more it practises, the better they point to the goal. Switch them on or off here.",
+    en: "The arrows show where the rover would go from each tile, based on what it has learned so far. The more it practices, the better they point to the goal. Switch them on or off here.",
   },
 };
 

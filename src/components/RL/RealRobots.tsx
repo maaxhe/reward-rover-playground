@@ -45,7 +45,7 @@ const MAIN: RobotVideo[] = [
     channel: "Reach the Future",
     link: [
       "Auch hier wurde das Gehen in der Simulation geübt und dann auf den echten Roboter übertragen („Sim-to-Real“). Wie dein Rover braucht er erst viel Neugier und wird später sicherer.",
-      "Here too walking was practised in simulation and then moved to the real robot (“sim-to-real”). Like your rover it needs lots of curiosity first and gets more confident later.",
+      "Here too walking was practiced in simulation and then moved to the real robot (“sim-to-real”). Like your rover it needs lots of curiosity first and gets more confident later.",
     ],
   },
 ];

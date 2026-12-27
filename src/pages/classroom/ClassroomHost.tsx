@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { DownloadIcon, RankBadge } from "@/components/RL/icons";
 import { useCallback, useMemo, useState } from "react";
 import { RealRobotsCard } from "@/components/RL/RealRobots";
@@ -34,7 +35,7 @@ const ClassroomHost = () => {
         await fn();
         await refresh();
       } catch (e) {
-        setActionError(e instanceof Error ? e.message : "Fehler");
+        setActionError(e instanceof Error ? e.message : tx("Fehler", "Error"));
       } finally {
         setBusy(false);
       }
@@ -48,23 +49,23 @@ const ClassroomHost = () => {
       setReplay(await competitionApi.replay(code, row.id, hostKey ?? undefined));
     } catch (e) {
       setReplay(null);
-      setActionError(e instanceof Error ? e.message : "Fehler");
+      setActionError(e instanceof Error ? e.message : tx("Fehler", "Error"));
     }
   };
 
   if (!hostKey) {
     return (
       <ClassroomShell>
-        <p className="mb-4">Dieser Browser hat den Raum {code} nicht erstellt, daher gibt es hier keine Steuerung.</p>
-        <Button asChild><Link to="/klasse">Zurück</Link></Button>
+        <p className="mb-4">{tx("Dieser Browser hat den Raum", "This browser did not create room")} {code}{tx(" nicht erstellt, daher gibt es hier keine Steuerung.", ", so there are no controls here.")}</p>
+        <Button asChild><Link to="/klasse">{tx("Zurück", "Back")}</Link></Button>
       </ClassroomShell>
     );
   }
   if (!room) {
-    return <ClassroomShell>{error ? <p className="text-destructive">{error === "Room not found" ? "Raum nicht gefunden oder abgelaufen." : error}</p> : <p>Lade Raum…</p>}</ClassroomShell>;
+    return <ClassroomShell>{error ? <p className="text-destructive">{error === "Room not found" ? tx("Raum nicht gefunden oder abgelaufen.", "Room not found or expired.") : error}</p> : <p>{tx("Lade Raum…", "Loading room…")}</p>}</ClassroomShell>;
   }
 
-  const joinUrl = `${window.location.origin}/klasse?code=${room.code}`;
+  const joinUrl = `${window.location.origin}/klasse?code=${room.code}${tx("", "&lang=en")}`;
   const remainingMs = room.trainingEndsAt - (room.pausedAt ?? serverNow());
   const submittedCount = room.leaderboard.filter((r) => r.submitted).length;
   const top3 = room.leaderboard.filter((r) => r.rank && r.rank <= 3);
@@ -76,17 +77,17 @@ const ClassroomHost = () => {
           <Card className="flex flex-wrap items-center gap-5 rounded-2xl bg-card p-5">
             {/* White tile + quiet zone keep the code scannable in dark mode and on a projector. */}
             <div className="rounded-xl bg-white p-3 shadow-md">
-              <QRCodeSVG value={joinUrl} size={160} level="M" marginSize={0} aria-label={`QR-Code zum Beitreten: ${joinUrl}`} />
+              <QRCodeSVG value={joinUrl} size={160} level="M" marginSize={0} aria-label={tx(`QR-Code zum Beitreten: ${joinUrl}`, `QR code to join: ${joinUrl}`)} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-muted-foreground">Scannen oder Code eingeben auf {joinUrl.replace(/^https?:\/\//, "").split("?")[0]}</p>
+              <p className="text-sm text-muted-foreground">{tx("Scannen oder Code eingeben auf", "Scan it or enter the code at")} {joinUrl.replace(/^https?:\/\//, "").split("?")[0]}</p>
               <p className="text-6xl font-extrabold tracking-[0.3em] gradient-text">{room.code}</p>
               <p className="mt-2 text-sm">
-                {room.playerCount} {room.playerCount === 1 ? "Person" : "Personen"} · Training {room.settings.trainingMinutes} Min · {room.settings.episodeBudget} Versuche · {room.world.size}×{room.world.size}
-              {room.round > 1 ? ` · Runde ${room.round}` : ""}{room.levelId ? ` · Level ${room.levelId}` : ""}
+                {room.playerCount} {room.playerCount === 1 ? tx("Person", "person") : tx("Personen", "people")} · Training {room.settings.trainingMinutes} {tx("Min ·", "min ·")} {room.settings.episodeBudget} {tx("Versuche ·", "attempts ·")} {room.world.size}×{room.world.size}
+              {room.round > 1 ? ` ${tx(`· Runde ${room.round}`, `· Round ${room.round}`)}` : ""}{room.levelId ? ` · Level ${room.levelId}` : ""}
               </p>
               <Button asChild variant="outline" size="sm" className="mt-3">
-                <a href={`/klasse/beamer/${room.code}`} target="_blank" rel="noopener noreferrer">Beamer-Ansicht öffnen</a>
+                <a href={`/klasse/beamer/${room.code}${tx("", "?lang=en")}`} target="_blank" rel="noopener noreferrer">{tx("Beamer-Ansicht öffnen", "Open the projector view")}</a>
               </Button>
             </div>
           </Card>
@@ -94,36 +95,36 @@ const ClassroomHost = () => {
           <Card className="flex flex-wrap items-center gap-3 rounded-2xl bg-card p-4">
             {room.phase === "lobby" && (
               <Button size="lg" disabled={busy || room.playerCount === 0} onClick={() => act(() => competitionApi.start(code, hostKey))}>
-                ▶ Training starten
+                {tx("▶ Training starten", "▶ Start training")}
               </Button>
             )}
             {room.phase === "training" && (
               <>
                 <span className="text-3xl font-bold tabular-nums text-primary">{room.pausedAt ? "⏸" : "⏱"} {formatCountdown(remainingMs)}</span>
                 <Button variant="secondary" disabled={busy} onClick={() => act(() => competitionApi.pause(code, hostKey, !room.pausedAt))}>
-                  {room.pausedAt ? "▶ Weiter" : "⏸ Pause"}
+                  {room.pausedAt ? tx("▶ Weiter", "▶ Continue") : "⏸ Pause"}
                 </Button>
                 <span className="text-sm text-muted-foreground">
-                  {remainingMs <= 0 && !room.pausedAt ? "Die letzten Ergebnisse kommen an, gleich geht es weiter." : `${submittedCount} von ${room.playerCount} haben schon gewertet`}
+                  {remainingMs <= 0 && !room.pausedAt ? tx("Die letzten Ergebnisse kommen an, gleich geht es weiter.", "The last results are coming in, it continues in a moment.") : tx(`${submittedCount} von ${room.playerCount} haben schon gewertet`, `${submittedCount} of ${room.playerCount} have scored already`)}
                 </span>
                 <Button variant="outline" disabled={busy || (remainingMs <= 0 && !room.pausedAt)} onClick={() => act(() => competitionApi.finish(code, hostKey))}>
-                  Jetzt beenden
+                  {tx("Jetzt beenden", "End now")}
                 </Button>
               </>
             )}
             {room.phase === "finished" && (
               <>
-                <span className="basis-full text-xl font-bold">Beendet. Tippe auf einen Namen, dann fährt sein Rover noch einmal.</span>
+                <span className="basis-full text-xl font-bold">{tx("Beendet. Tippe auf einen Namen, dann fährt sein Rover noch einmal.", "Finished. Tap a name and that rover will drive once more.")}</span>
                 <Button disabled={busy} onClick={() => act(() => competitionApi.restart(code, hostKey, false))}>
-                  ↻ Nochmal, gleiche Welt
+                  {tx("↻ Nochmal, gleiche Welt", "↻ Again, same world")}
                 </Button>
                 <Button variant="secondary" disabled={busy} onClick={() => act(() => competitionApi.restart(code, hostKey, true))}>
-                  Nochmal, neue Welt
+                  {tx("Nochmal, neue Welt", "Again, new world")}
                 </Button>
-                <Button variant="outline" onClick={() => downloadCsv(`reward-rover-${room.code}-runde-${room.round}.csv`, roundCsv(room.leaderboard, room.totals))}>
+                <Button variant="outline" onClick={() => downloadCsv(tx(`reward-rover-${room.code}-runde-${room.round}.csv`, `reward-rover-${room.code}-round-${room.round}.csv`), roundCsv(room.leaderboard, room.totals))}>
                   <DownloadIcon className="mr-2" /> CSV
                 </Button>
-                <span className="text-xs text-muted-foreground">Alle bleiben im Raum, Ergebnisse werden gelöscht. In der Lobby kannst du noch Einstellungen ändern.</span>
+                <span className="text-xs text-muted-foreground">{tx("Alle bleiben im Raum, Ergebnisse werden gelöscht. In der Lobby kannst du noch Einstellungen ändern.", "Everybody stays in the room, and results are deleted. You can still change the settings in the lobby.")}</span>
               </>
             )}
             {actionError && <span className="text-sm text-destructive">{actionError}</span>}
@@ -137,7 +138,7 @@ const ClassroomHost = () => {
                 <Card key={row.id} className="rounded-2xl bg-card p-4 text-center">
                   <div className="text-4xl"><RankBadge rank={row.rank ?? 1} /></div>
                   <div className="truncate text-lg font-bold">{row.name}</div>
-                  <div className="text-sm tabular-nums">{row.totalReward} Pkt{row.reachedGoal ? ` · ${row.steps} Schritte` : ""}</div>
+                  <div className="text-sm tabular-nums">{row.totalReward} {tx("Pkt", "pts")}{row.reachedGoal ? ` ${tx(`· ${row.steps} Schritte`, `· ${row.steps} steps`)}` : ""}</div>
                 </Card>
               ))}
             </div>
@@ -174,13 +175,13 @@ const ClassroomHost = () => {
             <ReplayBoard world={room.world} replay={replay} />
           ) : (
             <>
-              <h2 className="text-sm font-semibold uppercase tracking-wide">Die Welt</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wide">{tx("Die Welt", "The world")}</h2>
               <CompetitionBoard
                 grid={worldToState(room.world).grid}
                 agent={room.world.agent}
                 goal={room.world.goal}
                 tileSize={tileSize}
-                label="Wettbewerbs-Welt"
+                label={tx("Wettbewerbs-Welt", "Competition world")}
               />
             </>
           )}

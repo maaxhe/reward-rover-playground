@@ -35,3 +35,7 @@ Gemeinsame Regeln für alle Werkzeuge auf coxilab.de. Dies ist eine Kopie, die V
 Linie R, `#5cb68e`. Eigene Welt: das Marsfeld mit dem Rover. Beim Üben ist das Spielfeld das Größte auf dem Schirm, die Regler stehen direkt darunter.
 
 Vor dem Fertigmelden neben drei andere Werkzeuge auf coxilab.de halten: Erkennt man die Familie, und erkennt man trotzdem dieses Werkzeug?
+
+## Zwei Sprachen
+
+Alles gibt es auf Deutsch und Englisch, neue Texte also immer in beiden: `tx("deutsch", "english")` aus `src/lib/sprache.ts` (oder `translate` aus `useLanguage`). Umgeschaltet wird mit dem Knopf in der Leiste oben oder mit `?lang=en`. Klassenlinks bleiben deutsch, solange nicht `&lang=en` dabeisteht. Englisch heißt hier US-Englisch, die Stufen heißen „10 to 12“, „12 to 16“, „16 and up“. Neue Tiernamen auch in `src/lib/competition/animals.ts` eintragen.

@@ -145,7 +145,7 @@ export function SelbstRover({ translate: t }: { translate: T }) {
           <p>
             {t(
               `Der Rover fängt bei null an. Er weiß nicht einmal, dass man gegen eine Mauer nicht zweimal laufen muss. Dafür übt er, ohne müde zu werden: In Runde 40 braucht er im Schnitt noch ${rover[39]} Schritte. Der kürzeste Weg hat zehn.`,
-              `The rover starts from zero. It does not even know that you need not run into the same wall twice. But it practises without getting tired: by run 40 it needs ${rover[39]} steps on average. The shortest way has ten.`,
+              `The rover starts from zero. It does not even know that you need not run into the same wall twice. But it practices without getting tired: by run 40 it needs ${rover[39]} steps on average. The shortest way has ten.`,
             )}
           </p>
           <p>

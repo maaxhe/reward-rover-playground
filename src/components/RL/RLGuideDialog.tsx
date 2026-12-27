@@ -258,7 +258,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro, full = 
             <p>
               {t(
                 "Stell dir vor, du gehst jeden Tag in dasselbe Restaurant. Bestellst du immer dein Lieblingsgericht, bist du auf der sicheren Seite. Probierst du etwas Neues, ist es vielleicht enttäuschend, aber vielleicht ist es dein neues Lieblingsessen.",
-                "Imagine going to the same restaurant every day. If you always order your favourite, you are safe. If you try something new, it might disappoint you, or it might become your new favourite.",
+                "Imagine going to the same restaurant every day. If you always order your favorite, you are safe. If you try something new, it might disappoint you, or it might become your new favorite.",
               )}
             </p>
             <p>
@@ -283,7 +283,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro, full = 
               name={t("Neugier (Epsilon, in der Fachsprache „Exploration“)", "Curiosity (epsilon, technically “exploration”)")}
               line={t(
                 "Wie oft folgt der Rover einer Laune statt seinem Wissen? Bei 0,2 geht er jeden fünften Schritt in eine zufällige Richtung. Wie im Restaurant: Meist bestellst du dein Lieblingsgericht, aber ab und zu probierst du etwas Neues.",
-                "How often does the rover follow a whim instead of what it knows? At 0.2 it takes a random step every fifth move. Like in a restaurant: usually you order your favourite, but now and then you try something new.",
+                "How often does the rover follow a whim instead of what it knows? At 0.2 it takes a random step every fifth move. Like in a restaurant: usually you order your favorite, but now and then you try something new.",
               )}
               tip={t(
                 "Zu niedrig: Er bleibt auf dem ersten Weg hängen, den er findet. Zu hoch: Er irrt weiter herum, obwohl er den Weg längst kennt.",
@@ -443,7 +443,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro, full = 
           <Section need={4} id="alltag" title={t("Wo du das im Alltag findest", "Where you meet this in real life")}>
             <ul className="list-disc space-y-2 pl-6 marker:text-primary">
               <li>{t("Spiele-KIs, die durch Millionen Partien gegen sich selbst besser werden.", "Game AIs that improve by playing millions of matches against themselves.")}</li>
-              <li>{t("Roboter, die Greifen und Laufen durch Üben lernen, statt jede Bewegung einprogrammiert zu bekommen.", "Robots that learn grasping and walking by practising instead of having every move programmed.")}</li>
+              <li>{t("Roboter, die Greifen und Laufen durch Üben lernen, statt jede Bewegung einprogrammiert zu bekommen.", "Robots that learn grasping and walking by practicing instead of having every move programmed.")}</li>
               {!plain && <li>{t("Stromnetze: Hier wird RL erforscht und erprobt, um Angebot und Nachfrage abzugleichen.", "Power grids: RL is being researched and piloted here to balance supply and demand.")}</li>}
               {!plain && <li>{t("Sprachmodelle, die mit menschlichem Feedback als Belohnung nachtrainiert werden.", "Language models fine-tuned with human feedback as the reward.")}</li>}
             </ul>

@@ -7,17 +7,17 @@ type T = (de: string, en: string) => string;
 const WAHL: { id: Stufe; name: [string, string]; text: [string, string] }[] = [
   {
     id: "unter",
-    name: ["Klasse 5 und 6", "Years 5 and 6"],
+    name: ["Klasse 5 und 6", "10 to 12"],
     text: ["Acht Level. Du steuerst, wie neugierig der Rover ist, und baust ihm Felder.", "Eight levels. You control how curious the rover is and build boards for it."],
   },
   {
     id: "mittel",
-    name: ["Klasse 7 bis 10", "Years 7 to 10"],
+    name: ["Klasse 7 bis 10", "12 to 16"],
     text: ["Zehn Level. In den ersten drei lernst du die drei Regler kennen, einen nach dem anderen.", "Ten levels. The first three introduce the three dials, one after the other."],
   },
   {
     id: "ober",
-    name: ["Oberstufe", "Sixth form"],
+    name: ["Oberstufe", "16 and up"],
     text: ["Acht Versuche mit allen drei Reglern, Fachwörtern und der Lernregel.", "Eight experiments with all three dials, the technical terms and the learning rule."],
   },
 ];
@@ -41,7 +41,7 @@ export function StufenFrage({ translate: t, current, onDone, toggleLanguage }: P
   return (
     <Dialog open onOpenChange={(open) => !open && !must && onDone?.()}>
       <DialogContent className={cn("w-[calc(100vw-2rem)] max-w-xl rounded-[4px] p-5 sm:p-6", must && "[&>button:last-child]:hidden")} onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogTitle className="text-3xl font-extrabold">{t("In welcher Klasse bist du?", "Which year are you in?")}</DialogTitle>
+        <DialogTitle className="text-3xl font-extrabold">{t("In welcher Klasse bist du?", "How old are you?")}</DialogTitle>
         <DialogDescription className="text-base">
           {t("Danach richten sich die Beispiele und die Level. Jede Stufe fängt ganz von vorn an.", "The examples and levels depend on it. Every group starts right from the beginning.")}{" "}
           {toggleLanguage && (

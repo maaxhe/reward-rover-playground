@@ -18,6 +18,12 @@ html[data-theme="dark"] .cx-leiste{--cx-bg:#0c1a2b;--cx-ink:#e6f0fa;--cx-line:rg
 .cx-zurueck i{background:var(--cx-ink);color:var(--cx-bg)}
 .cx-zurueck[aria-current="page"] i{background:var(--cx-bg);color:var(--cx-ink)}
 .cx-info{color:var(--cx-ink);opacity:.7}
+.cx-sprache{position:relative;flex:none;height:32px;border:1.5px solid var(--cx-line);border-radius:999px;background:transparent;color:var(--cx-ink);margin-left:auto;padding:0 11px;font:inherit;cursor:pointer}
+.cx-sprache::after{content:"";position:absolute;inset:-8px -3px}
+.cx-sprache:hover{background:var(--cx-hover)}
+.cx-sprache b,.cx-sprache i{font-weight:inherit;font-style:normal}
+.cx-sprache i{display:none}
+.cx-sprache+.cx-theme{margin-left:0}
 .cx-theme{display:inline-flex;margin-left:auto;height:32px;border:1.5px solid var(--cx-line);border-radius:999px}
 .cx-theme button{position:relative;display:inline-flex;align-items:center;gap:5px;height:100%;padding:0 11px;border:0;background:transparent;color:var(--cx-ink);font:inherit;cursor:pointer}
 .cx-theme button:first-child{border-radius:999px 0 0 999px}
@@ -26,9 +32,9 @@ html[data-theme="dark"] .cx-leiste{--cx-bg:#0c1a2b;--cx-ink:#e6f0fa;--cx-line:rg
 .cx-theme button[aria-pressed="true"]{background:var(--cx-ink);color:var(--cx-bg)}
 .cx-theme button:not([aria-pressed="true"]):hover{background:var(--cx-hover)}
 .cx-leiste :focus-visible{outline:2px solid var(--cx-ink);outline-offset:2px}
-@media (max-width:1340px){.cx-info{display:none}}
-@media (max-width:1240px){.cx-leiste li a span,.cx-theme button span,.cx-zurueck span{display:none}.cx-leiste li a,.cx-zurueck{padding:0 4px}.cx-theme button{padding:0 9px}}
-@media (max-width:480px){.cx-leiste{padding:0 10px;gap:8px 6px}.cx-leiste ul{gap:4px}.cx-leiste li:nth-child(n+7){display:none}}
+@media (max-width:1430px){.cx-info{display:none}}
+@media (max-width:1330px){.cx-sprache b{display:none}.cx-sprache i{display:inline}.cx-leiste li a span,.cx-theme button span,.cx-zurueck span{display:none}.cx-leiste li a,.cx-zurueck{padding:0 4px}.cx-theme button{padding:0 9px}}
+@media (max-width:480px){.cx-leiste{padding:0 10px;gap:8px 6px}.cx-leiste ul{gap:4px}.cx-sprache{padding:0 7px}.cx-leiste li:nth-child(n+6){display:none}}
 @media print{.cx-leiste{display:none}}
 
 /* Schülermodus (klasse.js): Wer per QR-Code oder geteiltem Link kommt, sieht keine anderen Werkzeuge und keine Klassenwahl */

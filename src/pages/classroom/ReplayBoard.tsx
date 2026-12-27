@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CompetitionBoard, useTileSize } from "@/components/RL/CompetitionBoard";
@@ -56,7 +57,7 @@ export const ReplayBoard = ({ world, replay, tileSize: fixedTileSize, loop = fal
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className={compact ? "truncate text-xl font-bold" : "text-lg font-bold"}>
-          {replay.name} · {replay.totalReward} Pkt {replay.reachedGoal ? `· ${replay.steps} Schritte` : `· ⏱ Zeitlimit nach ${replay.steps} Schritten`}
+          {replay.name} · {replay.totalReward} {tx("Pkt", "pts")} {replay.reachedGoal ? tx(`· ${replay.steps} Schritte`, `· ${replay.steps} steps`) : tx(`· ⏱ Zeitlimit nach ${replay.steps} Schritten`, `· ⏱ time limit after ${replay.steps} steps`)}
         </h3>
         {!compact && (
           <Button
@@ -67,7 +68,7 @@ export const ReplayBoard = ({ world, replay, tileSize: fixedTileSize, loop = fal
               setPlaying(true);
             }}
           >
-            ↻ Nochmal
+            {tx("↻ Nochmal", "↻ Again")}
           </Button>
         )}
       </div>
@@ -80,10 +81,10 @@ export const ReplayBoard = ({ world, replay, tileSize: fixedTileSize, loop = fal
       />
       {!compact && replay.paramLog && replay.paramLog.length > 0 && (
         <div className="space-y-1 rounded-2xl bg-card p-3">
-          <h4 className="text-sm font-semibold">So hat {replay.name} die Regler benutzt</h4>
+          <h4 className="text-sm font-semibold">{tx("So hat", "How")} {replay.name} {tx("die Regler benutzt", "used the dials")}</h4>
           <ParamSummary log={replay.paramLog} />
           <ParamTimeline log={replay.paramLog} />
-          <p className="text-xs text-muted-foreground">Nur zur Info und fürs Gespräch danach, zählt nicht für die Wertung.</p>
+          <p className="text-xs text-muted-foreground">{tx("Nur zur Info und fürs Gespräch danach, zählt nicht für die Wertung.", "Just for information and for talking about it afterwards. It doesn't count toward the ranking.")}</p>
         </div>
       )}
     </div>
@@ -91,9 +92,9 @@ export const ReplayBoard = ({ world, replay, tileSize: fixedTileSize, loop = fal
 };
 
 const PARAM_ROWS = [
-  { key: 1, label: "ε Neugier" },
-  { key: 2, label: "α Lernrate" },
-  { key: 3, label: "γ Weitsicht" },
+  { key: 1, label: tx("ε Neugier", "ε Curiosity") },
+  { key: 2, label: tx("α Lernrate", "α Learning rate") },
+  { key: 3, label: tx("γ Weitsicht", "γ Foresight") },
 ] as const;
 
 /** Start, end and range of each learning setting, so the settings can be read off without decoding the chart. */
@@ -110,7 +111,7 @@ const ParamSummary = ({ log }: { log: NonNullable<Replay["paramLog"]> }) => {
               {fmt(values[0])} → {fmt(values[values.length - 1])}
             </div>
             <div className="text-xs text-muted-foreground tabular-nums">
-              {fmt(Math.min(...values))} bis {fmt(Math.max(...values))}
+              {fmt(Math.min(...values))} {tx("bis", "to")} {fmt(Math.max(...values))}
             </div>
           </div>
         );

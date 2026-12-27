@@ -1,32 +1,14 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { EN, tx, wechsleSprache, type Sprache } from "@/lib/sprache";
 
-type Language = "de" | "en";
-
-type LanguageContextType = {
-  language: Language;
-  setLanguage: (language: Language) => void;
-  isEnglish: boolean;
-  translate: (de: string, en: string) => string;
+const LANGUAGE = {
+  language: (EN ? "en" : "de") as Sprache,
+  setLanguage: wechsleSprache,
+  isEnglish: EN,
+  translate: tx,
 };
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+/** Kept so that components can go on asking for the language; the choice itself lives in lib/sprache.ts. */
+export const LanguageProvider = ({ children }: { children: ReactNode }) => <>{children}</>;
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("de");
-  const isEnglish = language === "en";
-  const translate = (de: string, en: string) => (isEnglish ? en : de);
-
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, isEnglish, translate }}>
-      {children}
-    </LanguageContext.Provider>
-  );
-}
-
-export function useLanguage() {
-  const context = useContext(LanguageContext);
-  if (context === undefined) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
-  }
-  return context;
-}
+export const useLanguage = () => LANGUAGE;

@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import type { LeaderboardRow, TotalsRow } from "@/lib/competition/api";
 
 const cell = (value: string | number | null | undefined) => {
@@ -12,9 +13,9 @@ const num = (n: number | undefined) => (n === undefined ? "" : String(n).replace
 /** Round results as CSV (semicolon separated, UTF-8 with BOM) so German Excel opens it correctly. */
 export const roundCsv = (rows: LeaderboardRow[], totals?: TotalsRow[] | null) => {
   const header = [
-    "Platz", "Name", "Punkte", "Schritte", "Ziel erreicht", "Episoden",
-    "ε Start", "ε Ende", "α Start", "α Ende", "γ Start", "γ Ende", "Parameter geändert (mal)",
-    ...(totals ? ["Gesamtpunkte"] : []),
+    tx("Platz", "Place"), "Name", tx("Punkte", "Points"), tx("Schritte", "Steps"), tx("Ziel erreicht", "Goal reached"), tx("Episoden", "Episodes"),
+    tx("ε Start", "ε start"), tx("ε Ende", "ε end"), tx("α Start", "α start"), tx("α Ende", "α end"), tx("γ Start", "γ start"), tx("γ Ende", "γ end"), tx("Parameter geändert (mal)", "Settings changed (times)"),
+    ...(totals ? [tx("Gesamtpunkte", "Total points")] : []),
   ];
   const lines = rows.map((r) => {
     const t = totals?.find((x) => x.id === r.id);

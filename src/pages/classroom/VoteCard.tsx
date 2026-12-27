@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -58,26 +59,26 @@ export const PlayerVoteCard = ({ code, session, vote, onVoted }: { code: string;
       setError(null);
       onVoted?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Fehler");
+      setError(e instanceof Error ? e.message : tx("Fehler", "Error"));
     }
   };
   return (
     <Card className="space-y-4 rounded-lg border-primary/40 bg-card p-4">
       <div>
-        <h2 className="text-lg font-bold">Stimmt ab!</h2>
-        <p className="text-sm text-muted-foreground">Wie lange sollen wir trainieren und wie viele Versuche bekommt jeder Rover? Du kannst deine Stimme ändern, bis die Lehrkraft entscheidet.</p>
+        <h2 className="text-lg font-bold">{tx("Stimmt ab!", "Vote now!")}</h2>
+        <p className="text-sm text-muted-foreground">{tx("Wie lange sollen wir trainieren und wie viele Versuche bekommt jeder Rover? Du kannst deine Stimme ändern, bis die Lehrkraft entscheidet.", "How long should we train, and how many attempts does each rover get? You can change your vote until the teacher decides.")}</p>
       </div>
       <OptionRow
-        title="Trainingszeit"
-        unit="Min"
+        title={tx("Trainingszeit", "Training time")}
+        unit={tx("Min", "min")}
         options={vote.minutesOptions}
         tally={vote.tally.minutes}
         selected={vote.mine?.minutes}
         onPick={(value) => pick({ minutes: value })}
       />
       <OptionRow
-        title="Versuche"
-        unit="Versuche"
+        title={tx("Versuche", "Attempts")}
+        unit={tx("Versuche", "Attempts")}
         options={vote.budgetOptions}
         tally={vote.tally.budget}
         selected={vote.mine?.budget}
@@ -111,7 +112,7 @@ export const HostVoteCard = ({
       await fn();
       onError(null);
     } catch (e) {
-      onError(e instanceof Error ? e.message : "Fehler");
+      onError(e instanceof Error ? e.message : tx("Fehler", "Error"));
     }
     await onChanged();
     setBusy(false);
@@ -120,31 +121,31 @@ export const HostVoteCard = ({
   return (
     <Card className="space-y-4 rounded-2xl bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Abstimmung</h2>
+        <h2 className="text-lg font-bold">{tx("Abstimmung", "Vote")}</h2>
         {vote.open ? (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" disabled={busy || vote.voters === 0} onClick={() => run(async () => { await competitionApi.applyVote(code, hostKey); })}>
-              Ergebnis übernehmen & schließen
+              {tx("Ergebnis übernehmen & schließen", "Use the result and close")}
             </Button>
             <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => competitionApi.openVote(code, hostKey, false))}>
-              Schließen
+              {tx("Schließen", "Close")}
             </Button>
           </div>
         ) : (
           <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => competitionApi.openVote(code, hostKey, true, true))}>
-            Abstimmung freigeben
+            {tx("Abstimmung freigeben", "Open the vote")}
           </Button>
         )}
       </div>
       {vote.open ? (
         <>
-          <p className="text-sm text-muted-foreground">{vote.voters} von {playerCount} haben abgestimmt. Bei Gleichstand bleibt der aktuelle Wert, sonst gewinnt die kleinere Option.</p>
-          <OptionRow title="Trainingszeit" unit="Min" options={vote.minutesOptions} tally={vote.tally.minutes} />
-          <OptionRow title="Versuche" unit="Versuche" options={vote.budgetOptions} tally={vote.tally.budget} />
+          <p className="text-sm text-muted-foreground">{vote.voters} {tx("von", "of")} {playerCount} {tx("haben abgestimmt. Bei Gleichstand bleibt der aktuelle Wert, sonst gewinnt die kleinere Option.", "have voted. In a tie the current value stays, otherwise the smaller option wins.")}</p>
+          <OptionRow title={tx("Trainingszeit", "Training time")} unit={tx("Min", "min")} options={vote.minutesOptions} tally={vote.tally.minutes} />
+          <OptionRow title={tx("Versuche", "Attempts")} unit={tx("Versuche", "Attempts")} options={vote.budgetOptions} tally={vote.tally.budget} />
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Die Schüler:innen können nur abstimmen, wenn du es freigibst. Sie wählen Trainingszeit und Versuche, du übernimmst das Ergebnis.
+          {tx("Die Schüler:innen können nur abstimmen, wenn du es freigibst. Sie wählen Trainingszeit und Versuche, du übernimmst das Ergebnis.", "Students can only vote once you open it. They choose training time and attempts, and you apply the result.")}
         </p>
       )}
     </Card>

@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { RankBadge } from "@/components/RL/icons";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -13,22 +14,22 @@ export const ClassroomShell = ({ children, wide = false }: { children: ReactNode
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/klasse" className="text-xl font-bold gradient-text">
-            Reward Rover · Klassen-Challenge
+            {tx("Reward Rover · Klassen-Challenge", "Reward Rover · Classroom Challenge")}
           </Link>
           <nav className="flex items-center gap-4 text-sm text-muted-foreground">
             <RLGuideButton compact full />
-            <Link to="/" className="hover:text-foreground">Startseite</Link>
-            <Link to="/spiel" className="hover:text-foreground">Zum Spiel</Link>
+            <Link to="/" className="hover:text-foreground">{tx("Startseite", "Home")}</Link>
+            <Link to="/spiel" className="hover:text-foreground">{tx("Zum Spiel", "Game")}</Link>
           </nav>
         </div>
       </header>
       <main className={cn("mx-auto px-4 py-6", wide ? "max-w-6xl" : "max-w-3xl")}>{children}</main>
       <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-muted-foreground">
-        <Link to="/impressum" className="underline underline-offset-2 hover:text-foreground">Impressum</Link>
+        <Link to="/impressum" className="underline underline-offset-2 hover:text-foreground">{tx("Impressum", "Legal notice")}</Link>
         {" · "}
-        <Link to="/datenschutz" className="underline underline-offset-2 hover:text-foreground">Datenschutz</Link>
+        <Link to="/datenschutz" className="underline underline-offset-2 hover:text-foreground">{tx("Datenschutz", "Privacy")}</Link>
         {" · "}
-        Mit Unterstützung von Claude (Anthropic) entwickelt
+        {tx("Mit Unterstützung von Claude (Anthropic) entwickelt", "Built with the help of Claude (Anthropic)")}
       </footer>
     </div>
   </LanguageProvider>
@@ -39,18 +40,18 @@ export const formatCountdown = (ms: number) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 };
 
-const fmtParam = (n: number) => String(parseFloat(n.toFixed(2))).replace(".", ",");
+const fmtParam = (n: number) => String(parseFloat(n.toFixed(2))).replace(".", tx(",", "."));
 const fmtPair = ([first, last]: [number, number]) => (Math.abs(first - last) >= 0.05 ? `${fmtParam(first)} → ${fmtParam(last)}` : fmtParam(last));
 
 /** "ε 0,35 → 0,05 · α 0,4 · γ 0,9" – first → last value where it moved, otherwise the single value. */
 export const formatParams = (p: ParamSummary) =>
-  `ε ${fmtPair(p.epsilon)} · α ${fmtPair(p.alpha)} · γ ${fmtPair(p.gamma)}${p.changes > 0 ? ` · ${p.changes}× geändert` : ""}`;
+  `ε ${fmtPair(p.epsilon)} · α ${fmtPair(p.alpha)} · γ ${fmtPair(p.gamma)}${p.changes > 0 ? ` ${tx(`· ${p.changes}× geändert`, `· changed ${p.changes}×`)}` : ""}`;
 
 /** Overall standings over all rounds (shown from round 2 on). */
 export const TotalsCard = ({ totals, meId }: { totals: TotalsRow[]; meId?: string }) => (
   <Card className="overflow-hidden rounded-2xl bg-card">
-    <h2 className="px-4 pt-3 text-sm font-semibold">Gesamtwertung</h2>
-    <p className="px-4 pb-2 text-xs text-muted-foreground">Rangpunkte pro Runde: Platz 1 = 10, Platz 2 = 8, Platz 3 = 6 …</p>
+    <h2 className="px-4 pt-3 text-sm font-semibold">{tx("Gesamtwertung", "Overall ranking")}</h2>
+    <p className="px-4 pb-2 text-xs text-muted-foreground">{tx("Rangpunkte pro Runde: Platz 1 = 10, Platz 2 = 8, Platz 3 = 6 …", "Ranking points per round: 1st place = 10, 2nd place = 8, 3rd place = 6 …")}</p>
     <ol className="divide-y divide-border/40">
       {totals.map((row) => (
         <li key={row.id} className={cn("flex items-center gap-3 px-4 py-2", row.id === meId && "bg-primary/10")}>
@@ -75,7 +76,7 @@ interface LeaderboardProps {
 export const Leaderboard = ({ rows, meId, onSelect, selectedId, onKick }: LeaderboardProps) => (
   <Card className="overflow-hidden rounded-2xl bg-card">
     {rows.length === 0 ? (
-      <p className="p-4 text-sm text-muted-foreground">Noch niemand beigetreten.</p>
+      <p className="p-4 text-sm text-muted-foreground">{tx("Noch niemand beigetreten.", "Nobody has joined yet.")}</p>
     ) : (
       <ol className="divide-y divide-border/40">
         {rows.map((row) => (
@@ -95,17 +96,17 @@ export const Leaderboard = ({ rows, meId, onSelect, selectedId, onKick }: Leader
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">
                 {row.name}
-                {row.id === meId && <span className="ml-2 text-xs text-muted-foreground">(du)</span>}
+                {row.id === meId && <span className="ml-2 text-xs text-muted-foreground">{tx("(du)", "(you)")}</span>}
               </span>
               {row.params && <span className="block truncate text-xs text-muted-foreground">{formatParams(row.params)}</span>}
             </span>
             {row.submitted ? (
               <span className="text-right text-sm tabular-nums">
-                <span className="font-bold">{row.totalReward}</span> Pkt ·{" "}
-                {row.reachedGoal ? `${row.steps} Schritte` : "kein Ziel"}
+                <span className="font-bold">{row.totalReward}</span> {tx("Pkt ·", "pts ·")}{" "}
+                {row.reachedGoal ? tx(`${row.steps} Schritte`, `${row.steps} steps`) : tx("kein Ziel", "goal not reached")}
               </span>
             ) : (
-              <span className="text-sm text-muted-foreground">trainiert noch…</span>
+              <span className="text-sm text-muted-foreground">{tx("trainiert noch…", "still training…")}</span>
             )}
             {onKick && (
               <button
@@ -115,7 +116,7 @@ export const Leaderboard = ({ rows, meId, onSelect, selectedId, onKick }: Leader
                   e.stopPropagation();
                   onKick(row);
                 }}
-                aria-label={`${row.name} entfernen`}
+                aria-label={tx(`${row.name} entfernen`, `Remove ${row.name}`)}
               >
                 ✕
               </button>

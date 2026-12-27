@@ -81,7 +81,7 @@ const TASK = slide("objective", ["Deine Aufgabe", "Your task"], [
 ]);
 const GO = slide("start", ["Rover starten", "Start the rover"], [
   "Drück auf Start. Der Rover übt von selbst weiter, Runde für Runde.",
-  "Hit Start. The rover keeps practising by itself, run after run.",
+  "Hit Start. The rover keeps practicing by itself, run after run.",
 ]);
 const pickTool = (target: CoachSlide["target"], de: string, en: string) =>
   slide(target, [`Werkzeug: ${de}`, `Tool: ${en}`], [
@@ -105,7 +105,7 @@ const UNTER: Course = {
       name: "Neugier",
       nameEn: "Curiosity",
       description: "Der Rover kennt den Weg nicht. Lass ihn üben und schieb dabei den Regler für die Neugier hin und her.",
-      descriptionEn: "The rover does not know the way. Let it practise and move the curiosity dial back and forth.",
+      descriptionEn: "The rover does not know the way. Let it practice and move the curiosity dial back and forth.",
       picture: "neugier",
       unlockedFeatures: NOTHING,
       world: LEVEL_WORLDS[1],

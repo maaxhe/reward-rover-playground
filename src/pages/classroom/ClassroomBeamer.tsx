@@ -1,3 +1,4 @@
+import { tx } from "@/lib/sprache";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
@@ -45,16 +46,16 @@ const ClassroomBeamer = () => {
   if (!hostKey) {
     return (
       <div className="min-h-screen bg-background p-8 text-foreground">
-        <p className="mb-4">Die Beamer-Ansicht geht nur in dem Browser, der den Raum {code} erstellt hat.</p>
-        <Button asChild><Link to="/klasse">Zurück</Link></Button>
+        <p className="mb-4">{tx("Die Beamer-Ansicht geht nur in dem Browser, der den Raum", "The projector view only works in the browser that created room")} {code}{tx(" erstellt hat.", ".")}</p>
+        <Button asChild><Link to="/klasse">{tx("Zurück", "Back")}</Link></Button>
       </div>
     );
   }
   if (!room) {
-    return <div className="min-h-screen bg-background p-8 text-foreground">{error ? (error === "Room not found" ? "Raum nicht gefunden oder abgelaufen." : error) : "Lade Raum…"}</div>;
+    return <div className="min-h-screen bg-background p-8 text-foreground">{error ? (error === "Room not found" ? tx("Raum nicht gefunden oder abgelaufen.", "Room not found or expired.") : error) : tx("Lade Raum…", "Loading room…")}</div>;
   }
 
-  const joinUrl = `${window.location.origin}/klasse?code=${room.code}`;
+  const joinUrl = `${window.location.origin}/klasse?code=${room.code}${tx("", "&lang=en")}`;
   const remainingMs = room.trainingEndsAt - (room.pausedAt ?? serverNow());
   const rows = room.leaderboard.slice(0, MAX_ROWS);
   const finished = room.phase === "finished";
@@ -63,24 +64,24 @@ const ClassroomBeamer = () => {
     <div className="min-h-screen bg-background p-6 text-foreground lg:p-10">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="text-3xl font-extrabold gradient-text lg:text-5xl">
-          Reward Rover · Runde {room.round}
+          {tx("Reward Rover · Runde", "Reward Rover · Round")} {room.round}
           {room.levelId ? <span className="ml-3 text-xl font-semibold text-muted-foreground lg:text-2xl">Level {room.levelId}: {levelLabel(room.levelId)}</span> : null}
         </h1>
         {room.phase === "training" && <span className="text-5xl font-extrabold tabular-nums text-primary lg:text-7xl">{room.pausedAt ? "⏸" : "⏱"} {formatCountdown(remainingMs)}</span>}
-        {finished && <span className="text-4xl font-extrabold lg:text-5xl">Beendet</span>}
-        {room.phase === "lobby" && <span className="text-3xl font-bold lg:text-4xl">Gleich geht's los</span>}
+        {finished && <span className="text-4xl font-extrabold lg:text-5xl">{tx("Beendet", "Finished")}</span>}
+        {room.phase === "lobby" && <span className="text-3xl font-bold lg:text-4xl">{tx("Gleich geht's los", "Starting in a moment")}</span>}
       </header>
 
       {room.phase === "lobby" ? (
         <div className="flex flex-wrap items-center gap-10">
           <div className="rounded-lg bg-white p-5 shadow-lg">
-            <QRCodeSVG value={joinUrl} size={Math.min(360, Math.round(window.innerHeight * 0.5))} level="M" marginSize={0} aria-label={`QR-Code zum Beitreten: ${joinUrl}`} />
+            <QRCodeSVG value={joinUrl} size={Math.min(360, Math.round(window.innerHeight * 0.5))} level="M" marginSize={0} aria-label={tx(`QR-Code zum Beitreten: ${joinUrl}`, `QR code to join: ${joinUrl}`)} />
           </div>
           <div className="min-w-0 flex-1 space-y-4">
-            <p className="text-xl text-muted-foreground lg:text-2xl">Scannen oder Code eingeben auf {joinUrl.replace(/^https?:\/\//, "").split("?")[0]}</p>
+            <p className="text-xl text-muted-foreground lg:text-2xl">{tx("Scannen oder Code eingeben auf", "Scan it or enter the code at")} {joinUrl.replace(/^https?:\/\//, "").split("?")[0]}</p>
             <p className="text-8xl font-extrabold tracking-[0.3em] gradient-text lg:text-9xl">{room.code}</p>
             <p className="text-2xl font-semibold">
-              {room.playerCount} {room.playerCount === 1 ? "Person" : "Personen"} · {room.settings.trainingMinutes} Min · {room.settings.episodeBudget} Versuche
+              {room.playerCount} {room.playerCount === 1 ? tx("Person", "person") : tx("Personen", "people")} · {room.settings.trainingMinutes} {tx("Min ·", "min ·")} {room.settings.episodeBudget} {tx("Versuche", "attempts")}
             </p>
             <ul className="flex flex-wrap gap-2">
               {room.leaderboard.map((r) => (
@@ -102,20 +103,20 @@ const ClassroomBeamer = () => {
                   </span>
                   {row.submitted ? (
                     <span className="text-right text-2xl tabular-nums">
-                      <span className="font-extrabold">{row.totalReward}</span> Pkt
-                      <span className="block text-base text-muted-foreground">{row.reachedGoal ? `${row.steps} Schritte` : "kein Ziel"}</span>
+                      <span className="font-extrabold">{row.totalReward}</span> {tx("Pkt", "pts")}
+                      <span className="block text-base text-muted-foreground">{row.reachedGoal ? tx(`${row.steps} Schritte`, `${row.steps} steps`) : tx("kein Ziel", "goal not reached")}</span>
                     </span>
                   ) : (
-                    <span className="text-xl text-muted-foreground">trainiert noch…</span>
+                    <span className="text-xl text-muted-foreground">{tx("trainiert noch…", "still training…")}</span>
                   )}
                 </li>
               ))}
             </ol>
-            {room.leaderboard.length > MAX_ROWS && <p className="text-lg text-muted-foreground">… und {room.leaderboard.length - MAX_ROWS} weitere</p>}
+            {room.leaderboard.length > MAX_ROWS && <p className="text-lg text-muted-foreground">{tx("… und", "… and")} {room.leaderboard.length - MAX_ROWS} {tx("weitere", "more")}</p>}
 
             {finished && room.totals && (
               <div className="rounded-2xl bg-card p-5">
-                <h2 className="mb-3 text-2xl font-bold">Gesamtwertung nach {room.round} Runden</h2>
+                <h2 className="mb-3 text-2xl font-bold">{tx("Gesamtwertung nach", "Overall ranking after")} {room.round} {tx("Runden", "rounds")}</h2>
                 <ol className="grid gap-x-8 gap-y-1 text-2xl md:grid-cols-2">
                   {room.totals.slice(0, 8).map((t) => (
                     <li key={t.id} className="flex justify-between gap-4">
@@ -129,7 +130,7 @@ const ClassroomBeamer = () => {
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold uppercase tracking-wide text-muted-foreground">Die besten Test-Läufe</h2>
+            <h2 className="text-xl font-semibold uppercase tracking-wide text-muted-foreground">{tx("Die besten Test-Läufe", "The best test runs")}</h2>
             <div className="flex gap-4">
               {top3.map((row) => {
                 const replay = replays[row.id];
@@ -143,11 +144,11 @@ const ClassroomBeamer = () => {
                   </div>
                 );
               })}
-              {top3.length === 0 && <p className="text-xl text-muted-foreground">Sobald jemand wertet, siehst du hier die Läufe.</p>}
+              {top3.length === 0 && <p className="text-xl text-muted-foreground">{tx("Sobald jemand wertet, siehst du hier die Läufe.", "As soon as somebody scores, you'll see the runs here.")}</p>}
             </div>
             {finished && (
-              <Button variant="outline" onClick={() => downloadCsv(`reward-rover-${room.code}-runde-${room.round}.csv`, roundCsv(room.leaderboard, room.totals))}>
-                <DownloadIcon className="mr-2" /> Ergebnisse als CSV
+              <Button variant="outline" onClick={() => downloadCsv(tx(`reward-rover-${room.code}-runde-${room.round}.csv`, `reward-rover-${room.code}-round-${room.round}.csv`), roundCsv(room.leaderboard, room.totals))}>
+                <DownloadIcon className="mr-2" /> {tx("Ergebnisse als CSV", "Results as CSV")}
               </Button>
             )}
           </div>

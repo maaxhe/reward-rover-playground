@@ -1,10 +1,11 @@
+import { tx } from "@/lib/sprache";
 import { memo, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { formatPlanned, valueTint } from "./valueTint";
 
 export type TileType = "empty" | "obstacle" | "reward" | "punishment" | "goal" | "portal";
 
-const formatter = new Intl.NumberFormat("de-DE", {
+const formatter = new Intl.NumberFormat(tx("de-DE", "en-US"), {
   maximumFractionDigits: 2,
 });
 
