@@ -3896,8 +3896,8 @@ const handleActiveBonusClick = useCallback(() => {
             )}
           </Card>
 
-          {/* Mobile action bar: pinned to the bottom of the screen, so Start is always in reach (phones only) */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-background/95 p-3 xl:hidden">
+          {/* Mobile action bar: pinned to the bottom of the screen, so Start is always in reach (phones and tablets, below xl) */}
+          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-border bg-background p-3 xl:hidden">
             {(() => {
               const playground = mode === "playground";
               const running = playground ? playgroundState.isRunning : randomState.isRunning;
