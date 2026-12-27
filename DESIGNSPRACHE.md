@@ -21,6 +21,7 @@ Gemeinsame Regeln für alle Werkzeuge auf coxilab.de. Dies ist eine Kopie, die V
 5. Knöpfe: Kante 2 px in Tinte, Ecken 4 px. Der wichtigste ist mit Tinte gefüllt. Tippflächen mindestens 44 px.
 6. Keine Verläufe, keine Schatten außer im Papierschnitt, keine Großbuchstaben-Zeilen, keine Archivbilder, keine KI-Bilder.
 7. Texte: ein Ding, ein Ort oder eine Zahl je Absatz. Keine Pointe am Schluss, kein „nicht dies, sondern das“, keine Dreierreihen, keine Gedankenstriche.
+8. Linie mit Stationen: Eine Überschrift ist ein Kopfbahnhof (kurzer Abzweig mit Prellbock), jeder Unterpunkt ein Halt mit Ring. Eine kleine Bahn fährt alles der Reihe nach ab. Das Gleis beginnt am ersten und endet am letzten sichtbaren Halt, nie im Leeren, auch im Schülermodus. Vorbild ist Dilemma, der Baustein liegt in `public/strecke.js` und `public/strecke.css` (Repo coxilab).
 
 ## Jedes Werkzeug hat frei
 
