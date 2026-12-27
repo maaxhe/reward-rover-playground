@@ -17,18 +17,20 @@ import type { PlaygroundState } from "../lib/rl/types";
 type RLParams = PlaygroundParams;
 
 export type ToWorkerMsg =
-  | { type: "INIT"; state: PlaygroundState; params: RLParams; delayMs: number }
+  | { type: "INIT"; state: PlaygroundState; params: RLParams; delayMs: number; epoch: number }
   | { type: "START" }
   | { type: "PAUSE" }
   | { type: "STEP_ONCE" }
   | { type: "SET_DELAY"; delayMs: number }
   | { type: "UPDATE_PARAMS"; params: Partial<RLParams> }
-  | { type: "SYNC_STATE"; state: PlaygroundState };
+  | { type: "SYNC_STATE"; state: PlaygroundState; epoch: number };
 
 export interface SnapshotPayload {
   state: PlaygroundState;
   /** Tile type at the agent's new position (for animation, if agent moved) */
   rewardTileMoved: PlaygroundStepResult["rewardTileMoved"];
+  /** Taken from the last INIT or SYNC_STATE, so the page can drop snapshots of a board it has already left. */
+  epoch: number;
 }
 
 export type FromWorkerMsg = { type: "SNAPSHOT"; payload: SnapshotPayload };
@@ -45,6 +47,7 @@ let params: RLParams = {
   directionBias: null,
 };
 let delayMs = 220;
+let epoch = 0;
 let intervalId: ReturnType<typeof setInterval> | null = null;
 
 const post = (msg: FromWorkerMsg) => self.postMessage(msg);
@@ -59,7 +62,7 @@ const step = () => {
     intervalId = null;
   }
 
-  post({ type: "SNAPSHOT", payload: { state, rewardTileMoved } });
+  post({ type: "SNAPSHOT", payload: { state, rewardTileMoved, epoch } });
 };
 
 // ── Message Handler ───────────────────────────────────────────────────────────
@@ -72,6 +75,7 @@ self.onmessage = (event: MessageEvent<ToWorkerMsg>) => {
       state = msg.state;
       params = msg.params;
       delayMs = msg.delayMs;
+      epoch = msg.epoch;
       break;
 
     case "START":
@@ -104,6 +108,7 @@ self.onmessage = (event: MessageEvent<ToWorkerMsg>) => {
 
     case "SYNC_STATE":
       state = msg.state;
+      epoch = msg.epoch;
       if (state.isRunning && intervalId === null) {
         intervalId = setInterval(step, delayMs);
       }

@@ -485,7 +485,7 @@ All colors MUST be HSL.
 
 /* Die zehn Level als Strecke */
 .rr-strecke { order: 5; flex: 1 0 100%; }
-@media (min-width: 1024px) { .rr-strecke { order: 0; flex: 0 1 25rem; min-width: 0; } }
+@media (min-width: 1280px) { .rr-strecke { order: 0; flex: 0 1 25rem; min-width: 0; } }
 .rr-strecke ol { position: relative; display: flex; justify-content: space-between; }
 .rr-strecke ol::before { content: ""; position: absolute; left: 5%; right: 5%; bottom: 10px; height: 8px; background: #5cb68e; }
 .rr-strecke li { flex: 1; }

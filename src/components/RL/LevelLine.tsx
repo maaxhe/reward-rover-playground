@@ -1,22 +1,23 @@
-import { getLevelConfig, type LevelNumber } from "@/lib/levelProgression";
+import { COURSES } from "@/lib/courses";
+import type { Stufe } from "@/lib/stufe";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  current: LevelNumber;
-  /** Highest level that is open; 11 once all ten are solved. */
+  stufe: Stufe;
+  current: number;
+  /** Highest level that is open; one more than there are once all are solved. */
   unlocked: number;
   onSelect: (level: number) => void;
   translate: (de: string, en: string) => string;
 }
 
-/** The ten levels as stops on the green line. The rover waits at the current one. */
-export function LevelLine({ current, unlocked, onSelect, translate }: Props) {
+/** The levels of the year group as stops on the green line. The rover waits at the current one. */
+export function LevelLine({ stufe, current, unlocked, onSelect, translate }: Props) {
   return (
     <nav aria-label={translate("Level wählen", "Choose a level")} className="rr-strecke">
       <ol>
-        {Array.from({ length: 10 }, (_, i) => {
-          const level = (i + 1) as LevelNumber;
-          const config = getLevelConfig(level);
+        {COURSES[stufe].levels.map((config, i) => {
+          const level = i + 1;
           const locked = level > unlocked;
           const name = translate(`Level ${level}: ${config.name}`, `Level ${level}: ${config.nameEn}`);
           return (

@@ -31,7 +31,7 @@ Und wenn man versteht, wie dieser Prozess funktioniert, versteht man auch ein St
   Mit jedem Lauf verändert sich sein Verhalten – und du kannst live zuschauen.  
 
 - **Level-Modus**  
-  Zehn Level führen Schritt für Schritt durch die Ideen: erst das Ziel finden, dann Strafen meiden, Neugier und Weitsicht einstellen. Ein Level gilt als geschafft, wenn seine Aufgaben erfüllt sind. Danach ist das freie Spiel offen.
+  Vor dem ersten Start fragt das Spiel nach der Klasse. Jede Stufe hat ihren eigenen Kurs und fängt bei null an (`src/lib/courses.ts`): 5/6 acht Level ohne Fachwörter und nur mit dem Regler Neugier, 7 bis 10 zehn Level mit einem Regler nach dem anderen, Oberstufe acht Versuche mit allen Reglern. Die Klassen-Challenge benutzt die Welten von 7 bis 10. Fortschritt gibt es je Stufe, im Account liegt nur der von 7 bis 10. Neue Level müssen `courses.test.ts` bestehen (schafft der Rover sie überhaupt?). Ein Level gilt als geschafft, wenn seine Aufgaben erfüllt sind. Danach ist das freie Spiel offen.
 
 - **Erst selbst programmieren (`src/components/landing/stufen/ErstProgrammieren.tsx`)**  
   Ganz oben auf der Startseite bringt man den Mähroboter Mähwin mit Blöcken zur Ladestation. Dasselbe Programm scheitert nebenan, ein besseres schafft zwei Gärten, im dritten schläft ein Igel. Danach übt der Rover in denselben Gärten nur mit Punkten. Gärten in `src/lib/rl/gaerten.json` (danach `npm run bilder`), Regeln in `src/lib/rl/maehen.ts`; der Test prüft, dass kein erlaubtes Programm alle drei Gärten schafft. Bei Links mit fester Klasse (`?k=…`) ist der Teil zugeklappt, damit die Kursfolien passen; mit `?k=f#maehwin` ist er gleich offen.
@@ -178,7 +178,7 @@ And once you understand how this process works, you also understand a bit better
   With every run, its behavior changes – and you can watch live.  
 
 - **Level mode**  
-  Ten levels introduce the ideas one at a time: find the goal, avoid penalties, tune curiosity and foresight. A level counts as solved once its objectives are met. After that, free play opens up.
+  The game first asks for the year group. Each has its own course that starts from zero (`src/lib/courses.ts`): years 5/6 eight levels without technical terms, years 7 to 10 ten levels that add one dial at a time, sixth form eight experiments with all dials. A level counts as solved once its objectives are met. After that, free play opens up.
 
 - **Classroom challenge (`/klasse`)**  
   For lessons: the teacher opens a room, the class joins by code or QR code with no account and no name of their own: the server hands out animal names. Everyone trains a rover in the same world with limited time and episodes. At the end the server runs each rover without randomness and shows the ranking, optionally on a projector view.

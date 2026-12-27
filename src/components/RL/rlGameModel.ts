@@ -1,7 +1,6 @@
 // Pure game model for RLGame: constants, labels, types and state factories (moved out of RLGame.tsx).
-import { LEVEL_WORLDS } from "@/lib/levelWorlds";
+import type { LevelWorld } from "@/lib/levelWorlds";
 import { PRESET_LEVELS, type GridConfig } from "@/lib/rl/presets";
-import type { LevelNumber } from "@/lib/levelProgression";
 import { TileType } from "./Tile";
 import type { Position, TileState as LibTileState, PlaygroundState, ComparisonRoverState } from "@/lib/rl/types";
 import { recordConsumedTile, restoreConsumedTiles, type ConsumedTile } from "@/lib/rl/consumedTiles";
@@ -678,8 +677,7 @@ export const buildGridFromConfigStatic = (config: GridConfig) => {
 };
 
 // Builds the small hand-built world for a given Level Mode stage (see LEVEL_WORLDS).
-export const createLevelPlaygroundState = (level: LevelNumber): PlaygroundState => {
-  const world = LEVEL_WORLDS[level];
+export const createLevelPlaygroundState = (world: LevelWorld): PlaygroundState => {
   const { grid, agent, goal } = buildGridFromConfigStatic(world);
   return {
     agent: { ...agent },

@@ -59,7 +59,7 @@ const simulate = (level: LevelNumber, alpha: number, gamma: number, epsilon: num
     restoreConsumedTiles(grid, eaten);
     history.push({ episode, steps, reward: 0, success: true, mode: "playground" });
     const status = evaluateObjective({
-      level, grid, spawn: world.agent, goal: world.goal, history: history.slice(-20), alpha: Math.max(alpha, 0.5), gamma: Math.max(gamma, 0.9),
+      objective: LEVEL_OBJECTIVES[level], world, grid, spawn: world.agent, goal: world.goal, history: history.slice(-20), alpha: Math.max(alpha, 0.5), gamma: Math.max(gamma, 0.9),
     });
     if (status.efficientStreak >= LEVEL_OBJECTIVES[level].efficientEpisodes) return episode;
   }
@@ -104,7 +104,7 @@ describe("level objectives", () => {
   it("level 1 is not solved by a single random run", () => {
     const { grid, world } = buildGrid(1);
     const status = evaluateObjective({
-      level: 1, grid, spawn: world.agent, goal: world.goal,
+      objective: LEVEL_OBJECTIVES[1], world, grid, spawn: world.agent, goal: world.goal,
       history: [{ episode: 1, steps: 60, reward: 0, success: true, mode: "playground" }], alpha: 0.1, gamma: 0.85,
     });
     expect(status.solved).toBe(false);
@@ -113,7 +113,7 @@ describe("level objectives", () => {
   it("build objectives count only tiles beyond the pre-built world", () => {
     const { grid, world } = buildGrid(5);
     const history = Array.from({ length: 3 }, (_, i) => ({ episode: i + 1, steps: 8, reward: 0, success: true, mode: "playground" as const }));
-    const args = { level: 5 as LevelNumber, grid, spawn: world.agent, goal: world.goal, history, alpha: 0.1, gamma: 0.85 };
+    const args = { objective: LEVEL_OBJECTIVES[5], world, grid, spawn: world.agent, goal: world.goal, history, alpha: 0.1, gamma: 0.85 };
     expect(evaluateObjective(args).solved).toBe(false);
     grid[3][1] = { type: "punishment", qValue: 0, visits: 0, value: 0 } as TileState;
     expect(evaluateObjective(args).solved).toBe(true);

@@ -7,7 +7,8 @@ import { FirstVisitGuide } from "@/components/RL/FirstVisitGuide";
 import { LiveRover } from "@/components/landing/LiveRover";
 import { Angebot } from "@/components/landing/stufen/Angebot";
 import { Stufen } from "@/components/landing/stufen/Stufen";
-import { useStufe } from "@/components/landing/stufen/stufe";
+import { levelCount } from "@/lib/courses";
+import { chooseStufe, useStufe } from "@/lib/stufe";
 import { ErstProgrammieren } from "@/components/landing/stufen/ErstProgrammieren";
 import { LevelStrecke } from "@/components/landing/LevelStrecke";
 import kopfTag from "@/assets/schnitt/kopf-tag.svg";
@@ -29,7 +30,7 @@ const LandingContent = () => {
   const { translate, isEnglish, setLanguage } = useLanguage();
   const navigate = useNavigate();
   const [code, setCode] = useState("");
-  const [stufe, waehleStufe] = useStufe();
+  const stufe = useStufe();
 
   useEffect(() => {
     document.title = translate(
@@ -45,7 +46,7 @@ const LandingContent = () => {
 
   return (
     <div className="landing">
-      <FirstVisitGuide />
+      <FirstVisitGuide onlyFirst />
       <div className="top-area">
       <div className="wrap">
         <header className="topbar">
@@ -64,14 +65,25 @@ const LandingContent = () => {
             <h1>{translate("Ein kleiner Rover, der durch Ausprobieren lernt.", "A small rover that learns by trying things out.")}</h1>
             <p className="lede">
               {translate(
-                "Am Ziel gibt es Punkte, in der Falle kostet es welche. Mehr sagt dem Rover niemand, den Weg findet er selbst. Du drehst an drei Reglern und schaust, was passiert: an seiner ",
-                "The goal gives points, traps cost points. Nobody tells the rover more than that, it finds the way by itself. You turn three dials and see what happens: its ",
+                "Am Ziel gibt es Punkte, in der Falle kostet es welche. Mehr sagt dem Rover niemand, den Weg findet er selbst. ",
+                "The goal gives points, traps cost points. Nobody tells the rover more than that, it finds the way by itself. ",
               )}
-              <b>{translate("Neugier", "curiosity")}</b>
-              {translate(", seiner ", ", its ")}
-              <b>{translate("Lernrate", "learning rate")}</b>
-              {translate(" und seiner ", " and its ")}
-              <b>{translate("Weitsicht", "foresight")}</b>.
+              {stufe === "unter" ? (
+                <>
+                  {translate("Du stellst seine ", "You set its ")}
+                  <b>{translate("Neugier", "curiosity")}</b>
+                  {translate(" ein, baust ihm Mauern und schaust, was passiert.", ", build walls and see what happens.")}
+                </>
+              ) : (
+                <>
+                  {translate("Du drehst an drei Reglern und schaust, was passiert: an seiner ", "You turn three dials and see what happens: its ")}
+                  <b>{translate("Neugier", "curiosity")}</b>
+                  {translate(", seiner ", ", its ")}
+                  <b>{translate("Lernrate", "learning rate")}</b>
+                  {translate(" und seiner ", " and its ")}
+                  <b>{translate("Weitsicht", "foresight")}</b>.
+                </>
+              )}
               {translate(" Fachleute nennen das Reinforcement Learning.", " Experts call this reinforcement learning.")}
             </p>
             <div className="cta-row">
@@ -90,7 +102,7 @@ const LandingContent = () => {
       </div>
 
       <div className="wrap">
-        <Angebot stufe={stufe} waehle={waehleStufe} translate={translate} />
+        <Angebot stufe={stufe} waehle={chooseStufe} translate={translate} />
 
         <ErstProgrammieren translate={translate} />
 
@@ -105,8 +117,8 @@ const LandingContent = () => {
               <h3>{translate("Level", "Levels")}</h3>
               <p>
                 {translate(
-                  "Zehn Level, jedes bringt eine neue Idee mit. Du startest auf einem 5×5-Feld und baust dir Schritt für Schritt ein Gefühl dafür auf, warum der Rover tut, was er tut. ",
-                  "Ten levels, each one adds a new idea. You start on a 5×5 board and build a feel, step by step, for why the rover does what it does. ",
+                  `${levelCount(stufe) === 10 ? "Zehn" : "Acht"} Level, jedes bringt eine neue Idee mit. Du startest auf einem kleinen Feld und baust dir Schritt für Schritt ein Gefühl dafür auf, warum der Rover tut, was er tut. `,
+                  `${levelCount(stufe) === 10 ? "Ten" : "Eight"} levels, each one adds a new idea. You start on a small board and build a feel, step by step, for why the rover does what it does. `,
                 )}
                 <b>{translate("Jedes Level hat eine Aufgabe, die der Rover wirklich gelernt haben muss.", "Every level has a task the rover has to have really learned.")}</b>
               </p>
@@ -120,8 +132,8 @@ const LandingContent = () => {
               <h3>{translate("Freies Spiel", "Free play")}</h3>
               <p>
                 {translate(
-                  "Eine eigene Welt bauen: Mauern, Belohnungen, Strafen, Portale, und das Ziel dorthin, wo du es haben willst. Der Modus ist offen, sobald du Level 10 gelöst hast.",
-                  "Build your own world: walls, rewards, penalties, portals, and the goal wherever you like. The mode opens once you have solved level 10.",
+                  `Eine eigene Welt bauen: Mauern, Belohnungen, Strafen, Portale, und das Ziel dorthin, wo du es haben willst. Der Modus ist offen, sobald du Level ${levelCount(stufe)} gelöst hast.`,
+                  `Build your own world: walls, rewards, penalties, portals, and the goal wherever you like. The mode opens once you have solved level ${levelCount(stufe)}.`,
                 )}
               </p>
               <div className="way-action">
@@ -164,7 +176,7 @@ const LandingContent = () => {
         </section>
 
         <section className="section" aria-labelledby="strecke">
-          <LevelStrecke translate={translate} />
+          <LevelStrecke stufe={stufe} translate={translate} />
         </section>
 
         <section className="section note" aria-labelledby="why">

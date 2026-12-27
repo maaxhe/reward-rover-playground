@@ -9,6 +9,7 @@ import { RlhfDemo } from "@/components/RL/RlhfDemo";
 import { ValueIterationDemo } from "@/components/RL/ValueIterationDemo";
 import { DEMO_WORLD } from "@/components/landing/LiveRover";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useStufe, type Stufe } from "@/lib/stufe";
 import type { CompetitionWorld } from "@/lib/competition/world";
 
 /** Candy right next to the start, the goal far away: how far ahead the rover looks decides where it ends up. */
@@ -37,8 +38,14 @@ const CHAPTERS = [
   { id: "alltag", need: 4, de: "Im Alltag", en: "Real life" },
 ] as const;
 
-/** On the first visit only these chapters are shown, one at a time, each with its demo. */
-const INTRO_CHAPTERS = ["idee", "epsilon", "alpha", "gamma"];
+/** On the first visit only these chapters are shown, one at a time. All but the formula have a demo to play through. */
+const INTRO_CHAPTERS: Record<Stufe, string[]> = {
+  unter: ["idee", "epsilon"],
+  mittel: ["idee", "epsilon", "alpha", "gamma"],
+  ober: ["idee", "epsilon", "alpha", "gamma", "formel"],
+};
+/** Chapters that also work without technical terms, for years 5 and 6. */
+const PLAIN_CHAPTERS = ["idee", "restaurant", "epsilon", "alltag", "roboter"];
 
 interface Props {
   open: boolean;
@@ -46,6 +53,8 @@ interface Props {
   intro?: { toggleLanguage: () => void };
   onOpenChange: (open: boolean) => void;
   translate: (de: string, en: string) => string;
+  /** Every chapter, whatever the year group (classroom pages, where all three dials are on screen). */
+  full?: boolean;
 }
 
 const Shape = ({ kind }: { kind: "rr-rover" | "rr-candy" | "rr-trap" | "rr-goal" }) => (
@@ -56,9 +65,9 @@ const Shape = ({ kind }: { kind: "rr-rover" | "rr-candy" | "rr-trap" | "rr-goal"
 
 const PROGRESS_KEY = "rr:guide:done";
 /** Number of live demos in the guide; finishing all of them unlocks everything. */
-export const DEMO_COUNT = 4;
+const DEMO_COUNT = 4;
 
-export const readProgress = () => {
+const readProgress = () => {
   try {
     return Math.min(DEMO_COUNT, Math.max(0, Number(window.localStorage.getItem(PROGRESS_KEY)) || 0));
   } catch {
@@ -66,13 +75,17 @@ export const readProgress = () => {
   }
 };
 
-const GuideProgress = createContext<{ done: number; t: (de: string, en: string) => string; only?: string }>({ done: DEMO_COUNT, t: (de) => de });
+const demosOf = (stufe: Stufe) => INTRO_CHAPTERS[stufe].filter((id) => id !== "formel").length;
+/** Whether every example of the year group was played through. */
+export const examplesPlayed = (stufe: Stufe) => readProgress() >= demosOf(stufe);
+
+const GuideProgress = createContext<{ done: number; t: (de: string, en: string) => string; only?: string; plain?: boolean }>({ done: DEMO_COUNT, t: (de) => de });
 
 /** A chapter that stays greyed out until `need` demos above it have been played through. */
 const Section = ({ id, title, need = 0, children }: { id: string; title: string; need?: number; children: ReactNode }) => {
-  const { done, t, only } = useContext(GuideProgress);
-  if (only && only !== id) return null;
-  const locked = done < need;
+  const { done, t, only, plain } = useContext(GuideProgress);
+  if (only ? only !== id : plain && !PLAIN_CHAPTERS.includes(id)) return null;
+  const locked = done < (plain ? Math.min(need, demosOf("unter")) : need);
   return (
     <section id={`guide-${id}`} className="relative scroll-mt-6 space-y-5">
       <h3 className="text-3xl font-extrabold tracking-tight text-foreground">{title}</h3>
@@ -104,7 +117,12 @@ const Dial = ({ symbol, name, line, tip }: { symbol: string; name: string; line:
 );
 
 /** The long-form "what is reinforcement learning" guide, written as a short article rather than an accordion. */
-export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props) {
+export function RLGuideDialog({ open, onOpenChange, translate: t, intro, full = false }: Props) {
+  const stufe = useStufe();
+  const plain = stufe === "unter" && !full;
+  const pages = INTRO_CHAPTERS[stufe];
+  const introDemos = demosOf(stufe);
+  const demos = plain ? introDemos : DEMO_COUNT;
   const scroller = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(readProgress);
   const markDone = useCallback((n: number) => {
@@ -118,16 +136,16 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
       return n;
     });
   }, []);
-  const [page, setPage] = useState(() => Math.min(readProgress(), INTRO_CHAPTERS.length - 1));
+  const [page, setPage] = useState(() => Math.min(readProgress(), introDemos - 1));
   const turnTo = (next: number) => {
     setPage(next);
     scroller.current?.scrollTo?.({ top: 0 });
   };
-  const lastPage = page === INTRO_CHAPTERS.length - 1;
+  const lastPage = page === pages.length - 1;
   const unlockAll = () => markDone(DEMO_COUNT);
   const go = (id: string) => scroller.current?.querySelector(`#guide-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
-    <GuideProgress.Provider value={{ done, t, only: intro && INTRO_CHAPTERS[page] }}>
+    <GuideProgress.Provider value={{ done, t, only: intro && pages[page], plain }}>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         // Start in the text, so the arrow keys scroll and no link looks pre-selected.
@@ -138,27 +156,34 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
       >
         {!intro && <nav className="hidden w-52 flex-shrink-0 flex-col gap-1 border-r border-border bg-secondary/30 p-5 pt-10 lg:flex" aria-label={t("Kapitel", "Chapters")}>
           <p className="mb-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">{t("Kapitel", "Chapters")}</p>
-          {CHAPTERS.map((c, i) => (
+          {CHAPTERS.filter((c) => !plain || PLAIN_CHAPTERS.includes(c.id)).map((c, i) => {
+            const locked = done < Math.min(c.need, demos);
+            return (
             <button
               key={c.id}
               type="button"
               onClick={() => go(c.id)}
-              disabled={done < c.need}
+              disabled={locked}
               className="rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground/80 transition-colors hover:bg-primary/15 hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
             >
-              <span className="mr-2 text-muted-foreground">{done < c.need ? <LockIcon /> : i + 1}</span>
-              {t(c.de, c.en)}
+              <span className="mr-2 text-muted-foreground">{locked ? <LockIcon /> : i + 1}</span>
+              {plain ? t(c.de, c.en).replace("ε ", "") : t(c.de, c.en)}
             </button>
-          ))}
+            );
+          })}
         </nav>}
         <div ref={scroller} tabIndex={-1} className={cn("focus:outline-none min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-5 pb-28 sm:px-10 sm:pb-28", intro ? "space-y-5 pt-5" : "space-y-16 pt-8 sm:pt-10")}>
           {intro ? (
             <header className="pr-8">
               <DialogTitle className="text-lg font-bold leading-tight">
-                {t(`So lernt der Rover: Beispiel ${page + 1} von ${INTRO_CHAPTERS.length}`, `How the rover learns: example ${page + 1} of ${INTRO_CHAPTERS.length}`)}
+                {page < introDemos
+                  ? t(`So lernt der Rover: Beispiel ${page + 1} von ${introDemos}`, `How the rover learns: example ${page + 1} of ${introDemos}`)
+                  : t("So lernt der Rover: die Regel dahinter", "How the rover learns: the rule behind it")}
               </DialogTitle>
               <DialogDescription className="text-base text-muted-foreground">
-                {t("Spiel die vier Beispiele durch, dann geht es los.", "Play through the four examples, then you can start.")}{" "}
+                {introDemos === 2
+                  ? t("Spiel die zwei Beispiele durch, dann geht es los.", "Play through the two examples, then you can start.")
+                  : t("Spiel die vier Beispiele durch, dann geht es los.", "Play through the four examples, then you can start.")}{" "}
                 <button type="button" onClick={intro.toggleLanguage} className="py-2 font-semibold underline underline-offset-2">
                   {t("English", "Deutsch")}
                 </button>
@@ -171,11 +196,11 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
               </DialogTitle>
               <DialogDescription className="text-lg leading-8 text-muted-foreground">
                 {t(
-                  "Zehn Minuten Lesezeit, keine Vorkenntnisse nötig. Die Rover unten laufen wirklich: Du kannst an den Reglern drehen und sofort sehen, was passiert.",
-                  "Ten minutes of reading, no background needed. The rovers below really run: turn the dials and see what happens right away.",
+                  `${plain ? "Du brauchst" : "Zehn Minuten Lesezeit, du brauchst"} kein Vorwissen. Die Rover unten laufen wirklich: Du kannst etwas verstellen und siehst sofort, was passiert.`,
+                  `${plain ? "You need" : "Ten minutes of reading, you need"} no background. The rovers below really run: change something and see what happens right away.`,
                 )}
               </DialogDescription>
-              {done < DEMO_COUNT && (
+              {done < demos && (
                 <p className="flex flex-wrap items-center gap-3 text-base text-muted-foreground">
                   {t(
                     "Die Kapitel schalten sich frei, wenn du die Demo davor durchgespielt hast.",
@@ -202,7 +227,10 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
               <span className="flex items-center gap-3"><Shape kind="rr-goal" /> {t("das Ziel, die größte Belohnung", "the goal, the biggest reward")}</span>
             </div>
             <p className={cn(intro && "hidden sm:block")}>
-              {t(
+              {plain ? t(
+                "Nach vielen Runden weiß er, welcher Schritt auf welchem Feld gut war. Die Pfeile auf dem Spielfeld zeigen dir, was er sich gemerkt hat.",
+                "After many runs it knows which step on which tile was good. The arrows on the board show you what it has remembered.",
+              ) : t(
                 "Nach vielen Runden hat er sich gemerkt, welcher Schritt auf welchem Feld sich langfristig am meisten lohnt. Genau diese Merkliste nennt man Q-Tabelle, und die Pfeile im Spielfeld zeigen dir, was gerade darin steht.",
                 "After many runs it has remembered which step on which tile pays off most in the long run. That list of memories is called the Q-table, and the arrows on the board show you what is in it right now.",
               )}
@@ -241,7 +269,15 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
             </p>
           </Section>
 
-          <Section need={1} id="epsilon" title={t("ε: Wie neugierig ist der Rover?", "ε: How curious is the rover?")}>
+          <Section need={1} id="epsilon" title={plain ? t("Wie neugierig ist der Rover?", "How curious is the rover?") : t("ε: Wie neugierig ist der Rover?", "ε: How curious is the rover?")}>
+            {plain ? (
+              <p>
+                {t(
+                  "Meistens nimmt der Rover den Weg, den er schon kennt. Manchmal probiert er einfach etwas anderes. Wie oft er das tut, stellst du mit der Neugier ein. Bei 0 probiert er nie etwas Neues, bei 1 fährt er nur zufällig herum.",
+                  "Most of the time the rover takes the way it already knows. Sometimes it just tries something else. How often it does that is set by its curiosity. At 0 it never tries anything new, at 1 it only drives around at random.",
+                )}
+              </p>
+            ) : (
             <Dial
               symbol="ε"
               name={t("Neugier (Epsilon, in der Fachsprache „Exploration“)", "Curiosity (epsilon, technically “exploration”)")}
@@ -254,18 +290,20 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
                 "Too low: it sticks to the first path it finds. Too high: it keeps wandering even though it already knows the way.",
               )}
             />
+            )}
             <GuideDemo
               quick={!!intro}
               alreadyDone={done >= 2}
               onComplete={() => markDone(2)}
               world={DEMO_WORLD}
               initial={{ epsilon: 0.8, alpha: 0.5, gamma: 0.95 }}
-              nudge={{ de: "Zieh die Neugier ε auf 0 und schau, ob der Rover bei einem schlechten Weg hängen bleibt. Dann auf 1: Er läuft planlos, aber lernt er trotzdem mit? Schau auf die Pfeile.", en: "Drag curiosity ε to 0 and see whether the rover gets stuck on a poor path. Then to 1: it wanders aimlessly, but does it still learn along? Watch the arrows." }}
+              plain={plain}
+              nudge={{ de: `Zieh die Neugier${plain ? "" : " ε"} auf 0 und schau, ob der Rover bei einem schlechten Weg hängen bleibt. Dann auf 1: Er läuft planlos, aber lernt er trotzdem mit? Schau auf die Pfeile.`, en: `Drag curiosity${plain ? "" : " ε"} to 0 and see whether the rover gets stuck on a poor path. Then to 1: it wanders aimlessly, but does it still learn along? Watch the arrows.` }}
               dials={["epsilon"]}
               translate={t}
               caption={({ settings, episode }) =>
                 episode < 3
-                  ? t("Zieh ε hin und her und schau auf die Schritte pro Runde.", "Move ε back and forth and watch the steps per run.")
+                  ? t(`Zieh ${plain ? "die Neugier" : "ε"} hin und her und schau auf die Schritte pro Runde.`, `Move ${plain ? "the curiosity" : "ε"} back and forth and watch the steps per run.`)
                   : settings.epsilon > 0.6
                     ? t("Sehr neugierig: Der Rover torkelt viel herum, auch wenn er den Weg schon ahnt. Die Rundenzeiten bleiben lang.", "Very curious: the rover stumbles around a lot even when it senses the way. Run times stay long.")
                     : settings.epsilon < 0.05
@@ -406,8 +444,8 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
             <ul className="list-disc space-y-2 pl-6 marker:text-primary">
               <li>{t("Spiele-KIs, die durch Millionen Partien gegen sich selbst besser werden.", "Game AIs that improve by playing millions of matches against themselves.")}</li>
               <li>{t("Roboter, die Greifen und Laufen durch Üben lernen, statt jede Bewegung einprogrammiert zu bekommen.", "Robots that learn grasping and walking by practising instead of having every move programmed.")}</li>
-              <li>{t("Stromnetze: Hier wird RL erforscht und erprobt, um Angebot und Nachfrage abzugleichen.", "Power grids: RL is being researched and piloted here to balance supply and demand.")}</li>
-              <li>{t("Sprachmodelle, die mit menschlichem Feedback als Belohnung nachtrainiert werden.", "Language models fine-tuned with human feedback as the reward.")}</li>
+              {!plain && <li>{t("Stromnetze: Hier wird RL erforscht und erprobt, um Angebot und Nachfrage abzugleichen.", "Power grids: RL is being researched and piloted here to balance supply and demand.")}</li>}
+              {!plain && <li>{t("Sprachmodelle, die mit menschlichem Feedback als Belohnung nachtrainiert werden.", "Language models fine-tuned with human feedback as the reward.")}</li>}
             </ul>
           </Section>
 
@@ -434,8 +472,8 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
                   <span aria-hidden>←</span>
                 </Button>
               )}
-              <Button type="button" className="h-11" disabled={done <= page} onClick={() => (lastPage ? onOpenChange(false) : turnTo(page + 1))}>
-                {lastPage ? t("Jetzt anfangen", "Start now") : t("Nächstes Beispiel", "Next example")}
+              <Button type="button" className="h-11" disabled={done < Math.min(page + 1, introDemos)} onClick={() => (lastPage ? onOpenChange(false) : turnTo(page + 1))}>
+                {lastPage ? t("Jetzt anfangen", "Start now") : page + 1 < introDemos ? t("Nächstes Beispiel", "Next example") : t("Weiter", "Next")}
               </Button>
             </div>
           </div>
@@ -457,7 +495,7 @@ export function RLGuideDialog({ open, onOpenChange, translate: t, intro }: Props
 
 
 /** Opens the explainer. Works anywhere inside a LanguageProvider (game sidebar and classroom header). */
-export function RLGuideButton({ className, variant = "outline", size = "sm", compact = false }: { className?: string; variant?: "outline" | "default" | "ghost"; size?: "sm" | "default"; compact?: boolean }) {
+export function RLGuideButton({ className, variant = "outline", size = "sm", compact = false, full }: { className?: string; variant?: "outline" | "default" | "ghost"; size?: "sm" | "default"; compact?: boolean; full?: boolean }) {
   const { translate } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
@@ -465,7 +503,7 @@ export function RLGuideButton({ className, variant = "outline", size = "sm", com
       <Button type="button" variant={variant} size={size} className={className} data-tutorial="guide" onClick={() => setOpen(true)}>
         {compact ? translate("Erklärung", "Guide") : translate("Wie lernt der Rover? Erklärung", "How does the rover learn? Guide")}
       </Button>
-      <RLGuideDialog open={open} onOpenChange={setOpen} translate={translate} />
+      <RLGuideDialog open={open} onOpenChange={setOpen} translate={translate} full={full} />
     </>
   );
 }

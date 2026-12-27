@@ -14,39 +14,57 @@ import { LevelProvider } from "@/contexts/LevelContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { getUnlockedFeatures } from "@/lib/levelProgression";
-import type { LevelNumber } from "@/lib/levelProgression";
+import { COURSES, getCourseLevel, getUnlockLevel, levelCount, type Dials } from "@/lib/courses";
+import { stufeKey, useStufe, type Stufe } from "@/lib/stufe";
+import { StufenFrage, stufenName } from "./StufenFrage";
 import { api } from "@/lib/api";
 
+/** Another year group is another course: levels, dials and progress start fresh. */
 export function RLGameNew() {
+  const stufe = useStufe();
+  return <Course key={stufe} stufe={stufe} />;
+}
+
+function Course({ stufe }: { stufe: Stufe }) {
   const { translate } = useLanguage();
-  const [explorationRate, setExplorationRate] = useState(0.2);
-  const [alpha, setAlpha] = useState(0.1);
-  const [gamma, setGamma] = useState(0.85);
+  const course = COURSES[stufe];
+  const lastLevel = levelCount(stufe);
+  const start = course.levels[0].start ?? course.start;
+  const [explorationRate, setExplorationRate] = useState(start.epsilon);
+  const [alpha, setAlpha] = useState(start.alpha);
+  const [gamma, setGamma] = useState(start.gamma);
+  const setDials = (dials: Dials) => {
+    setExplorationRate(dials.epsilon);
+    setAlpha(dials.alpha);
+    setGamma(dials.gamma);
+  };
+  const [stufenOpen, setStufenOpen] = useState(false);
   const [mode, setMode] = useState<"levels" | "free">("levels");
   const [comparisonActive, setComparisonActive] = useState(false);
-  const [currentLevel, setCurrentLevel] = useState<LevelNumber>(1);
+  const [currentLevel, setCurrentLevel] = useState(1);
   const [freeModeUnlocked, setFreeModeUnlocked] = useState(false);
   // Highest level the player has unlocked by solving the previous one.
-  // Reaches 11 once level 10 is solved, which unlocks Free Mode.
+  // Reaches one more than there are levels once the last is solved, which unlocks Free Mode.
   const [maxUnlockedLevel, setMaxUnlockedLevel] = useState(1);
 
   const tokenRef = useRef<string | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
 
-  const MAX_UNLOCK_KEY = "rr-max-unlocked-level";
+  const MAX_UNLOCK_KEY = stufeKey("rr-max-unlocked-level", stufe);
   const FREE_MODE_KEY = "rr-free-mode-unlocked";
 
-  const readLocalProgress = () => {
+  const readLocalProgress = useCallback(() => {
     const n = parseInt(window.localStorage.getItem(MAX_UNLOCK_KEY) ?? "1", 10);
     return {
-      level: Number.isNaN(n) ? 1 : Math.max(1, Math.min(11, n)),
+      level: Number.isNaN(n) ? 1 : Math.max(1, Math.min(lastLevel + 1, n)),
       freemode: window.localStorage.getItem(FREE_MODE_KEY) === "true",
     };
-  };
+  }, [MAX_UNLOCK_KEY, lastLevel]);
 
   // Merge local and server progress (max wins), apply it locally and push it back.
+  // The account stores one level number, that of years 7 to 10. The other courses stay on the device.
   const syncProgress = useCallback(async (token: string) => {
+    if (stufe !== "mittel") return;
     try {
       const local = readLocalProgress();
       const merged = await api.updateProgress(token, {
@@ -54,7 +72,7 @@ export function RLGameNew() {
         freemode_unlocked: local.freemode ? 1 : 0,
       });
       window.localStorage.setItem(MAX_UNLOCK_KEY, String(merged.level));
-      setMaxUnlockedLevel(Math.min(11, Math.max(1, merged.level)));
+      setMaxUnlockedLevel(Math.min(lastLevel + 1, Math.max(1, merged.level)));
       if (merged.freemode_unlocked) {
         window.localStorage.setItem(FREE_MODE_KEY, "true");
         setFreeModeUnlocked(true);
@@ -62,7 +80,7 @@ export function RLGameNew() {
     } catch {
       // Offline or token expired: progress stays local, so just keep playing.
     }
-  }, []);
+  }, [stufe, readLocalProgress, MAX_UNLOCK_KEY, lastLevel]);
 
   // RLGame owns the login; it tells us whenever the token changes so progress can follow the account.
   const handleAuthTokenChange = useCallback(
@@ -80,12 +98,12 @@ export function RLGameNew() {
     const storedUnlock = window.localStorage.getItem(MAX_UNLOCK_KEY);
     if (storedUnlock) {
       const n = parseInt(storedUnlock, 10);
-      if (!Number.isNaN(n) && n >= 1) setMaxUnlockedLevel(Math.min(11, n));
+      if (!Number.isNaN(n) && n >= 1) setMaxUnlockedLevel(Math.min(lastLevel + 1, n));
     }
     if (window.localStorage.getItem(FREE_MODE_KEY) === "true") {
       setFreeModeUnlocked(true);
     }
-  }, []);
+  }, [MAX_UNLOCK_KEY, lastLevel]);
 
   // Keep the latest level in a ref so the (stable) solve handler always sees it.
   const currentLevelRef = useRef(currentLevel);
@@ -96,16 +114,16 @@ export function RLGameNew() {
   // Called from RLGame when the rover reaches the goal in Level Mode.
   const handleLevelSolved = useCallback(() => {
     setMaxUnlockedLevel((prev) => {
-      const next = Math.min(11, Math.max(prev, currentLevelRef.current + 1));
+      const next = Math.min(lastLevel + 1, Math.max(prev, currentLevelRef.current + 1));
       if (next !== prev && typeof window !== "undefined") {
         window.localStorage.setItem(MAX_UNLOCK_KEY, String(next));
-        if (tokenRef.current) {
+        if (tokenRef.current && stufe === "mittel") {
           api.updateProgress(tokenRef.current, { level: next }).catch(() => {});
         }
       }
       return next;
     });
-  }, []);
+  }, [stufe, MAX_UNLOCK_KEY, lastLevel]);
 
   // Cheat code: type "blauwal" to unlock Free Mode
   useEffect(() => {
@@ -145,14 +163,16 @@ export function RLGameNew() {
     }
   };
 
-  const canAccessFreeMode = freeModeUnlocked || maxUnlockedLevel > 10;
+  const canAccessFreeMode = freeModeUnlocked || maxUnlockedLevel > lastLevel;
   const isLevelMode = mode === "levels";
-  const unlockedFeatures = getUnlockedFeatures(currentLevel);
+  const unlockedFeatures = getCourseLevel(stufe, currentLevel).unlockedFeatures;
   const goToLevel = (level: number) => {
-    const clamped = Math.max(1, Math.min(10, level)) as LevelNumber;
+    const clamped = Math.max(1, Math.min(lastLevel, level));
     // Never allow jumping past the highest unlocked level.
     if (clamped > maxUnlockedLevel) return;
     setCurrentLevel(clamped);
+    const dials = getCourseLevel(stufe, clamped).start;
+    if (dials) setDials(dials);
   };
 
   // Wipes saved level/free-mode progress (e.g. from earlier testing) so
@@ -165,6 +185,7 @@ export function RLGameNew() {
     setMaxUnlockedLevel(1);
     setFreeModeUnlocked(false);
     setCurrentLevel(1);
+    setDials(start);
   };
 
   const header = (
@@ -173,7 +194,7 @@ export function RLGameNew() {
         <i aria-hidden>R</i>
         <h1>Reward Rover</h1>
       </Link>
-      <div className="order-3 flex lg:order-none" role="group" aria-label={translate("Spielart", "Game mode")}>
+      <div className="order-3 flex xl:order-none" role="group" aria-label={translate("Spielart", "Game mode")}>
         <Button
           size="sm"
           variant={isLevelMode ? "default" : "outline"}
@@ -194,7 +215,7 @@ export function RLGameNew() {
           {!canAccessFreeMode && <LockIcon />}
         </Button>
       </div>
-      {isLevelMode && <LevelLine current={currentLevel} unlocked={maxUnlockedLevel} onSelect={goToLevel} translate={translate} />}
+      {isLevelMode && <LevelLine stufe={stufe} current={currentLevel} unlocked={maxUnlockedLevel} onSelect={goToLevel} translate={translate} />}
     </>
   );
 
@@ -206,8 +227,8 @@ export function RLGameNew() {
             <DialogTitle>{translate("Freies Spiel", "Free Mode")} <LockIcon className="ml-1" /></DialogTitle>
             <DialogDescription>
               {translate(
-                "Gib das Passwort ein, oder löse alle 10 Level.",
-                "Enter the password, or solve all 10 levels.",
+                `Gib das Passwort ein, oder löse alle ${lastLevel} Level.`,
+                `Enter the password, or solve all ${lastLevel} levels.`,
               )}
             </DialogDescription>
           </DialogHeader>
@@ -226,7 +247,9 @@ export function RLGameNew() {
         </DialogContent>
       </Dialog>
 
-      <LevelProvider levelMode={isLevelMode} currentLevel={currentLevel} onLevelSolved={handleLevelSolved} onNextLevel={() => goToLevel(currentLevel + 1)}>
+      {stufenOpen && <StufenFrage translate={translate} current={stufe} onDone={() => setStufenOpen(false)} />}
+
+      <LevelProvider stufe={stufe} levelMode={isLevelMode} currentLevel={currentLevel} onLevelSolved={handleLevelSolved} onNextLevel={() => goToLevel(currentLevel + 1)}>
         <RLGame
           explorationRate={explorationRate}
           alpha={alpha}
@@ -236,6 +259,9 @@ export function RLGameNew() {
           header={header}
           headerLinks={
             <>
+              <Button size="sm" variant="ghost" className="stufen-zeile px-2 underline underline-offset-4" onClick={() => setStufenOpen(true)} title={translate("Klasse wechseln", "Change year group")}>
+                {stufenName(stufe, translate)}
+              </Button>
               <Button asChild size="sm" variant="ghost" className="px-2" data-lehrkraft="">
                 <Link to="/klasse">{translate("Klassen-Modus", "Classroom")}</Link>
               </Button>
@@ -250,9 +276,9 @@ export function RLGameNew() {
               onExplorationRateChange={setExplorationRate}
               onAlphaChange={setAlpha}
               onGammaChange={setGamma}
-              isLevelMode={isLevelMode}
-              canAdjustAlpha={unlockedFeatures.canAdjustAlpha}
-              canAdjustGamma={unlockedFeatures.canAdjustGamma}
+              alphaFrom={isLevelMode && !unlockedFeatures.canAdjustAlpha ? getUnlockLevel(stufe, "canAdjustAlpha") : null}
+              gammaFrom={isLevelMode && !unlockedFeatures.canAdjustGamma ? getUnlockLevel(stufe, "canAdjustGamma") : null}
+              plain={course.plain}
               disabled={comparisonActive}
               translate={translate}
             />
@@ -264,7 +290,7 @@ export function RLGameNew() {
               </CollapsibleTile>
               {isLevelMode && (
                 <CollapsibleTile id="unlocks" title={translate("Das schaltest du frei", "What you unlock")} defaultOpen={false}>
-                  <LevelUnlocksCard currentLevel={currentLevel} translate={translate} />
+                  <LevelUnlocksCard stufe={stufe} currentLevel={currentLevel} translate={translate} />
                   {!loggedIn && (maxUnlockedLevel > 1 || freeModeUnlocked) && (
                     <button type="button" onClick={resetProgress} className="text-sm underline underline-offset-2">
                       {translate("Fortschritt zurücksetzen", "Reset progress")}

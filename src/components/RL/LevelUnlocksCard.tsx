@@ -1,9 +1,11 @@
-import { LevelNumber, getUnlockedFeatures, getUnlockLevel } from "@/lib/levelProgression";
+import { getCourseLevel, getUnlockLevel } from "@/lib/courses";
+import type { Stufe } from "@/lib/stufe";
 import { Card } from "@/components/ui/card";
 import { Check, Lock } from "lucide-react";
 
 type LevelUnlocksCardProps = {
-  currentLevel: LevelNumber;
+  stufe: Stufe;
+  currentLevel: number;
   translate: (de: string, en: string) => string;
 };
 
@@ -30,8 +32,8 @@ const FEATURE_LABELS = {
   },
 };
 
-export function LevelUnlocksCard({ currentLevel, translate }: LevelUnlocksCardProps) {
-  const unlocked = getUnlockedFeatures(currentLevel);
+export function LevelUnlocksCard({ stufe, currentLevel, translate }: LevelUnlocksCardProps) {
+  const unlocked = getCourseLevel(stufe, currentLevel).unlockedFeatures;
   // translate(de, en) returns the English text only in English mode.
   const isEnglish = translate("de", "en") === "en";
   const labels = isEnglish ? FEATURE_LABELS.en : FEATURE_LABELS.de;
@@ -52,6 +54,8 @@ export function LevelUnlocksCard({ currentLevel, translate }: LevelUnlocksCardPr
 
       <div className="space-y-2">
         {features.map(([key, label]) => {
+          const from = getUnlockLevel(stufe, key);
+          if (from === null) return null;
           const isUnlocked = unlocked[key];
           return (
             <div
@@ -70,7 +74,7 @@ export function LevelUnlocksCard({ currentLevel, translate }: LevelUnlocksCardPr
               </span>
               {!isUnlocked && (
                 <span className="text-[10px] font-medium text-muted-foreground/70 flex-shrink-0 whitespace-nowrap">
-                  {translate("ab Level", "at level")} {getUnlockLevel(key)}
+                  {translate("ab Level", "at level")} {from}
                 </span>
               )}
             </div>
