@@ -11,7 +11,8 @@ const gueltig = (v: string | null): v is Stufe => v === "unter" || v === "mittel
 
 /** coxilab.de gibt die Klasse mit (?stufe=…), sonst gilt die letzte Wahl in diesem Browser. */
 function anfang(): Stufe {
-  const v = new URLSearchParams(window.location.search).get("stufe");
+  // Im Schülermodus (public/klasse.js) steht die Klasse fest.
+  const v = window.coxStufe || new URLSearchParams(window.location.search).get("stufe");
   if (gueltig(v)) return v;
   try {
     const g = localStorage.getItem(KEY);

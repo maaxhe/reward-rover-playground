@@ -39,7 +39,7 @@ const LandingContent = () => {
           <Link to="/" className="wordmark"><i aria-hidden="true">R</i>Reward Rover</Link>
           <nav aria-label={translate("Hauptmenü", "Main menu")}>
             <Link to="/spiel">{translate("Spielen", "Play")}</Link>
-            <Link to="/klasse">{translate("Klassen-Challenge", "Classroom")}</Link>
+            <Link to="/klasse" data-lehrkraft="">{translate("Klassen-Challenge", "Classroom")}</Link>
             <button type="button" className="lang" onClick={() => setLanguage(isEnglish ? "de" : "en")} aria-label={translate("Switch to English", "Auf Deutsch wechseln")}>
               {isEnglish ? "DE" : "EN"}
             </button>
@@ -63,7 +63,7 @@ const LandingContent = () => {
             </p>
             <div className="cta-row">
               <Link to="/spiel" className="btn btn-primary">{translate("Mit Level 1 anfangen", "Start with level 1")}</Link>
-              <Link to="/klasse" className="btn btn-ghost">{translate("Eine Klasse einladen", "Invite a class")}</Link>
+              <Link to="/klasse" className="btn btn-ghost" data-lehrkraft="">{translate("Eine Klasse einladen", "Invite a class")}</Link>
               <RLGuideButton size="default" variant="outline" className="h-auto border-0 bg-transparent px-1 py-3 text-base font-bold text-inherit underline decoration-[3px] underline-offset-[5px] hover:bg-transparent hover:decoration-[5px]" />
             </div>
           </div>
@@ -133,7 +133,7 @@ const LandingContent = () => {
                   />
                   <button type="submit" className="btn btn-primary">{translate("Beitreten", "Join")}</button>
                 </form>
-                <Link to="/klasse" className="btn btn-ghost">{translate("Raum erstellen", "Create a room")}</Link>
+                <Link to="/klasse" className="btn btn-ghost" data-lehrkraft="">{translate("Raum erstellen", "Create a room")}</Link>
                 <p className="way-note">
                   {translate(
                     "Alle spielen unter Tiernamen. Räume löschen sich nach 24 Stunden.",
@@ -169,7 +169,7 @@ const LandingContent = () => {
           </div>
         </section>
 
-        <section className="umsteigen" aria-labelledby="umsteigen">
+        <section className="umsteigen" data-lehrkraft="" aria-labelledby="umsteigen">
           <h2 id="umsteigen">{translate("Umsteigen", "Switch tools")}</h2>
           <ul>
             <li><a href="https://coxilab.de/dilemma/"><i style={{ background: "#e3b23c" }} aria-hidden="true">D</i><b>Dilemma</b><span className="t">{translate("Wer entscheidet, wenn eine KI entscheidet?", "Who decides when an AI decides?")}</span></a></li>
@@ -187,15 +187,17 @@ const LandingContent = () => {
           <span>
             <Link to="/spiel">{translate("Spielen", "Play")}</Link>
             {" · "}
-            <Link to="/klasse">{translate("Klassen-Challenge", "Classroom")}</Link>
-            {" · "}
-            <a href={REPO_URL} rel="noopener noreferrer">{translate("Quellcode", "Source code")}</a>
-            {" · "}
+            <span data-lehrkraft="">
+              <Link to="/klasse">{translate("Klassen-Challenge", "Classroom")}</Link>
+              {" · "}
+              <a href={REPO_URL} rel="noopener noreferrer">{translate("Quellcode", "Source code")}</a>
+              {" · "}
+            </span>
             <Link to="/impressum">{translate("Impressum", "Imprint")}</Link>
             {" · "}
             <Link to="/datenschutz">{translate("Datenschutz", "Privacy")}</Link>
           </span>
-          <span className="cx">
+          <span className="cx" data-lehrkraft="">
             {translate("Mehr Werkzeuge für den Unterricht auf", "More classroom tools at")}{" "}
             <a href="https://coxilab.de/">coxilab.de</a>
             {": "}
