@@ -2280,6 +2280,7 @@ const handleActiveBonusClick = useCallback(() => {
                 </span>
                 <Switch
                   id="tutorial-language-toggle"
+                  neutral
                   checked={isEnglish}
                   onCheckedChange={(checked) => setLanguage(checked ? "en" : "de")}
                   aria-label={translate("Sprache umschalten", "Toggle language")}
