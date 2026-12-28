@@ -16,6 +16,7 @@ Das Original dieser Datei liegt im Repo `coxilab`, die anderen Repos haben eine 
 - **Übersteht jede Anfrage.** Kaputte Adressen (`//`, `/%`), kaputtes JSON und falsche Typen (`{"name": {}}`) ergeben 4xx, nie einen Absturz. Sonst fliegt eine ganze Klasse aus dem Raum.
   `new URL()` erst nach `URL.canParse()`, asynchrone Funktionen immer mit `catch`, Schlüssel von außen mit `Object.hasOwn()` nachschlagen.
 - **Verliert keine Daten.** Eine Datei, die sich nicht lesen lässt, wird als `NAME.kaputt-ZEIT` beiseitegelegt, nie überschrieben. Gespeichert wird in eine `.tmp`-Datei und dann umbenannt.
+- **Wird jede Nacht gesichert**, wenn er etwas dauerhaft speichert: in `sicherung/sichern.mjs` (Repo `coxilab`) unter `QUELLEN` eintragen. Kopien bleiben 14 Tage, das steht dann auch in den Datenschutzhinweisen.
 - **Hört nur auf 127.0.0.1.** Von außen führt der Weg über nginx.
 - **Hat Grenzen**: Größe einer Anfrage, Zahl der Räume, Zahl der Leute, Anfragen pro Adresse. Räume verfallen.
 - **Antwortet auf eine Adresse mit 200**, an der man sieht, dass er läuft (`…/health`).
