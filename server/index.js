@@ -48,7 +48,12 @@ const createToken = (user) => {
   );
 };
 
-app.post(`${API_PREFIX}/auth/register`, registerLimit, async (req, res) => {
+// Express 4 does not catch errors in async handlers: without this, one malformed login ends the server for every class.
+const safely = (handler) => (req, res, next) => handler(req, res, next).catch(next);
+
+app.get(`${API_PREFIX}/health`, (_req, res) => res.json({ ok: true }));
+
+app.post(`${API_PREFIX}/auth/register`, registerLimit, safely(async (req, res) => {
   const { username, password } = req.body || {};
   if (!username || !password) {
     return res.status(400).json({ error: "Username and password are required" });
@@ -78,11 +83,11 @@ app.post(`${API_PREFIX}/auth/register`, registerLimit, async (req, res) => {
   const user = { id: info.lastInsertRowid, username, role };
   const token = createToken(user);
   return res.status(201).json({ token, user });
-});
+}));
 
-app.post(`${API_PREFIX}/auth/login`, loginLimit, async (req, res) => {
+app.post(`${API_PREFIX}/auth/login`, loginLimit, safely(async (req, res) => {
   const { username, password } = req.body || {};
-  if (!username || !password) {
+  if (!username || !password || typeof username !== "string" || typeof password !== "string") {
     return res.status(400).json({ error: "Username and password are required" });
   }
 
@@ -104,7 +109,7 @@ app.post(`${API_PREFIX}/auth/login`, loginLimit, async (req, res) => {
   statements.touchLogin.run(user.id);
   const token = createToken(user);
   return res.json({ token, user: { id: user.id, username: user.username, role: user.role } });
-});
+}));
 
 app.post(`${API_PREFIX}/save`, authenticate, (req, res) => {
   const { name, gridConfig, progressData } = req.body || {};
@@ -325,9 +330,10 @@ app.get("*", (req, res) => {
 
 // express.static with fallthrough:false reports missing assets as errors.
 app.use((err, _req, res, _next) => {
-  const status = err.status === 404 ? 404 : 500;
+  // Broken JSON and paths like "/%" are the sender's mistake (4xx), not ours.
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
   if (status === 500) console.error(err);
-  res.status(status).send(status === 404 ? "Not found" : "Server error");
+  res.status(status).send(status === 404 ? "Not found" : status === 500 ? "Server error" : "Bad request");
 });
 
 // Retention: accounts nobody logged into for a year are removed, once at start and then daily.
@@ -342,7 +348,9 @@ const removeInactiveAccounts = () => {
 removeInactiveAccounts();
 setInterval(removeInactiveAccounts, 24 * 60 * 60 * 1000).unref();
 
-app.listen(PORT, () => {
+// Only nginx on the same machine talks to this server.
+const HOST = process.env.HOST || "127.0.0.1";
+app.listen(PORT, HOST, () => {
   // eslint-disable-next-line no-console
-  console.log(`Reward Rover API listening on :${PORT}`);
+  console.log(`Reward Rover API listening on ${HOST}:${PORT}`);
 });
