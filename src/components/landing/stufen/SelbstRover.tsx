@@ -7,6 +7,12 @@ const START = finde(VERDECKT, "S");
 const ROVER = 100;
 const PFEILE = ["M12 20V5M5 11l7-7 7 7", "M4 12h15M13 5l7 7-7 7", "M12 4v15M5 13l7 7 7-7", "M20 12H5M11 5l-7 7 7 7"];
 
+/** Mindestens zwei Drittel der Höhe im Fenster */
+function gutZuSehen(el: Element) {
+  const { top, bottom, height } = el.getBoundingClientRect();
+  return Math.min(bottom, window.innerHeight) - Math.max(top, 0) >= height * 0.66;
+}
+
 type T = (de: string, en: string) => string;
 
 /** Klasse 5 und 6: Die Welt ist zugedeckt, du bist der Rover. Danach der Vergleich mit hundert echten Lernläufen. */
@@ -53,18 +59,20 @@ export function SelbstRover({ translate: t }: { translate: T }) {
     feldRef.current?.focus({ preventScroll: true });
   };
 
+  // Die Pfeiltasten gelten, sobald das Spielfeld gut zu sehen ist, ohne dass man es erst anklickt.
   useEffect(() => {
-    const el = feldRef.current;
-    if (!el) return;
     const taste = (e: KeyboardEvent) => {
       const r = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].indexOf(e.key);
-      if (r < 0) return;
+      if (r < 0 || da || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if ((e.target as Element | null)?.closest?.("input, textarea, select, [contenteditable], [role=slider], [role=dialog]") || document.querySelector("[role=dialog]")) return;
+      const el = feldRef.current;
+      if (!el || (!el.contains(document.activeElement) && !gutZuSehen(el))) return;
       e.preventDefault();
       gehe(r);
     };
-    el.addEventListener("keydown", taste);
-    return () => el.removeEventListener("keydown", taste);
-  }, [gehe]);
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
+  }, [gehe, da]);
 
   const namen = [t("Hoch", "Up"), t("Rechts", "Right"), t("Runter", "Down"), t("Links", "Left")];
   const zeilen = runden.slice(0, 3);
@@ -108,7 +116,7 @@ export function SelbstRover({ translate: t }: { translate: T }) {
             </div>
           </div>
           <p className="st-meldung" role="status">
-            {text || (runden.length ? t("Weißt du den Weg noch?", "Do you still know the way?") : t("Tipp auf die Pfeile oder auf ein Feld daneben.", "Tap the arrows or a tile next to you."))}
+            {text || (runden.length ? t("Weißt du den Weg noch?", "Do you still know the way?") : t("Steuere mit den Pfeiltasten auf der Tastatur oder tipp auf die Pfeile hier.", "Steer with the arrow keys on your keyboard or tap the arrows here."))}
           </p>
           {da && (
             <button type="button" className="btn btn-primary" onClick={() => neu(runden.length >= 3)}>

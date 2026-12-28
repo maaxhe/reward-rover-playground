@@ -49,7 +49,7 @@ describe("landing page", () => {
     expect(hrefs("Mit der ganzen Klasse")).toEqual(["https://handzeichen.com/d/rover-5-6-start", "#stufen-titel", "https://handzeichen.com/d/rover-5-6-schluss"]);
     fireEvent.click(screen.getByText("Oberstufe"));
     expect(hrefs("Mit der ganzen Klasse")).toEqual(["https://handzeichen.com/d/rover-ober-start", "/klasse", "https://handzeichen.com/d/rover-ober-schluss"]);
-    expect(hrefs("Allein oder zu zweit")).toEqual(["#stufen-titel", "/spiel"]);
+    expect(hrefs("Allein oder zu zweit")).toEqual(["#maehwin", "#stufen-titel", "/spiel"]);
     expect(screen.getByRole("heading", { level: 3, name: "Wie neugierig soll er sein?" })).toBeTruthy();
   });
 
@@ -65,21 +65,62 @@ describe("landing page", () => {
     expect(screen.getByText("Impressum").getAttribute("href")).toBe("/impressum");
   });
 
-  it("lets you program the mower first, and keeps it folded for class links", () => {
+  describe("programming the mower first", () => {
+    beforeEach(() => localStorage.setItem("coxilab-stufe", "mittel"));
+    afterEach(() => {
+      sessionStorage.clear();
+      localStorage.removeItem("coxilab-stufe");
+    });
+    const kasten = () => within(screen.getByRole("group", { name: "Blöcke zum Einsetzen" }));
+    const setze = (...namen: string[]) => namen.forEach((n) => fireEvent.click(kasten().getByText(n)));
+
+    it("keeps program and task while the rover practices, and after reopening the page", () => {
+      renderLanding();
+      fireEvent.click(screen.getByText("Die Treppe"));
+      setze("Wiederhole", "Fahr vor", "Dreh dich rechts");
+      fireEvent.click(screen.getByText("Rover üben lassen"));
+      expect(screen.getByRole("heading", { name: "Jetzt lernt der Rover" })).toBeTruthy();
+      fireEvent.click(screen.getByText("Ein Schritt"));
+      fireEvent.click(screen.getByText("Mähwin programmieren", { selector: ".ep-seiten button" }));
+      expect(screen.getByLabelText("1.2. Dreh dich rechts")).toBeTruthy();
+      cleanup();
+      renderLanding();
+      expect(screen.getByLabelText("1.2. Dreh dich rechts")).toBeTruthy();
+    });
+
+    it("takes far more than ten blocks and removes them one by one", () => {
+      renderLanding();
+      setze(...Array<string>(18).fill("Fahr vor"));
+      expect(screen.getByLabelText("18. Fahr vor")).toBeTruthy();
+      fireEvent.click(screen.getByText("Letzten Block weg"));
+      expect(screen.queryByLabelText("18. Fahr vor")).toBeNull();
+      expect(screen.getByLabelText("17. Fahr vor")).toBeTruthy();
+    });
+
+    it("gives the oldest real Python and everyone the way to the full Mähwin", () => {
+      renderLanding();
+      fireEvent.click(screen.getByText("Oberstufe"));
+      expect((screen.getByLabelText("Dein Programm in Python") as HTMLTextAreaElement).value).toMatch(/for i in range\(2\):/);
+      expect(screen.getByText("Zu Mähwin auf coxilab.de").getAttribute("href")).toBe("https://coxilab.de/maehwin/?stufe=ober#spielen");
+    });
+
+    it("stays folded for class links", () => {
+      window.coxStufe = "unter";
+      renderLanding();
+      expect(screen.queryByText("Fahr vor")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Mähwin programmieren" }));
+      expect(screen.getByText("Fahr vor")).toBeTruthy();
+      delete window.coxStufe;
+    });
+  });
+
+  it("steers the rover with the arrow keys without a click first", () => {
+    localStorage.setItem("coxilab-stufe", "unter");
     renderLanding();
-    expect(screen.getByRole("heading", { name: "Erst programmierst du selbst" })).toBeTruthy();
-    fireEvent.click(screen.getByText("Fahr vor"));
-    fireEvent.click(screen.getByText("Dreh dich rechts"));
-    expect(screen.getByLabelText("2. Dreh dich rechts")).toBeTruthy();
-    fireEvent.click(screen.getByText("Letzten Block weg"));
-    expect(screen.queryByLabelText("2. Dreh dich rechts")).toBeNull();
-    cleanup();
-    window.coxStufe = "unter";
-    renderLanding();
-    expect(screen.queryByText("Fahr vor")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Mähwin programmieren" }));
-    expect(screen.getByText("Fahr vor")).toBeTruthy();
-    delete window.coxStufe;
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowDown" });
+    expect(document.querySelector(".st-zahl b")?.textContent).toBe("2");
+    localStorage.removeItem("coxilab-stufe");
   });
 
   it("runs a live rover that starts learning", async () => {

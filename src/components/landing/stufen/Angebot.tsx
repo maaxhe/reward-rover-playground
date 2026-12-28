@@ -78,7 +78,7 @@ function allein(stufe: Stufe, t: T): Eintrag[] {
       text: t("Vergleich fünf Einstellungen mit je 200 Rovern. 20 Minuten.", "Compare five settings with 200 rovers each. 20 minutes."),
     },
   };
-  return stufe === "ober" ? [versuch.ober, level.ober] : [versuch[stufe], maehwin, level[stufe]];
+  return stufe === "ober" ? [maehwin, versuch.ober, level.ober] : [versuch[stufe], maehwin, level[stufe]];
 }
 
 function halte(eintraege: Eintrag[], lehrkraft?: true) {

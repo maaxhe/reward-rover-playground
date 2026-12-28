@@ -38,5 +38,5 @@ html[data-theme="dark"] .cx-leiste{--cx-bg:#0c1a2b;--cx-ink:#e6f0fa;--cx-line:rg
 @media print{.cx-leiste{display:none}}
 
 /* Schülermodus (klasse.js): Wer per QR-Code oder geteiltem Link kommt, sieht keine anderen Werkzeuge und keine Klassenwahl */
-html[data-schueler] :is(.cx-zurueck,.cx-info,.cx-leiste ul,[data-lehrkraft],nav a[data-zu]),html[data-fest] :is(.stufen,.st-schalter,.stufen-zeile){display:none!important}
+html[data-schueler] :is(.cx-zurueck,.cx-info,.cx-leiste ul,[data-lehrkraft],nav a[data-zu]),html[data-fest] :is(.stufen,.st-kopf .st-schalter,.stufen-zeile){display:none!important}
 html[data-schueler] a[data-zu]{color:inherit;font-weight:inherit;text-decoration:none;pointer-events:none;cursor:text}
