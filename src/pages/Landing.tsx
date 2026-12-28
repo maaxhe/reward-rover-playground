@@ -101,7 +101,7 @@ const LandingContent = () => {
       <div className="wrap">
         <Angebot stufe={stufe} waehle={chooseStufe} translate={translate} />
 
-        <ErstProgrammieren translate={translate} />
+        <ErstProgrammieren stufe={stufe} translate={translate} />
 
         <Stufen stufe={stufe} translate={translate} />
         <p className="guide-zeile"><RLGuideButton {...GUIDE_LINK} /></p>
