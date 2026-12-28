@@ -21,6 +21,11 @@ if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
   exit 1
 fi
 
+echo "Running tests..."
+npm ci --silent
+npx vitest run
+(cd server && npm ci --silent && npm test)
+
 echo "Building frontend..."
 npm run build
 
@@ -31,7 +36,7 @@ cp -R "$ROOT_DIR/dist/." "$ROOT_DIR/server/public/"
 
 echo "Uploading server directory to $REMOTE_HOST..."
 rsync -avz \
-  -e "ssh -i ${REMOTE_SSH_KEY} -o StrictHostKeyChecking=no" \
+  -e "ssh -i ${REMOTE_SSH_KEY} -o StrictHostKeyChecking=accept-new" \
   --exclude "node_modules" \
   --exclude "data" \
   --exclude "tests" \
@@ -39,7 +44,8 @@ rsync -avz \
   "$ROOT_DIR/server/" \
   "$REMOTE_HOST:$REMOTE_PATH"
 
-echo "Restarting server..."
-ssh -i "${REMOTE_SSH_KEY}" -o StrictHostKeyChecking=no "$REMOTE_HOST" "pm2 restart reward-rover-server"
+# node_modules is not uploaded, so new package versions only arrive with this. If it fails, the old server keeps running.
+echo "Installing packages and restarting server..."
+ssh -i "${REMOTE_SSH_KEY}" -o StrictHostKeyChecking=accept-new "$REMOTE_HOST" "cd $REMOTE_PATH && npm install --omit=dev --no-audit --no-fund && pm2 restart reward-rover-server"
 
 echo "Deploy complete."
