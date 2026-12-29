@@ -35,6 +35,7 @@ Das Original dieser Datei liegt im Repo `coxilab`, die anderen Repos haben eine 
 - Neue Paketfassungen wirken erst, wenn sie auch auf dem Server installiert sind. `deploy.sh` macht das mit.
 - Alle Texte auf Deutsch und Englisch, Folien nur auf Deutsch.
 - Was niemand mehr benutzt, kommt weg. Dafür gibt es den Verlauf in git.
+- **Schnell auf einem Handy im Mobilfunk.** Beim Öffnen lädt nur, was man sofort braucht, der Rest bei Bedarf. Wird etwas groß, steht ein Grenzwert in einem Test, damit es nicht unbemerkt wächst (Beispiel: `werkzeug/kart-laden-test.mjs`).
 - Kommentare erklären das Warum, vor allem bei Stellen, die schon einmal schiefgingen.
 
 ## Neues Werkzeug anlegen
